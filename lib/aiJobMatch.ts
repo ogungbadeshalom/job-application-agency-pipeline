@@ -38,6 +38,10 @@ const ENTERPRISE_COMPANIES = new Set<string>([
   'airtable', 'notion', 'figma', 'canva', 'zapier', 'retool', 'linear',
   'jpmorgan', 'goldman', 'morgan stanley', 'capital one', 'chase', 'empower',
   'boeing', 'lockheed', 'northrop', 'raytheon',
+  // AI training / data-labeling companies — clients must never see these.
+  'outlier', 'dataannotation', 'data annotation', 'alignerr', 'snorkel',
+  'snorkel ai', 'handshake', 'remotasks', 'turing', 'scale ai', 'appen',
+  'surge ai', 'invisible',
 ]);
 
 // Strip common legal/brand suffixes so "GitLab, Inc." or "Vercel Inc." still match.
@@ -59,6 +63,28 @@ function isEnterpriseCompany(s: string): boolean {
     if (c.includes(' ') && norm.includes(c)) match = true;
   });
   return match;
+}
+
+// Deterministic bid rules for the job DESCRIPTION. Conservative by design:
+// a wording like "no travel required" still blocks, because we never want to
+// risk a client-bid violation — better to skip one good job than to bid on a
+// job that asks for relocation, travel, or office presence.
+const BID_RULE_DESCRIPTION_BLOCK =
+  /(relocat\w*|willing to travel|must be able to travel|travel (is |will be |may be |might be )?required|requires?\s+(travel|relocation)|occasional travel|some travel|travel to (the )?office|onsite|on-site|hybrid|return to office|\brto\b|in[- ]office|days? (per week|a week) in (the )?office)/i;
+
+export function isBidDescriptionAllowed(description: string | null | undefined): boolean {
+  return !BID_RULE_DESCRIPTION_BLOCK.test(description || '');
+}
+
+// One deterministic gate for every supply path: role allowlist, then blocked
+// companies, then description rules. Order matters — cheap hard gates first so
+// the resume-fit AI pass never wastes tokens on jobs we already rejected.
+export function applyBidRules<
+  T extends { title?: string | null; company?: string | null; description?: string | null }
+>(jobs: T[], allowedRoles: string[] | null | undefined): T[] {
+  const roleOk = filterByAllowedRoles(jobs, allowedRoles);
+  const companyOk = roleOk.filter((j) => !isEnterpriseCompany(j.company || ''));
+  return companyOk.filter((j) => isBidDescriptionAllowed(j.description || ''));
 }
 
 // A job title must contain at least one of the client's role-family keywords,

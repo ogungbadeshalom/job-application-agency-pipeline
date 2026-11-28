@@ -18,7 +18,7 @@
 import { statfsSync } from 'node:fs';
 import { db } from '@/lib/db';
 import { runJobSpy, dedupeAndMap } from '@/lib/scrape';
-import { filterJobsByResume, filterByAllowedRoles } from '@/lib/aiJobMatch';
+import { filterJobsByResume, applyBidRules } from '@/lib/aiJobMatch';
 import { riverJobs } from '@/lib/jobRiver';
 import type { Job, ScrapeResultJob } from '@/lib/types';
 
@@ -136,10 +136,9 @@ async function scrapeOneProfile(profileId: string, name: string, per: AutoRefill
   autoRefillStatus.currentJobsFound = mergedRaw.length;
 
   let matched: ScrapeResultJob[] = mergedRaw;
-  // STRICT role allowlist (profile.allowed_roles) — hard gate first.
-  if (profile.allowed_roles?.length) {
-    matched = filterByAllowedRoles(matched, profile.allowed_roles);
-  }
+  // Deterministic bid rules: role allowlist, blocked companies, description
+  // rules (relocation/travel/on-site) — hard gates first.
+  matched = applyBidRules(matched, profile.allowed_roles);
   if (profile.base_resume_text) {
     matched = await filterJobsByResume(matched, profile.base_resume_text);
   }

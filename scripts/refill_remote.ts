@@ -14,7 +14,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { db } from '../db/repo';
 import { dedupeAndMap } from '../lib/scrape';
-import { filterJobsByResume } from '../lib/aiJobMatch';
+import { filterJobsByResume, applyBidRules } from '../lib/aiJobMatch';
 import { query } from '../db/pool';
 import type { ScrapeResultJob } from '../lib/types';
 
@@ -111,16 +111,24 @@ async function main() {
   }
   console.log(`\nafter remote gate + easy-apply exclusion: ${raw.length} jobs`);
 
-  // 3. Role-fit gate using the profile's resume.
+  // 3. Deterministic bid rules (role allowlist, blocked companies, description
+  // rules) BEFORE the resume-fit AI pass.
+  const gate = await query<{ allowed_roles: string[] | null }>(
+    'select allowed_roles from profiles where id = $1', [PROFILE_ID]
+  );
+  const allowedRoles = gate.rows[0]?.allowed_roles ?? null;
+  let pool: ScrapeResultJob[] = applyBidRules(raw, allowedRoles);
+  if (pool.length < raw.length) console.log(`after deterministic bid rules: ${pool.length} (dropped ${raw.length - pool.length})`);
+
+  // 4. Role-fit gate using the profile's resume.
   const perf = await query<{ base_resume_text: string | null }>('select base_resume_text from profiles where id = $1', [PROFILE_ID]);
   const resumeText = perf.rows[0]?.base_resume_text ?? null;
-  let pool: ScrapeResultJob[] = raw;
   if (resumeText && resumeText.trim().length > 0) {
-    pool = await filterJobsByResume(raw, resumeText);
+    pool = await filterJobsByResume(pool, resumeText);
     console.log(`after role-fit gate: ${pool.length}`);
   }
 
-  // 4. Auto-clean on-site-location jobs already saved for this profile.
+  // 5. Auto-clean on-site-location jobs already saved for this profile.
   const clean = await query(
     `delete from jobs
      where profile_id = $1 and status = 'saved' and coalesce(location, '') <> ''
@@ -133,7 +141,7 @@ async function main() {
   );
   if (clean.rowCount && clean.rowCount > 0) console.log(`auto-cleaned ${clean.rowCount} on-site job(s)`);
 
-  // 5. Audit-record + dedupe + insert.
+  // 6. Audit-record + dedupe + insert.
   const runRow = await query<{ id: string }>(
     `insert into scrape_runs (triggered_by, profile_ids, sites, search_terms, location,
        results_wanted, hours_old, status, jobs_found, jobs_added, error_message, started_at)

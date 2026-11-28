@@ -38,7 +38,7 @@ const ENTERPRISE_COMPANIES = new Set<string>([
   'airtable', 'notion', 'figma', 'canva', 'zapier', 'retool', 'linear',
   'jpmorgan', 'goldman', 'morgan stanley', 'capital one', 'chase', 'empower',
   'boeing', 'lockheed', 'northrop', 'raytheon',
-  'jpmorgan chase', 'accenture', 'ibm', 'rtx',
+  'jpmorgan chase', 'accenture', 'ibm', 'rtx', 'discord',
   // AI training / data-labeling companies — clients must never see these.
   'outlier', 'dataannotation', 'data annotation', 'alignerr', 'snorkel',
   'snorkel ai', 'handshake', 'remotasks', 'turing', 'scale ai', 'appen',
@@ -78,20 +78,26 @@ export function isBidDescriptionAllowed(description: string | null | undefined):
   return !BID_RULE_DESCRIPTION_BLOCK.test(description || '');
 }
 
-// Fully-remote-in-<country> bid rule at the LOCATION level. A job only passes
-// when its location string says Remote, names the target country, or uses a
-// common Canadian market marker. Anything else (US cities, India, EU, blank
-// or unverifiable) is rejected — the client rule is strict and deterministic.
+// Fully-remote-in-<country> bid rule at the LOCATION level. Passing rules:
+//  1. location names Canada / a Canada city-province marker, OR
+//  2. a BARE remote designation (Remote / Fully remote / WFH / Anywhere) with
+//     no non-Canada qualifier. Qualified remotes ("Remote (West Coast)",
+//     "Remote - USA", "Remote in California") are rejected — they are not
+//     Canada roles even though they contain the word "remote".
 export function isBidLocationAllowed(location: string | null | undefined, country?: string | null): boolean {
   const loc = String(location || '').trim();
   if (!loc) return false;
-  if (/\bremote\b|100% remote|fully remote|work from home|wfh/i.test(loc)) return true;
   const c = String(country || 'canada').toLowerCase();
-  // Accept the target country and Canada city/province markers.
-  const countryOk = c === 'canada'
+  const caMarker = c === 'canada'
     ? /\bcanada\b|\bcanadian\b|\bontario\b|\bquebec\b|\bbritish columbia\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b|\bnew brunswick\b|\bnewfoundland\b|\bprince edward island\b|\bnunavut\b|\bnorthwest territories\b|\byukon\b|\btoronto\b|\bvancouver\b|\bottawa\b|\bmontreal\b|\bcalgary\b|\bedmonton\b|\bwinnipeg\b|\bhalifax\b/i.test(loc)
     : new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(loc);
-  return countryOk;
+  if (caMarker) return true;
+  const isRemote = /\bremote\b|fully remote|100% remote|work from home|wfh|anywhere\b/i.test(loc);
+  if (!isRemote) return false;
+  // Bare "Remote" passes; a remote with a non-Canada qualifier does not.
+  const qualifiedElsewhere =
+    /remote\b[.,;:\-\s(]{0,60}(united states|usa|u\.s\.?|us\b|west coast|east coast|sf\b|san francisco|bay area|california|austin|new york|chicago|denver|seattle|portland|boston|los angeles|london|uk\b|europe|germany|munich|berlin|frankfurt|india|hyderabad|bengaluru|chennai|bangalore|australia|sydney|singapore|philippines|brazil|mexico|poland|warsaw|ukraine|israel|remote[\s-]*first|est\b|cst\b|pst\b)/i.test(loc);
+  return !qualifiedElsewhere;
 }
 
 // One deterministic gate for every supply path: role allowlist, then blocked

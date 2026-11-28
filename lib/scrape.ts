@@ -4,6 +4,7 @@
 
 import { spawn } from 'child_process';
 import path from 'path';
+import { existsSync } from 'fs';
 import fs from 'fs/promises';
 import os from 'os';
 import { db } from '@/lib/db';
@@ -111,7 +112,11 @@ export async function runJobSpy(
   const scriptPath = path.join(process.cwd(), 'scripts', 'run_jobspy.py');
   const tmpFile = path.join(os.tmpdir(), `scrape_${Date.now()}.json`);
   const configJson = JSON.stringify(args);
-  const pyBin = process.platform === 'win32' ? 'python' : 'python3';
+  // Resolve a python that has jobspy: caller override, then system python
+  // (other venvs shadow /usr/bin), then bare python3.
+  const pyBin =
+    process.env.JOBSPY_PYTHON ||
+    (process.platform === 'win32' ? 'python' : (existsSync('/usr/bin/python3') ? '/usr/bin/python3' : 'python3'));
 
   // Total steps to scrape = sites x distinct terms (mirrors the script's loop:
   // `for term in search_terms: for site in sites:`). Used to compute progress.

@@ -7,8 +7,8 @@
 import { db } from '../lib/db';
 import { riverJobs } from '../lib/jobRiver';
 import { dedupeAndMap } from '../lib/scrape';
-import { filterByAllowedRoles, filterJobsByResume } from '../lib/aiJobMatch';
-import type { Job } from '../lib/types';
+import { filterJobsByResume, applyBidRules } from '../lib/aiJobMatch';
+import type { Job, ScrapeResultJob } from '../lib/types';
 
 const PROFILE_ID = process.env.RIVER_PROFILE_ID || '22f82386-0b76-40b8-9dc6-d674f9843d10';
 const PER_TERM = Number(process.env.RIVER_PER_TERM || '25');
@@ -25,8 +25,18 @@ async function pass(): Promise<{ found: number; gated: number; added: number; ta
     : ['data engineer'];
 
   const river = await riverJobs(terms, { perTermLimit: PER_TERM, maxTotal: MAX_TOTAL });
-  let matched = river;
-  if (profile.allowed_roles?.length) matched = filterByAllowedRoles(matched, profile.allowed_roles);
+  // Client bid rule: only jobs posted in the last 3 days. Jobs with a parseable
+  // posted_at older than 72h are dropped; missing dates pass (cannot verify).
+  const recencyCut = Date.now() - 3 * 24 * 3600 * 1000;
+  let matched: ScrapeResultJob[] = river.filter((j) => {
+    if (!j.date_posted) return true;
+    const t = new Date(j.date_posted).getTime();
+    return !Number.isNaN(t) && t >= recencyCut;
+  });
+  if (matched.length < river.length) console.log(`after 3-day recency rule: ${matched.length} (dropped ${river.length - matched.length})`);
+  // Deterministic bid rules: role allowlist, blocked companies, description
+  // rules (relocation/travel/on-site).
+  matched = applyBidRules(matched, profile.allowed_roles);
   if (profile.base_resume_text) matched = await filterJobsByResume(matched, profile.base_resume_text);
 
   const run = await db.createScrapeRun({

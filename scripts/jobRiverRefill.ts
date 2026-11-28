@@ -7,7 +7,7 @@
 import { db } from '../lib/db';
 import { riverJobs } from '../lib/jobRiver';
 import { dedupeAndMap } from '../lib/scrape';
-import { filterJobsByResume, applyBidRules } from '../lib/aiJobMatch';
+import { filterJobsByResume, applyBidRules, isBidLocationAllowed, isBidTitleFullyRemote } from '../lib/aiJobMatch';
 import type { Job, ScrapeResultJob } from '../lib/types';
 
 const PROFILE_ID = process.env.RIVER_PROFILE_ID || '22f82386-0b76-40b8-9dc6-d674f9843d10';
@@ -37,6 +37,10 @@ async function pass(): Promise<{ found: number; gated: number; added: number; ta
   // Deterministic bid rules: role allowlist, blocked companies, description
   // rules (relocation/travel/on-site).
   matched = applyBidRules(matched, profile.allowed_roles);
+  // Fully-remote-in-Canada rule: location must say Remote/Canada and the
+  // title must not advertise on-site/hybrid presence.
+  matched = matched.filter((j) => isBidLocationAllowed(j.location, profile.scrape_location || 'canada'));
+  matched = matched.filter((j) => isBidTitleFullyRemote(j.title));
   if (profile.base_resume_text) matched = await filterJobsByResume(matched, profile.base_resume_text);
 
   const run = await db.createScrapeRun({

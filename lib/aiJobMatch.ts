@@ -38,6 +38,7 @@ const ENTERPRISE_COMPANIES = new Set<string>([
   'airtable', 'notion', 'figma', 'canva', 'zapier', 'retool', 'linear',
   'jpmorgan', 'goldman', 'morgan stanley', 'capital one', 'chase', 'empower',
   'boeing', 'lockheed', 'northrop', 'raytheon',
+  'jpmorgan chase', 'accenture', 'ibm', 'rtx',
   // AI training / data-labeling companies — clients must never see these.
   'outlier', 'dataannotation', 'data annotation', 'alignerr', 'snorkel',
   'snorkel ai', 'handshake', 'remotasks', 'turing', 'scale ai', 'appen',
@@ -48,6 +49,7 @@ const ENTERPRISE_COMPANIES = new Set<string>([
 function normalizeCompany(s: string): string {
   return (s || '')
     .toLowerCase()
+    .replace(/&amp;|&/g, ' ')
     .replace(/\binc\b|\bcorp\b|\bcorporation\b|\bllc\b|\bltd\b|\bco\b|,|-|\./g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -76,6 +78,22 @@ export function isBidDescriptionAllowed(description: string | null | undefined):
   return !BID_RULE_DESCRIPTION_BLOCK.test(description || '');
 }
 
+// Fully-remote-in-<country> bid rule at the LOCATION level. A job only passes
+// when its location string says Remote, names the target country, or uses a
+// common Canadian market marker. Anything else (US cities, India, EU, blank
+// or unverifiable) is rejected — the client rule is strict and deterministic.
+export function isBidLocationAllowed(location: string | null | undefined, country?: string | null): boolean {
+  const loc = String(location || '').trim();
+  if (!loc) return false;
+  if (/\bremote\b|100% remote|fully remote|work from home|wfh/i.test(loc)) return true;
+  const c = String(country || 'canada').toLowerCase();
+  // Accept the target country and Canada city/province markers.
+  const countryOk = c === 'canada'
+    ? /\bcanada\b|\bcanadian\b|\bontario\b|\bquebec\b|\bbritish columbia\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b|\bnew brunswick\b|\bnewfoundland\b|\bprince edward island\b|\bnunavut\b|\bnorthwest territories\b|\byukon\b|\btoronto\b|\bvancouver\b|\bottawa\b|\bmontreal\b|\bcalgary\b|\bedmonton\b|\bwinnipeg\b|\bhalifax\b/i.test(loc)
+    : new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(loc);
+  return countryOk;
+}
+
 // One deterministic gate for every supply path: role allowlist, then blocked
 // companies, then description rules. Order matters — cheap hard gates first so
 // the resume-fit AI pass never wastes tokens on jobs we already rejected.
@@ -85,6 +103,12 @@ export function applyBidRules<
   const roleOk = filterByAllowedRoles(jobs, allowedRoles);
   const companyOk = roleOk.filter((j) => !isEnterpriseCompany(j.company || ''));
   return companyOk.filter((j) => isBidDescriptionAllowed(j.description || ''));
+}
+
+// Title-level presence gate: a job whose TITLE says on-site/hybrid never
+// qualifies as fully remote, no matter what the location field says.
+export function isBidTitleFullyRemote(title: string | null | undefined): boolean {
+  return !/on[- ]?site|hybrid\b/i.test(title || '');
 }
 
 // A job title must contain at least one of the client's role-family keywords,

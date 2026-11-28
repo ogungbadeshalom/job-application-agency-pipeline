@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { isUuid } from '@/lib/validate';
 import { runJobSpy, dedupeAndMap, scrapeProgress, latestRunByWorker } from '@/lib/scrape';
-import { filterJobsByResume, applyBidRules } from '@/lib/aiJobMatch';
+import { filterJobsByResume, applyBidRules, isBidLocationAllowed, isBidTitleFullyRemote } from '@/lib/aiJobMatch';
 import { riverJobs } from '@/lib/jobRiver';
 import type { Job, ProfilePreset, ScrapeResultJob } from '@/lib/types';
 import { assertNotBusy } from '@/lib/autoRefill';
@@ -225,6 +225,10 @@ export async function POST(req: Request) {
         // Deterministic bid rules: role allowlist, blocked companies,
         // description rules (relocation/travel/on-site) — hard gates first.
         matched = applyBidRules(matched, profile.allowed_roles);
+        // Fully-remote-in-<profile country> rule: location must say Remote or
+        // the country; title must not advertise on-site/hybrid presence.
+        matched = matched.filter((j) => isBidLocationAllowed(j.location, profile.scrape_location || 'canada'));
+        matched = matched.filter((j) => isBidTitleFullyRemote(j.title));
         if (profile.base_resume_text) {
           matched = await filterJobsByResume(matched, profile.base_resume_text);
         }

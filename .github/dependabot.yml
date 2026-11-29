@@ -1,0 +1,42 @@
+# Dependency upkeep (auto-discover, auto-notify, manual-act).
+# The box-side watchdog (scripts/dep_watchdog.sh, daily cron) covers git clones,
+# toolchains and browser alignment that Dependabot cannot see. Keep fragile
+# packages pinned per DEPENDENCY-UPDATES.md — never auto-merge here.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "07:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    groups:
+      nextjs:
+        patterns: ["next", "react", "react-dom"]
+      typescript-tooling:
+        patterns: ["typescript", "eslint*", "@types/node", "@types/react*"]
+    ignore:
+      # Never auto-propose these: patchright/playwright browser alignment is a
+      # manual dance (browser-install.json + re-download), and playwright was
+      # added deliberately for scripts/wwr_canada_refill.ts.
+      - dependency-name: "playwright"
+      - dependency-name: "playwright-core"
+      - dependency-name: "next"
+        versions: [">=17"]
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "07:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "jobspy"
+    # jobspy is pinned deliberately: git main (josiahcarlson/jobs) does not build
+    # on this Python; updates are tested manually with a river smoke + one JobSpy pass.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3

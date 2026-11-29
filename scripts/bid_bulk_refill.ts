@@ -103,8 +103,44 @@ async function main() {
   } catch (e) { console.log('  linkedin-guest skipped:', String((e as Error).message).slice(0, 120)); }
   console.log(`  linkedin-guest raw: ${liRaw.length}`);
 
-  // 4. RemoteOK JSON API (all remote dev roles, fresh daily)
-  console.log('[4/7] RemoteOK API...');
+  // 4. WorkingNomads JSON feed (dev category, remote-first platform)
+  console.log('[4/8] WorkingNomads API...');
+  let wnom: ScrapeResultJob[] = [];
+  try {
+    const d = (await fetchJson('https://www.workingnomads.com/api/exposed_jobs/')) as Array<Record<string, unknown>>;
+    wnom = (Array.isArray(d) ? d : []).map((j) => ({
+      title: String(j.title || ''), company: String(j.company_name || ''), site: 'workingnomads',
+      job_url: String(j.url || ''), description: String(j.description || ''),
+      interval_amount: null, currency: 'USD',
+      location: String(j.location || '') || 'Remote Worldwide',
+      date_posted: String(j.pub_date || ''),
+    })).filter((j) => j.title && j.job_url);
+    console.log(`  workingnomads: ${wnom.length}`);
+  } catch (e) { console.log('  workingnomads skipped:', String((e as Error).message).slice(0, 100)); }
+
+  // 5. JobBank candidates file (produced by scripts/jobbank_scrape.py when run)
+  console.log('[5/8] JobBank candidates...');
+  let jbRaw: ScrapeResultJob[] = [];
+  try {
+    const fsMod = await import('node:fs');
+    const pathMod = await import('node:path');
+    const jbFile = pathMod.join(process.cwd(), 'tmp', 'jobbank_candidates.json');
+    if (fsMod.existsSync(jbFile)) {
+      const rows = JSON.parse(fsMod.readFileSync(jbFile, 'utf8')) as Array<Record<string, unknown>>;
+      jbRaw = (Array.isArray(rows) ? rows : []).map((j) => ({
+        title: String(j.title || ''), company: String(j.company || ''), site: 'jobbank',
+        job_url: String(j.url || ''), description: `${j.telework || 'Remote'} | ${j.posted || ''}`,
+        interval_amount: null, currency: 'USD', location: String(j.location || '') || 'Canada',
+        date_posted: null, // dates are "November 27, 2026" text — recency enforced in the scraper
+      }));
+      console.log(`  jobbank: ${jbRaw.length}`);
+    } else {
+      console.log('  jobbank: no candidates file (scraper not run)');
+    }
+  } catch (e) { console.log('  jobbank skipped:', String((e as Error).message).slice(0, 100)); }
+
+  // 6. RemoteOK JSON API (all remote dev roles, fresh daily)
+  console.log('[6/8] RemoteOK API...');
   let rok: ScrapeResultJob[] = [];
   try {
     const d = (await fetchJson('https://remoteok.com/api')) as Array<Record<string, unknown>>;
@@ -119,7 +155,7 @@ async function main() {
   } catch (e) { console.log('  remoteok skipped:', String((e as Error).message).slice(0, 100)); }
 
   // 4. Jobicy v2 API (geo-tagged)
-  console.log('[5/7] Jobicy API...');
+  console.log('[7/8] Jobicy API...');
   let jicy: ScrapeResultJob[] = [];
   try {
     const d = (await fetchJson('https://jobicy.com/api/v2/remote-jobs?count=100&industry=dev')) as { jobs?: Array<Record<string, unknown>> };
@@ -133,8 +169,8 @@ async function main() {
   } catch (e) { console.log('  jobicy skipped:', String((e as Error).message).slice(0, 100)); }
 
   // 5. Gates
-  console.log('[6/7] gates...');
-  let pool = [...raw, ...riverRaw, ...liRaw, ...rok, ...jicy];
+  console.log('[8/8] gates...');
+  let pool = [...raw, ...riverRaw, ...liRaw, ...wnom, ...jbRaw, ...rok, ...jicy];
   const before = pool.length;
   pool = pool.filter((j) => {
     const age = ageHoursFromIso(j.date_posted ?? '');
@@ -165,7 +201,7 @@ async function main() {
   }
 
   // 6. Insert
-  console.log('[7/7] dedupe + insert...');
+  console.log('dedupe + insert...');
   const run = await db.createScrapeRun({
     triggered_by: null, profile_ids: [PROFILE_ID], sites, search_terms: terms.slice(0, 12),
     location, results_wanted: pool.length, hours_old: Math.round(MAX_AGE_H), status: 'running',

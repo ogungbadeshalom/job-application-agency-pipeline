@@ -61,3 +61,7 @@ Thumbs.db
 /test_ai.mjs
 /tmp/linkedin_guest_out.json
 /scripts/switch_ai_provider.mjs
+
+# bid-rule refill scratch
+/tmp/bid_candidates.json
+/tmp/bid_refill.log

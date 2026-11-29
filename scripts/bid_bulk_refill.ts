@@ -21,6 +21,10 @@ const linkedIn = requireCjs('linkedin-jobs-api');
 const PROFILE_ID = process.env.BID_PROFILE_ID || '';
 const INSERT_CAP = Number(process.env.BID_INSERT_CAP || '30');
 const MAX_AGE_H = Number(process.env.BID_MAX_AGE_H || '168'); // 7 days
+// STRICT = the original default rules: <=72h window and Canada-tagged ONLY
+// (americas/worldwide tiers rejected).
+const STRICT = process.env.BID_STRICT === '1';
+const EFFECTIVE_MAX_AGE_H = STRICT ? 72 : MAX_AGE_H;
 
 const TIER_LABEL: Record<string, string> = { canada: 'Canada', americas: 'Americas', worldwide: 'Worldwide' };
 
@@ -44,12 +48,12 @@ async function main() {
   if (!PROFILE_ID) throw new Error('BID_PROFILE_ID required');
   const profile = await db.getProfile(PROFILE_ID);
   if (!profile) throw new Error('profile not found');
-  console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${MAX_AGE_H}h | cap ${INSERT_CAP}`);
+  console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${EFFECTIVE_MAX_AGE_H}h | cap ${INSERT_CAP}${STRICT ? ' | STRICT (Canada only)' : ''}`);
 
   const terms = (profile.scrape_search_terms as string[])?.length
     ? (profile.scrape_search_terms as string[]) : ['software engineer'];
   const location = 'Canada';
-  const sites = ['greenhouse', 'lever', 'workable', 'jobicy', 'workingnomads', 'remotive', 'builtin', 'hiringcafe'];
+  const sites = ['greenhouse', 'lever', 'workable', 'jobicy', 'workingnomads', 'remotive', 'builtin']; // hiringcafe chromium hangs on this box
 
   // 1. JobSpy boards
   console.log('[1/6] JobSpy boards...');
@@ -125,17 +129,19 @@ async function main() {
 
   // 5. Gates
   console.log('[6/7] gates...');
-  let pool = [...raw, ...riverRaw, ...rok, ...jicy];
+  let pool = [...raw, ...riverRaw, ...liRaw, ...rok, ...jicy];
   const before = pool.length;
   pool = pool.filter((j) => {
     const age = ageHoursFromIso(j.date_posted ?? '');
-    return age === null || age <= MAX_AGE_H; // missing date passes (cannot verify)
+    if (STRICT) return age !== null && age <= 72; // strict: recency must be verifiable
+    return age === null || age <= EFFECTIVE_MAX_AGE_H; // missing date passes (cannot verify)
   });
-  console.log(`  age <= ${MAX_AGE_H}h: ${pool.length} (dropped ${before - pool.length})`);
+  console.log(`  age <= ${EFFECTIVE_MAX_AGE_H}h: ${pool.length} (dropped ${before - pool.length})`);
   pool = applyBidRules(pool, profile.allowed_roles);
   pool = pool.filter((j) => isBidTitleFullyRemote(j.title));
   pool = pool.map((j) => ({ ...j, location: j.location || 'Remote' })).filter((j) => {
     const tier = isBidLocationEligible(j.location);
+    if (STRICT) return tier === 'canada'; // strict: Canada-tagged postings only
     if (!tier) return false;
     (j as ScrapeResultJob & { __tier?: string }).__tier = tier;
     return true;

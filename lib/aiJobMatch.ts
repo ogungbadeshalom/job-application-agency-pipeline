@@ -100,9 +100,23 @@ export function isBidLocationAllowed(location: string | null | undefined, countr
   return !qualifiedElsewhere;
 }
 
-// One deterministic gate for every supply path: role allowlist, then blocked
-// companies, then description rules. Order matters — cheap hard gates first so
-// the resume-fit AI pass never wastes tokens on jobs we already rejected.
+// Bulk-eligibility tiers for the Canada-eligible sourcing (client-approved Nov
+// 29): 'canada' (explicit) -> 'americas' -> 'worldwide', or null when the
+// posting is explicitly elsewhere (US-only cities, EU, India, etc). The
+// qualified-elsewhere check runs for every tier — "Remote (West Coast)" is
+// rejected even though it contains "remote".
+export function isBidLocationEligible(location: string | null | undefined): 'canada' | 'americas' | 'worldwide' | null {
+  const loc = String(location || '').trim();
+  if (!loc) return null;
+  const ca = /\bcanada\b|\bcanadian\b|\bontario\b|\bquebec\b|\bbritish columbia\b|\balberta\b|\bmanitoba\b|\bsaskatchewan\b|\bnova scotia\b|\bnew brunswick\b|\bnewfoundland\b|\bprince edward island\b|\bnunavut\b|\bnorthwest territories\b|\byukon\b|\btoronto\b|\bvancouver\b|\bottawa\b|\bmontreal\b|\bcalgary\b|\bedmonton\b|\bwinnipeg\b|\bhalifax\b/i.test(loc);
+  const qualifiedElsewhere =
+    /(united states|usa|u\.s\.?|us\b|west coast|east coast|sf\b|san francisco|bay area|california|austin|new york|chicago|denver|seattle|portland|boston|los angeles|london|uk\b|europe|germany|munich|berlin|frankfurt|india|hyderabad|bengaluru|chennai|bangalore|australia|sydney|singapore|philippines|brazil|mexico|poland|warsaw|ukraine|israel|remote[\s-]*first|est\b|cst\b|pst\b)/i.test(loc);
+  if (ca) return 'canada';
+  if (qualifiedElsewhere && !/usa[,\/ ]+canada|us[,\/ ]+canada|canada[,\/ ]+us|americas|north america|latam/i.test(loc)) return null;
+  if (/americas|north america|latam|usa[,\/ ]+canada|us[,\/ ]+canada|usa and canada/i.test(loc)) return 'americas';
+  if (/\bremote\b|fully remote|100% remote|work from home|wfh|anywhere\b|worldwide|global/i.test(loc)) return 'worldwide';
+  return null;
+}
 export function applyBidRules<
   T extends { title?: string | null; company?: string | null; description?: string | null }
 >(jobs: T[], allowedRoles: string[] | null | undefined): T[] {

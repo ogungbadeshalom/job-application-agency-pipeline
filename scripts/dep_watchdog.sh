@@ -16,11 +16,19 @@ if [ -n "$JPY_INST" ] && [ "$JPY_INST" != "$JPY_LATEST" ]; then
   note "jobspy: installed $JPY_INST vs latest $JPY_LATEST (PyPI) — pinned; update manually + smoke test"
 fi
 
-# --- mcporter (global npm) ---------------------------------------------------
+# --- mcporter (global npm) ----------------------------------------------------
+# 0.17.1+ requires node>=24; box runs node 22 so the upgrade is BLOCKED, not
+# missed. Report as INFO (manual runs only), not as drift.
 MC_INST=$(/usr/local/bin/mcporter --version 2>/dev/null | head -1)
 MC_LATEST=$(npm view mcporter version 2>/dev/null || echo "?")
+NODE_MAJOR=$(node --version 2>/dev/null | sed 's/^v//' | cut -d. -f1)
+INFO=""
 if [ -n "$MC_INST" ] && [ "$MC_LATEST" != "?" ] && [ "$MC_INST" != "$MC_LATEST" ]; then
-  note "mcporter: $MC_INST vs latest $MC_LATEST"
+  if [ "${NODE_MAJOR:-0}" -ge 24 ]; then
+    note "mcporter: $MC_INST vs latest $MC_LATEST (node>=24 satisfied — safe to upgrade)"
+  else
+    INFO="mcporter pinned $MC_INST (latest $MC_LATEST needs node>=24; box on node $NODE_MAJOR)"
+  fi
 fi
 
 # --- cloudflared --------------------------------------------------------------
@@ -81,5 +89,6 @@ if [ -n "$DRIFT" ]; then
 fi
 if [ "$QUIET" = "0" ]; then
   echo "ALL GREEN — jobspy $JPY_INST | mcporter $MC_INST | cloudflared ${CF_INST:-missing} | node $(node --version 2>/dev/null)"
+  [ -n "$INFO" ] && echo "INFO: $INFO"
 fi
 exit 0

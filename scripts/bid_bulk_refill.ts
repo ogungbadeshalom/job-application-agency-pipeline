@@ -55,12 +55,14 @@ async function main() {
   const location = 'Canada';
   const sites = ['greenhouse', 'lever', 'workable', 'jobicy', 'workingnomads', 'remotive', 'builtin']; // hiringcafe chromium hangs on this box
 
-  // 1. JobSpy boards
-  console.log('[1/6] JobSpy boards...');
-  const raw: ScrapeResultJob[] = await runJobSpy({
-    sites, search_terms: terms.slice(0, 12), location,
-    results_wanted: 120, hours_old: 72, is_remote: true, remove_easy_apply: true,
-  });
+  // 1. JobSpy boards (skippable — flaky subprocess on this box tonight)
+  console.log('[1/7] JobSpy boards...');
+  const raw: ScrapeResultJob[] = process.env.BID_NO_JOBSPY === '1'
+    ? (console.log('  skipped (BID_NO_JOBSPY=1)'), [])
+    : await runJobSpy({
+        sites, search_terms: terms.slice(0, 12), location,
+        results_wanted: 120, hours_old: 72, is_remote: true, remove_easy_apply: true,
+      });
   console.log(`  boards: ${raw.length}`);
 
   // 2. River
@@ -121,7 +123,7 @@ async function main() {
     jicy = (d.jobs || []).map((j) => ({
       title: String(j.jobTitle || ''), company: String(j.companyName || ''), site: 'jobicy',
       job_url: String(j.url || ''), description: String(j.jobDescription || '').slice(0, 3000),
-      interval_amount: null, currency: 'USD', location: ((j.jobGeo as string[]) || []).join(', '),
+      interval_amount: null, currency: 'USD', location: ((Array.isArray(j.jobGeo) ? j.jobGeo : String(j.jobGeo || '').split(',')).map(s => s.trim())).join(', '),
       date_posted: String(j.pubDate || ''),
     })).filter((j) => j.title && j.job_url);
     console.log(`  jobicy: ${jicy.length}`);

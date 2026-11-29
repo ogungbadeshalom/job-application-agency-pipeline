@@ -19,12 +19,15 @@ const requireCjs = createRequire(import.meta.url);
 const linkedIn = requireCjs('linkedin-jobs-api');
 
 const PROFILE_ID = process.env.BID_PROFILE_ID || '';
-const INSERT_CAP = Number(process.env.BID_INSERT_CAP || '30');
+const INSERT_CAP = Number(process.env.BID_INSERT_CAP || '200'); // rules are the gate; add everything that passes
 const MAX_AGE_H = Number(process.env.BID_MAX_AGE_H || '168'); // 7 days
 // STRICT = the original default rules: <=72h window and Canada-tagged ONLY
 // (americas/worldwide tiers rejected).
 const STRICT = process.env.BID_STRICT === '1';
 const EFFECTIVE_MAX_AGE_H = STRICT ? 72 : MAX_AGE_H;
+// Resume-fit AI pass is opt-in (user ruling: the deterministic bid rules are
+// the fit gate; the LLM pass is not needed).
+const DO_RESUME_FIT = process.env.BID_RESUME_FIT === '1';
 
 const TIER_LABEL: Record<string, string> = { canada: 'Canada', americas: 'Americas', worldwide: 'Worldwide' };
 
@@ -149,7 +152,7 @@ async function main() {
     return true;
   });
   console.log(`  after role/company/desc/location gates: ${pool.length}`);
-  if (profile.base_resume_text && pool.length) {
+  if (DO_RESUME_FIT && profile.base_resume_text && pool.length) {
     const fit = await filterJobsByResume(pool, profile.base_resume_text);
     console.log(`  resume fit: ${fit.length} (dropped ${pool.length - fit.length})`);
     pool = fit;

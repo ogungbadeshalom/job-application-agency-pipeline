@@ -9,11 +9,20 @@ QUIET=0
 DRIFT=""
 note() { DRIFT="${DRIFT}${1}"$'\n'; }
 
-# --- jobspy (PyPI) -----------------------------------------------------------
-JPY_INST=$(/usr/bin/python3 -m pip show jobspy 2>/dev/null | awk '/^Version:/{print $2}')
-JPY_LATEST=$(/usr/bin/python3 -m pip index versions jobspy 2>/dev/null | head -1 | grep -oP '\(\K[0-9.]+' || echo "?")
-if [ -n "$JPY_INST" ] && [ "$JPY_INST" != "$JPY_LATEST" ]; then
-  note "jobspy: installed $JPY_INST vs latest $JPY_LATEST (PyPI) — pinned; update manually + smoke test"
+# --- jobspy (upstream build from /root/jobspy-src) -----------------------------
+# 1.5.0 build of speedyapply/JobSpy main; PyPI `jobspy` only carries 0.31.x so
+# NEVER compare against PyPI. Report installed version (importlib.metadata) and
+# flag unpulled upstream commits in /root/jobspy-src instead.
+JPY_INST=$(/usr/bin/python3 -c "import importlib.metadata as m; print(m.version('python-jobspy'))" 2>/dev/null)
+[ -z "$JPY_INST" ] && JPY_INST=$(/usr/bin/python3 -c "import importlib.metadata as m; print(m.version('jobspy'))" 2>/dev/null)
+if [ -d /root/jobspy-src/.git ]; then
+  (cd /root/jobspy-src && git fetch origin -q 2>/dev/null)
+  SBEHIND=$(git -C /root/jobspy-src rev-list --count HEAD..origin/main 2>/dev/null || echo "?")
+  case "$SBEHIND" in
+    "?") note "jobspy-src: sync check failed (rev-list HEAD..origin/main)" ;;
+    0) : ;;
+    *) note "jobspy-src: $SBEHIND commit(s) behind origin/main (speedyapply/JobSpy) — git pull + pip install --break-system-packages + run_jobspy.py smoke" ;;
+  esac
 fi
 
 # --- mcporter (global npm) ----------------------------------------------------

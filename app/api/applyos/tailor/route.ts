@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { bindAndMeter, consumeTailor } from '@/lib/applyos';
-import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_SYSTEM } from '@/lib/ai';
-import { parseAtsScore } from '@/lib/ats';
+import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_GATE_SYSTEM } from '@/lib/ai';
+import { parseAtsScore, fixableMissingSkills } from '@/lib/ats';
 import { renderResumePdf, type ResumeData, type ResumePreset } from '@/lib/resume-pdf';
 import type { AtsScore } from '@/lib/types';
 
@@ -75,7 +75,7 @@ function parseResumeJson(raw: string): ResumeData {
 }
 
 function runAtsCheck(jdText: string, jobTitle: string, resumeText: string): Promise<AtsScore | null> {
-  return callAI(RESUME_ATS_SYSTEM, ['JOB DESCRIPTION:', cap(jdText, 4000), '', 'TITLE:', jobTitle, '', 'RESUME:', resumeText].join('\n'), { maxTokens: 3000, temperature: 0.2 })
+  return callAI(RESUME_ATS_GATE_SYSTEM, ['JOB DESCRIPTION:', cap(jdText, 4000), '', 'TITLE:', jobTitle, '', 'RESUME:', resumeText].join('\n'), { maxTokens: 800, temperature: 0.1 })
     .then(parseAtsScore)
     .catch((e) => {
       console.warn('[applyos/tailor] ATS pass skipped:', (e as Error).message);
@@ -122,7 +122,7 @@ export async function POST(req: Request) {
     ats = await runAtsCheck(jdText, jobTitle, resumeText);
 
     // If ATS score is low, regenerate with feedback (single retry)
-    if (ats && ats.overallScore < 70) {
+    if (ats && ats.overallScore < 70 && fixableMissingSkills(ats.missingSkills || [], baseResumeText).length > 0) {
       const fixPrompt = userPrompt + '\n\nIMPROVEMENT DIRECTIVE: a previous version scored ' + ats.overallScore +
         '/100 on a strict ATS scan. Fix these gaps: ' +
         ((ats.missingSkills || []).slice(0, 12).join(', ') || 'keyword coverage') +

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getSession } from '@/lib/auth';
-import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_SYSTEM } from '@/lib/ai';
-import { parseAtsScore } from '@/lib/ats';
+import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_GATE_SYSTEM } from '@/lib/ai';
+import { parseAtsScore, fixableMissingSkills } from '@/lib/ats';
 import { enforceExperienceVariation } from '@/lib/resume-variation';
 import { renderResumePdf, type ResumeData, type ResumePreset } from '@/lib/resume-pdf';
 import type { AtsScore } from '@/lib/types';
@@ -239,12 +239,13 @@ async function runTailor(jobId: string): Promise<void> {
         'JOB DESCRIPTION:', cap(job.description || '(no description available)', 4000), '',
         'TITLE:', job.title, '', 'RESUME:', buildResumeText(d),
       ].join('\n');
-    const score1 = parseAtsScore(await callAI(RESUME_ATS_SYSTEM, scoreResumeText(data), { maxTokens: 3000, temperature: 0.2 }));
+    const score1 = parseAtsScore(await callAI(RESUME_ATS_GATE_SYSTEM, scoreResumeText(data), { maxTokens: 800, temperature: 0.1 }));
     atsScoreFinal = score1.overallScore;
     atsFeedback = score1;
-    if (score1.overallScore < 70) {
+    const fixable = fixableMissingSkills(score1.missingSkills ?? [], profile.base_resume_text);
+    if (score1.overallScore < 70 && fixable.length > 0) {
       await stage('improving');
-      const gaps = (score1.missingSkills ?? []).slice(0, 12).join(', ') || 'keyword coverage and requirement evidence';
+      const gaps = fixable.slice(0, 12).join(', ') || 'keyword coverage and requirement evidence';
       const fixUser = user + '\n\nIMPROVEMENT DIRECTIVE: a previous tailored version of this resume scored ' +
         score1.overallScore + '/100 on a strict ATS scan. Regenerate, fixing these concrete gaps: ' + gaps +
         '. Cover every hard requirement the JD lists using ONLY the candidate\u2019s real experience, reworded to the job\u2019s exact terminology. All other rules unchanged.';
@@ -255,7 +256,7 @@ async function runTailor(jobId: string): Promise<void> {
         if (profile.resume_data?.experience?.length) {
           try { data3 = enforceBulletCounts(data3, profile.resume_data.experience); } catch { /* keep */ }
         }
-        const score2 = parseAtsScore(await callAI(RESUME_ATS_SYSTEM, scoreResumeText(data3), { maxTokens: 3000, temperature: 0.2 }));
+        const score2 = parseAtsScore(await callAI(RESUME_ATS_GATE_SYSTEM, scoreResumeText(data3), { maxTokens: 800, temperature: 0.1 }));
         atsScoreFinal = score2.overallScore;
         atsFeedback = score2;
         if (score2.overallScore > score1.overallScore) data = data3; // keep the better resume

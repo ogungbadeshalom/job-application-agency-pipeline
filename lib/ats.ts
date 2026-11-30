@@ -131,3 +131,41 @@ export function parseAtsScore(raw: string): AtsScore {
     keyRecommendations: strArr(obj.keyRecommendations),
   };
 }
+
+// Which ATS "missing skills" can a regeneration actually fix? A gap is fixable
+// only when the candidate's REAL base resume already evidences that skill — the
+// tailor model omitted or under-emphasised it. If the skill is genuinely absent
+// from the base resume, no amount of rewording can add it truthfully, so the
+// expensive improvement regeneration is skipped (huge latency win; the stored
+// score stays honest).
+function normSkill(s: string): string {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9+#.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function fixableMissingSkills(missingSkills: string[], baseResumeText: string): string[] {
+  const hay = ` ${normSkill(baseResumeText)} `;
+  if (!hay.trim()) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of missingSkills || []) {
+    const needle = normSkill(raw);
+    if (!needle || seen.has(needle)) continue;
+    seen.add(needle);
+    if (hay.includes(` ${needle} `)) {
+      out.push(raw);
+      continue;
+    }
+    // Multi-word skill: treat as fixable when nearly all of its significant
+    // tokens already appear in the base resume (the model can recombine them).
+    const tokens = needle.split(' ').filter((t) => t.length > 2);
+    if (tokens.length >= 2) {
+      const hits = tokens.filter((t) => hay.includes(` ${t} `)).length;
+      if (hits / tokens.length >= 0.8) out.push(raw);
+    }
+  }
+  return out;
+}

@@ -51,7 +51,8 @@ async function main() {
   if (!PROFILE_ID) throw new Error('BID_PROFILE_ID required');
   const profile = await db.getProfile(PROFILE_ID);
   if (!profile) throw new Error('profile not found');
-  console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${EFFECTIVE_MAX_AGE_H}h | cap ${INSERT_CAP}${STRICT ? ' | STRICT (Canada only)' : ''}`);
+  const LINKEDIN_ONLY = process.env.BID_LINKEDIN_ONLY === '1';
+console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${EFFECTIVE_MAX_AGE_H}h | cap ${INSERT_CAP}${STRICT ? ' | STRICT (Canada only)' : ''}${LINKEDIN_ONLY ? ' | LINKEDIN ONLY' : ''}`);
 
   const terms = (profile.scrape_search_terms as string[])?.length
     ? (profile.scrape_search_terms as string[]) : ['software engineer'];
@@ -170,7 +171,13 @@ async function main() {
 
   // 5. Gates
   console.log('[8/8] gates...');
-  let pool = [...raw, ...riverRaw, ...liRaw, ...wnom, ...jbRaw, ...rok, ...jicy];
+  let pool: ScrapeResultJob[];
+  if (LINKEDIN_ONLY) {
+    pool = liRaw; // user ruling: LinkedIn guest is the only source
+  } else {
+    let p2 = [...raw, ...riverRaw, ...liRaw, ...wnom, ...jbRaw, ...rok, ...jicy];
+    pool = p2;
+  }
   const before = pool.length;
   pool = pool.filter((j) => {
     const age = ageHoursFromIso(j.date_posted ?? '');

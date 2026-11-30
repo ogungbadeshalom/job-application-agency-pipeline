@@ -4,8 +4,8 @@
 // experience-variation and bullet-enforcement passes — this is a quality demo,
 // not a submittable application. Fail-open: never throws on scoring issues.
 
-import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_SYSTEM } from '@/lib/ai';
-import { parseAtsScore } from '@/lib/ats';
+import { callAI, RESUME_TAILOR_SYSTEM, RESUME_ATS_GATE_SYSTEM } from '@/lib/ai';
+import { parseAtsScore, fixableMissingSkills } from '@/lib/ats';
 import type { AtsScore } from '@/lib/types';
 import type { ResumeData } from '@/lib/resume-pdf';
 
@@ -90,18 +90,19 @@ export async function generateTailoredResume(opts: {
   let feedback: AtsScore | null = null;
   let atsScoreAfterRegen: number | null = null;
   try {
-    const s1 = parseAtsScore(await callAI(RESUME_ATS_SYSTEM, scoreText(data), { maxTokens: 3000, temperature: 0.2 }));
+    const s1 = parseAtsScore(await callAI(RESUME_ATS_GATE_SYSTEM, scoreText(data), { maxTokens: 800, temperature: 0.1 }));
     atsScore = s1.overallScore;
     feedback = s1;
-    if ((s1.overallScore ?? 0) < 70) {
-      const gaps = (s1.missingSkills ?? []).slice(0, 12).join(', ') || 'keyword coverage and requirement evidence';
+    const fixable = fixableMissingSkills(s1.missingSkills ?? [], opts.baseResumeText);
+    if ((s1.overallScore ?? 0) < 70 && fixable.length > 0) {
+      const gaps = fixable.slice(0, 12).join(', ') || 'keyword coverage and requirement evidence';
       const fixUser = user + '\n\nIMPROVEMENT DIRECTIVE: a previous tailored version of this resume scored ' +
         s1.overallScore + '/100 on a strict ATS scan. Regenerate, fixing these concrete gaps: ' + gaps +
         '. Cover every hard requirement the JD lists using ONLY the candidate\u2019s real experience, reworded to the job\u2019s exact terminology. All other rules unchanged.';
       try {
         const raw3 = await tailorOnce(fixUser, 0.5);
         const data3 = parseResumeJson(raw3);
-        const s2 = parseAtsScore(await callAI(RESUME_ATS_SYSTEM, scoreText(data3), { maxTokens: 3000, temperature: 0.2 }));
+        const s2 = parseAtsScore(await callAI(RESUME_ATS_GATE_SYSTEM, scoreText(data3), { maxTokens: 800, temperature: 0.1 }));
         atsScoreAfterRegen = s2.overallScore;
         if ((s2.overallScore ?? 0) > (s1.overallScore ?? 0)) {
           data = data3;

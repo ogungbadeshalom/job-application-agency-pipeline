@@ -466,6 +466,20 @@ Rules:
 - Use the job title + description to judge relevance; be concrete about the exact missing skills/keywords.
 - Return the JSON object ONLY, without backticks or any other text.`;
 
+// Compact ATS gate used INSIDE the resume-generation pipeline (not the
+// user-facing ATS report). The full RESUME_ATS_SYSTEM prompt asks for ~20 tips
+// across five dimensions plus keyword lists, which takes 40-60s per call on the
+// free models and dominates tailor latency (the pipeline calls it 2-4x). This
+// prompt returns only the two things the pipeline actually uses — the weighted
+// score and the concrete gaps to feed the improvement pass — so each gate call
+// is ~3-5x faster. The detailed report still comes from /api/ats-scan.
+export const RESUME_ATS_GATE_SYSTEM = `You are an ATS keyword-match scoring engine. Score how well the RESUME matches the JOB DESCRIPTION using real ATS logic: exact keyword matching, title/summary weighting (2x), recency, and hard-skill overlap. Ignore soft skills.
+
+Return ONLY compact JSON, no markdown, no prose:
+{"overallScore":<0-100>,"missingSkills":["<hard skill from the JD absent from the resume>"],"matchingSkills":["<hard skill from the JD present in the resume>"]}
+
+Keep missingSkills and matchingSkills to at most 12 short items each. Do not include tips, explanations, or any other fields.`;
+
 // --- offline stub ----------------------------------------------------------
 function stubResponse(system: string, user: string): string {
   const isTailor = system.includes('resume');

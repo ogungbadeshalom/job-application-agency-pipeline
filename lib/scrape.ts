@@ -36,11 +36,25 @@ export async function dedupeAndMap(
   const fresh = raw.filter((_, i) => mask[i]);
   const skippedDuplicates = raw.length - fresh.length;
   const seenThisBatch = new Set<string>();
+  const seenPairsThisBatch = new Set<string>();
   const deduped = fresh.filter((r) => {
     const u = String(r.job_url ?? '').trim();
     const key = u || `__noUrl__${String(r.site || '')}__${String(r.title || '')}`;
     if (seenThisBatch.has(key)) return false;
     seenThisBatch.add(key);
+    // Same-batch company+title dedup: boards double-list one posting under
+    // different job IDs/URLs (LinkedIn city slugs, Greenhouse adjacent IDs).
+    // The DB snapshot (dedupeJobsByURL) can't see rows in THIS batch, so both
+    // would insert. Shalom's rule: no duplicate entries (company+title, any
+    // status). Only applied when both fields are present; distinct roles at
+    // the same company still pass (key is company+TITLE, not company alone).
+    const c = String(r.company || '').trim().toLowerCase();
+    const t = String(r.title || '').trim().toLowerCase();
+    if (c && t) {
+      const pair = `${c}__${t}`;
+      if (seenPairsThisBatch.has(pair)) return false;
+      seenPairsThisBatch.add(pair);
+    }
     return true;
   });
   const now = new Date().toISOString();

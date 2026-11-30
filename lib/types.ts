@@ -91,10 +91,15 @@ export interface Job {
   redo_resolved_by?: string | null;
   reason_string?: string | null; // Hermes: human-readable outcome reason (duplicate/dead-post/OTP-unconfirmed/...)
   run_id?: string | null;        // Hermes: per-drain attribution id linking a job to the batch run that drove it
+  // Client "don't apply" flag. NULL = not vetoed. A veto is ABSOLUTE until the
+  // client undoes it (no worker override); vetoed jobs drop out of client and
+  // refill queues but stay visible to the worker (with a badge) to be skipped.
+  client_vetoed_at?: string | null;
   created_at: string;
   updated_at: string;
   last_viewed_at: string | null;
   is_new?: boolean;
+  vetoed?: boolean; // derived: client_vetoed_at is set
   ats_score?: number | null;
   ats_feedback?: AtsScore | null;
 }
@@ -230,8 +235,37 @@ export interface ListJobsFilter {
   /** Also include rows with an active tailor_status (live tailoring), so a
    *  client can watch a resume being tailored in real time. */
   liveTailoring?: boolean;
+  /** Vetoed (client "don't apply") rows: EXCLUDED by default. Pass `true` to
+   *  include them too (the worker queue must see vetoed jobs to skip them);
+   *  pass `false` to explicitly exclude. */
+  vetoed?: boolean;
   search?: string;
   limit?: number;
+}
+
+// A company a client has permanently blocked ("never apply again") for their
+// profile. `normalized_company` is the aiJobMatch normalizeCompany() form so
+// "Acme Inc." and "  acme " match the same block.
+export interface ClientBlockedCompany {
+  id: string;
+  profile_id: string;
+  company: string;
+  normalized_company: string;
+  blocked_by: string | null;
+  blocked_at: string;
+}
+
+// Audit trail entry for a client's job-control action.
+export type ClientDecisionAction = 'removed' | 'vetoed' | 'restored' | 'unblocked';
+export interface ClientDecision {
+  id: string;
+  profile_id: string;
+  job_id: string | null;
+  company: string | null;
+  action: ClientDecisionAction;
+  note: string | null;
+  decided_by: string | null;
+  created_at: string;
 }
 
 // Status ordering — "status >= applied" shows in the client view.

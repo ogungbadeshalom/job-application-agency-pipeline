@@ -360,6 +360,14 @@ function JobTable({
                   )}
                   <Cell>
                     <StatusBadge status={job.status} />
+                    {job.client_vetoed_at && (
+                      <span
+                        title={`Client vetoed this job${job.client_vetoed_at ? ' on ' + new Date(job.client_vetoed_at).toLocaleString() : ''}`}
+                        className="ml-1.5 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400 whitespace-nowrap"
+                      >
+                        ⛔ Client said don&apos;t apply
+                      </span>
+                    )}
                   </Cell>
                   {mode === 'worker' && (
                     <Cell className="text-navy-400 text-xs whitespace-nowrap">
@@ -384,7 +392,7 @@ function JobTable({
                         >
                           Tailor
                         </Link>
-                        {STATUS_ORDER[job.status] < STATUS_ORDER.applied && (
+                        {STATUS_ORDER[job.status] < STATUS_ORDER.applied && !job.client_vetoed_at && (
                           <button
                             onClick={() => onQuickAction?.(job, 'applied')}
                             className="px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
@@ -575,7 +583,17 @@ function MobileJobCard({
             {mode === 'admin' && job.profile_id && <span className="text-navy-500"> · #{index + 1}</span>}
           </div>
         </div>
-        <StatusBadge status={job.status} />
+        <div className="flex items-center gap-1.5">
+          <StatusBadge status={job.status} />
+          {job.client_vetoed_at && (
+            <span
+              title={`Client vetoed this job on ${new Date(job.client_vetoed_at).toLocaleString()}`}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400 whitespace-nowrap"
+            >
+              ⛔ Client said don&apos;t apply
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-400">
@@ -598,7 +616,7 @@ function MobileJobCard({
           >
             Tailor
           </a>
-          {STATUS_ORDER[job.status] < STATUS_ORDER.applied && (
+          {STATUS_ORDER[job.status] < STATUS_ORDER.applied && !job.client_vetoed_at && (
             <button
               onClick={() => onQuickAction?.(job, 'applied')}
               className="px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"

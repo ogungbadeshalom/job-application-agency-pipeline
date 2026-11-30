@@ -11,6 +11,7 @@ import {
   applyBidRules,
   isBidTitleFullyRemote,
   isBidLocationEligible,
+  isCompanyBlocked,
 } from '../lib/aiJobMatch';
 import type { Job, ScrapeResultJob } from '../lib/types';
 
@@ -195,8 +196,22 @@ console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${EFFE
     return true;
   });
   console.log(`  after role/company/desc/location gates: ${pool.length}`);
+
+  // Client "never apply again" blocklist (client job controls). Same
+  // normalization as the ENTERPRISE_COMPANIES matcher, so blocked companies
+  // never re-enter the queue even when their scraper display name differs
+  // ("Acme Inc." vs "acme"). Consulted BEFORE the resume-fit pass, and passed
+  // into filterJobsByResume too when that pass runs.
+  const blockedCompanies = new Set(
+    (await db.listBlockedCompanies(PROFILE_ID)).map((b) => b.normalized_company)
+  );
+  if (blockedCompanies.size) {
+    pool = pool.filter((j) => !isCompanyBlocked((j.company as string) || '', blockedCompanies));
+    console.log(`  after client blocklist: ${pool.length} (${blockedCompanies.size} blocked companies)`);
+  }
+
   if (DO_RESUME_FIT && profile.base_resume_text && pool.length) {
-    const fit = await filterJobsByResume(pool, profile.base_resume_text);
+    const fit = await filterJobsByResume(pool, profile.base_resume_text, { blockedCompanies });
     console.log(`  resume fit: ${fit.length} (dropped ${pool.length - fit.length})`);
     pool = fit;
   }

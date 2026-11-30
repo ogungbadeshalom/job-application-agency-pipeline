@@ -17,9 +17,13 @@ import { enforceExperienceVariation } from '../lib/resume-variation';
 import { renderResumePdf, type ResumeData, type ResumePreset } from '../lib/resume-pdf';
 import { newStoragePath, writeStorage } from '../lib/storage';
 import type { StructuredResume } from '../lib/resume-presets';
+import { normalizeCompany } from '../lib/aiJobMatch';
 import type {
   AppConfig,
   AtsScore,
+  ClientBlockedCompany,
+  ClientDecision,
+  ClientDecisionAction,
   Job,
   JobStatus,
   ListJobsFilter,
@@ -173,6 +177,8 @@ function mapJob(r: Record<string, unknown>): Job {
     redo_resolved_by: (r.redo_resolved_by as string | null) ?? null,
     reason_string: (r.reason_string as string | null) ?? null,
     run_id: (r.run_id as string | null) ?? null,
+    client_vetoed_at: r.client_vetoed_at ? (r.client_vetoed_at as Date).toISOString() : null,
+    vetoed: Boolean(r.client_vetoed_at),
     created_at: (r.created_at as Date).toISOString(),
     updated_at: (r.updated_at as Date).toISOString(),
     last_viewed_at: r.last_viewed_at ? (r.last_viewed_at as Date).toISOString() : null,
@@ -226,10 +232,36 @@ function mapJobSlim(r: Record<string, unknown>): Job {
     tailor_status: (r.tailor_status as string | null) ?? null,
     reason_string: (r.reason_string as string | null) ?? null,
     run_id: (r.run_id as string | null) ?? null,
+    client_vetoed_at: r.client_vetoed_at ? (r.client_vetoed_at as Date).toISOString() : null,
+    vetoed: Boolean(r.client_vetoed_at),
     created_at: (r.created_at as Date).toISOString(),
     updated_at: (r.updated_at as Date).toISOString(),
     last_viewed_at: r.last_viewed_at ? (r.last_viewed_at as Date).toISOString() : null,
     is_new: isNewJob(r.created_at),
+  };
+}
+
+function mapBlockedCompany(r: Record<string, unknown>): ClientBlockedCompany {
+  return {
+    id: r.id as string,
+    profile_id: r.profile_id as string,
+    company: (r.company as string) ?? '',
+    normalized_company: (r.normalized_company as string) ?? '',
+    blocked_by: (r.blocked_by as string | null) ?? null,
+    blocked_at: (r.blocked_at as Date).toISOString(),
+  };
+}
+
+function mapClientDecision(r: Record<string, unknown>): ClientDecision {
+  return {
+    id: r.id as string,
+    profile_id: r.profile_id as string,
+    job_id: (r.job_id as string | null) ?? null,
+    company: (r.company as string | null) ?? null,
+    action: r.action as ClientDecisionAction,
+    note: (r.note as string | null) ?? null,
+    decided_by: (r.decided_by as string | null) ?? null,
+    created_at: (r.created_at as Date).toISOString(),
   };
 }
 
@@ -730,6 +762,11 @@ export const db = {
       // can watch a resume being written against the JD in real time.
       where.push(filter.liveTailoring ? `(${statusClause} or tailor_status is not null)` : statusClause);
     }
+    // Client "don't apply" rows are EXCLUDED unless the caller explicitly asks
+    // to see them (worker queue: `vetoed: true` so the worker can skip them).
+    if (filter.vetoed !== true) {
+      where.push('client_vetoed_at is null');
+    }
     if (filter.search) {
       const n = params.length + 1;
       where.push(
@@ -823,6 +860,11 @@ export const db = {
       const s = Array.isArray(filter.status) ? filter.status : [filter.status];
       where.push(`status = ANY($${params.push(s)}::job_status[])`);
     }
+    // Vetoed rows: excluded unless explicitly requested (worker queue needs
+    // them, with the badge, to skip them).
+    if (filter.vetoed !== true) {
+      where.push('client_vetoed_at is null');
+    }
     if (filter.search) {
       const n = params.length + 1;
       where.push(
@@ -837,7 +879,7 @@ export const db = {
       `select id, profile_id, title, company, board, url,
                    compensation_min, compensation_max, compensation_currency, location,
                    status, notes, scrape_run_id, reason_string, run_id, verified_remote, easy_apply,
-                   created_at, updated_at, last_viewed_at, submitted_at,
+                   created_at, updated_at, last_viewed_at, submitted_at, client_vetoed_at,
                    (tailored_resume is not null and tailored_resume <> '') as has_tailored_resume,
                    (proof_of_submission is not null and proof_of_submission <> '') as has_proof_of_submission,
                    (description is not null and description <> '') as has_description
@@ -1127,6 +1169,247 @@ export const db = {
     // (Oct 2026: one-role-per-company rule REMOVED per Shalom — multiple roles
     // at the same company are now allowed. URL-level duplicate protection kept.)
     return false;
+  },
+
+  // --- client job controls --------------------------------------------------
+  // Client "Worker Pipeline" queue — the saved + tailored rows the worker will
+  // apply to next. Vetoed rows are excluded by the default `vetoed` filter, so
+  // a blocked job disappears from the client's view (the worker still sees it,
+  // with a badge, to skip it).
+  async listQueuedForClient(profileId: string): Promise<Job[]> {
+    return this.listJobs({
+      profile_id: profileId,
+      status: ['saved', 'tailored'],
+      liveTailoring: true,
+    });
+  },
+  // Soft "don't apply": sets client_vetoed_at. Only pre-outcome rows
+  // (saved/tailored) can be vetoed — applied/skipped history is never mutated
+  // by client controls. Idempotent: an already-vetoed job returns as-is.
+  // Returns the updated job, or null when the job is missing / not owned by
+  // the profile / not in a vetoable state.
+  async vetoJob(
+    profileId: string,
+    jobId: string,
+    opts?: { note?: string | null; decidedBy?: string | null }
+  ): Promise<Job | null> {
+    const job = await this.getJob(jobId);
+    if (!job || job.profile_id !== profileId) return null;
+    if (job.status !== 'saved' && job.status !== 'tailored') return null;
+    if (job.client_vetoed_at) return job;
+    const row = await one(
+      `update jobs set client_vetoed_at = now()
+       where id = $1 and status in ('saved','tailored') and client_vetoed_at is null
+       returning *`,
+      [jobId]
+    );
+    if (!row) return null;
+    await this.recordClientDecision({
+      profile_id: profileId,
+      job_id: jobId,
+      action: 'vetoed',
+      note: opts?.note ?? null,
+      decided_by: opts?.decidedBy ?? null,
+    });
+    return mapJob(row);
+  },
+  // Undo a veto ("restore"): clears client_vetoed_at. The job returns to the
+  // client's pipeline queue. Idempotent.
+  async unvetoJob(
+    profileId: string,
+    jobId: string,
+    opts?: { note?: string | null; decidedBy?: string | null }
+  ): Promise<Job | null> {
+    const job = await this.getJob(jobId);
+    if (!job || job.profile_id !== profileId) return null;
+    if (!job.client_vetoed_at) return job;
+    const row = await one(
+      `update jobs set client_vetoed_at = null where id = $1 and client_vetoed_at is not null returning *`,
+      [jobId]
+    );
+    if (!row) return null;
+    await this.recordClientDecision({
+      profile_id: profileId,
+      job_id: jobId,
+      action: 'restored',
+      note: opts?.note ?? null,
+      decided_by: opts?.decidedBy ?? null,
+    });
+    return mapJob(row);
+  },
+  // Client "Remove". Default (decided): saved rows are HARD-deleted (unprocessed
+  // queue entries — nothing of value is lost), tailored rows are soft-vetoed
+  // instead (the worker did work; deleting the tailored resume is wasteful and
+  // destroys audit). Applied/skipped rows are NEVER touched: a status='saved'
+  // scope on the delete makes the 015 guard trigger the backstop, not the
+  // front line.
+  async removeJob(
+    profileId: string,
+    jobId: string,
+    opts?: { decidedBy?: string | null }
+  ): Promise<{ removed: boolean; job: Job | null; reason?: string }> {
+    const job = await this.getJob(jobId);
+    if (!job || job.profile_id !== profileId) {
+      return { removed: false, job: null, reason: 'not_found' };
+    }
+    if (job.status === 'saved') {
+      const res = await query(
+        `delete from jobs where id = $1 and status = 'saved'`,
+        [jobId]
+      );
+      if ((res?.rowCount ?? 0) === 0) {
+        return { removed: false, job, reason: 'not_removable' };
+      }
+      // job_id must be NULL here: the job row just got hard-deleted, so an
+      // insert referencing it would violate the FK (and ON DELETE CASCADE
+      // would silently wipe the decision — the decision log is the ONLY
+      // remaining record that the removal happened).
+      await this.recordClientDecision({
+        profile_id: profileId,
+        job_id: null,
+        company: job.company,
+        note: `Removed queued job "${job.title}" (hard delete)`,
+        action: 'removed',
+        decided_by: opts?.decidedBy ?? null,
+      });
+      return { removed: true, job: null };
+    }
+    if (job.status === 'tailored') {
+      const row = await one(
+        `update jobs set client_vetoed_at = now()
+         where id = $1 and status = 'tailored' and client_vetoed_at is null
+         returning *`,
+        [jobId]
+      );
+      if (!row) return { removed: false, job, reason: 'not_removable' };
+      await this.recordClientDecision({
+        profile_id: profileId,
+        job_id: jobId,
+        action: 'removed',
+        decided_by: opts?.decidedBy ?? null,
+      });
+      return { removed: true, job: mapJob(row) };
+    }
+    return { removed: false, job, reason: 'not_removable' };
+  },
+  // Permanently block a company for a profile ("never apply again"). The
+  // company is normalized EXACTLY like the ENTERPRISE_COMPANIES matcher, so
+  // "Acme Inc." and "  acme " hit the same row. Upsert: re-blocking an already
+  // blocked company refreshes the display spelling.
+  async blockCompany(
+    profileId: string,
+    company: string,
+    opts?: { decidedBy?: string | null }
+  ): Promise<ClientBlockedCompany> {
+    const raw = String(company || '').trim();
+    const normalized = normalizeCompany(raw);
+    const row = await one(
+      `insert into client_blocked_companies (profile_id, company, normalized_company, blocked_by)
+       values ($1, $2, $3, $4)
+       on conflict (profile_id, normalized_company)
+       do update set company = excluded.company
+       returning *`,
+      [profileId, raw, normalized, opts?.decidedBy ?? null]
+    );
+    return mapBlockedCompany(row!);
+  },
+  async unblockCompany(
+    profileId: string,
+    normalizedCompany: string,
+    opts?: { note?: string | null; decidedBy?: string | null }
+  ): Promise<boolean> {
+    const row = await one(
+      `delete from client_blocked_companies
+       where profile_id = $1 and normalized_company = $2
+       returning *`,
+      [profileId, normalizedCompany]
+    );
+    if (!row) return false;
+    await this.recordClientDecision({
+      profile_id: profileId,
+      action: 'unblocked',
+      company: (row.company as string) ?? normalizedCompany,
+      note: opts?.note ?? null,
+      decided_by: opts?.decidedBy ?? null,
+    });
+    return true;
+  },
+  async listBlockedCompanies(profileId: string): Promise<ClientBlockedCompany[]> {
+    const rows = await all(
+      `select * from client_blocked_companies
+       where profile_id = $1
+       order by blocked_at desc`,
+      [profileId]
+    );
+    return rows.map(mapBlockedCompany);
+  },
+  // Sweep: veto every current queued (saved/tailored, not already vetoed) row
+  // whose company matches the blocked company. Run when a company is blocked
+  // so rows that entered the queue BEFORE the block stop it from slipping to
+  // the worker. Returns the number of jobs vetoed; one 'vetoed' decision is
+  // recorded per swept job.
+  async vetoQueuedByCompany(
+    profileId: string,
+    company: string,
+    opts?: { decidedBy?: string | null }
+  ): Promise<number> {
+    const normalized = normalizeCompany(company);
+    const rows = await all(
+      `select * from jobs
+       where profile_id = $1
+         and status in ('saved','tailored')
+         and client_vetoed_at is null`,
+      [profileId]
+    );
+    let n = 0;
+    for (const r of rows) {
+      if (normalizeCompany(String((r as { company?: unknown }).company || '')) !== normalized) continue;
+      await query(`update jobs set client_vetoed_at = now() where id = $1`, [r.id]);
+      n++;
+    }
+    if (n > 0 && opts?.decidedBy) {
+      await this.recordClientDecision({
+        profile_id: profileId,
+        action: 'vetoed',
+        company,
+        note: `Company added to blocklist — ${n} queued job(s) vetoed.`,
+        decided_by: opts.decidedBy,
+      });
+    }
+    return n;
+  },
+  async recordClientDecision(input: {
+    profile_id: string;
+    job_id?: string | null;
+    company?: string | null;
+    action: ClientDecisionAction;
+    note?: string | null;
+    decided_by?: string | null;
+  }): Promise<ClientDecision> {
+    const row = await one(
+      `insert into client_decisions (profile_id, job_id, company, action, note, decided_by)
+       values ($1, $2, $3, $4, $5, $6) returning *`,
+      [
+        input.profile_id,
+        input.job_id ?? null,
+        input.company ?? null,
+        input.action,
+        input.note ?? null,
+        input.decided_by ?? null,
+      ]
+    );
+    return mapClientDecision(row!);
+  },
+  // Decision audit log for a profile (client history page), newest first.
+  async listClientDecisions(profileId: string, limit = 100): Promise<ClientDecision[]> {
+    const rows = await all(
+      `select * from client_decisions
+       where profile_id = $1
+       order by created_at desc
+       limit $2`,
+      [profileId, limit]
+    );
+    return rows.map(mapClientDecision);
   },
 
   // scrape runs

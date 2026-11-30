@@ -46,7 +46,10 @@ const ENTERPRISE_COMPANIES = new Set<string>([
 ]);
 
 // Strip common legal/brand suffixes so "GitLab, Inc." or "Vercel Inc." still match.
-function normalizeCompany(s: string): string {
+// Exported: client_blocked_companies stores this exact form (blocklist matching
+// and the refill gate MUST use the same normalization or blocks silently miss —
+// the Speechify/Fleetworthy trailing-space bug).
+export function normalizeCompany(s: string): string {
   return (s || '')
     .toLowerCase()
     .replace(/&amp;|&/g, ' ')
@@ -65,6 +68,17 @@ function isEnterpriseCompany(s: string): boolean {
     if (c.includes(' ') && norm.includes(c)) match = true;
   });
   return match;
+}
+
+// Client "never apply again" blocklist check. `blocked` is the set of
+// normalizeCompany() forms from client_blocked_companies; a job whose company
+// normalizes to any entry is rejected (same normalization the blocklist is
+// written with, so "Acme Inc." and "  acme " both hit the same block).
+export function isCompanyBlocked(company: string | null | undefined, blocked: Set<string>): boolean {
+  if (!blocked || blocked.size === 0) return false;
+  const norm = normalizeCompany(company || '');
+  if (!norm) return false;
+  return blocked.has(norm);
 }
 
 // Deterministic bid rules for the job DESCRIPTION. Conservative by design:
@@ -207,12 +221,26 @@ export function filterByAllowedRoles<T extends { title?: string | null }>(
 
 export async function filterJobsByResume(
   jobs: ScrapeResultJob[],
-  resumeText: string
+  resumeText: string,
+  opts?: { profileId?: string | null; blockedCompanies?: Set<string> }
 ): Promise<ScrapeResultJob[]> {
   if (!jobs.length) return jobs;
   const dom = domainKeywords(resumeText);
   const kept: ScrapeResultJob[] = [];
   const borderline: ScrapeResultJob[] = [];
+  // Client company blocklist (client controls): when a profile is given, load
+  // its blocked companies and reject them up front, exactly like the
+  // enterprise-company rule. Lazy-imported to avoid a static import cycle
+  // (lib/db -> db/repo -> lib/aiJobMatch).
+  let blocked = opts?.blockedCompanies ?? new Set<string>();
+  if (opts?.profileId) {
+    try {
+      const { db } = await import('@/lib/db');
+      blocked = new Set((await db.listBlockedCompanies(opts.profileId)).map((b) => b.normalized_company));
+    } catch {
+      /* blocklist fetch failure is not fatal — keep the rest of the gate */
+    }
+  }
 
   for (const j of jobs) {
     // Hard enterprise-company reject (user rule): never apply to GitLab, GitHub,
@@ -220,6 +248,10 @@ export async function filterJobsByResume(
     // FAANG/cap set. Checked FIRST so enterprise jobs never even reach the title gate.
     if (isEnterpriseCompany((j.company as string) || '')) {
       continue; // reject enterprise company
+    }
+    // Client "never apply again" blocklist, same position in the gate chain.
+    if (isCompanyBlocked((j.company as string) || '', blocked)) {
+      continue; // reject client-blocked company
     }
     const title = (j.title as string) || '';
     // Hard rule-based reject: obvious non-fit level/function.

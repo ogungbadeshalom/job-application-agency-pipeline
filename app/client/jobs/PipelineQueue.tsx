@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '@/components/Modal';
 import StatusBadge from '@/components/StatusBadge';
-import { External, Plus, Search, Spinner } from '@/components/Icon';
+import { External, Search, Spinner } from '@/components/Icon';
 import BlocklistPanel from './BlocklistPanel';
 import type { Job } from '@/lib/types';
 

@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import ZoomableImage from '@/components/ZoomableImage';
 import StatusBadge from '@/components/StatusBadge';
 import RedoRequestPanel from '@/components/RedoRequestPanel';
+import PipelineQueue from './PipelineQueue';
 import { Download, External } from '@/components/Icon';
 import type { Job, Profile, User } from '@/lib/types';
 
@@ -15,12 +16,17 @@ export default function ClientJobsClient({
   jobs,
   profiles,
   resumeWeeks = [],
+  queuedJobs = [],
 }: {
   user: User;
   jobs: Job[];
   profiles: Profile[];
   resumeWeeks: { week: string; count: number }[];
+  queuedJobs?: Job[];
 }) {
+  // Two views: Applications (outcomes + WIP, read-only) and Worker Pipeline
+  // (saved + tailored queue the worker will apply to next — with controls).
+  const [tab, setTab] = useState<'applications' | 'pipeline'>('applications');
   const [selected, setSelected] = useState<Job | null>(null);
   const [week, setWeek] = useState('');
   const [downloading, setDownloading] = useState(false);
@@ -168,9 +174,43 @@ export default function ClientJobsClient({
       <div data-onboard="client-header" className="mb-4">
         <h1 className="text-xl font-semibold text-navy-100">My Jobs</h1>
         <p className="text-sm text-navy-400">
-          Jobs tailored and applied to on your behalf. Read-only.
+          Applications submitted on your behalf, and the pipeline of jobs we&apos;re
+          preparing to apply to next.
         </p>
       </div>
+
+      {/* Tab switcher: outcomes vs the pre-application queue */}
+      <div className="flex items-center gap-1 mb-4 border-b border-navy-800">
+        <button
+          onClick={() => setTab('applications')}
+          className={`px-3 py-2 text-sm font-medium -mb-px border-b-2 transition-colors ${
+            tab === 'applications'
+              ? 'border-brand-blue text-navy-100'
+              : 'border-transparent text-navy-500 hover:text-navy-300'
+          }`}
+        >
+          Applications
+          <span className="ml-1.5 text-xs text-navy-500">{jobs.length}</span>
+        </button>
+        <button
+          onClick={() => setTab('pipeline')}
+          className={`px-3 py-2 text-sm font-medium -mb-px border-b-2 transition-colors ${
+            tab === 'pipeline'
+              ? 'border-brand-blue text-navy-100'
+              : 'border-transparent text-navy-500 hover:text-navy-300'
+          }`}
+        >
+          Worker Pipeline
+          {queuedJobs.length > 0 && (
+            <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-full bg-brand-blue/15 text-brand-blue">
+              {queuedJobs.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {tab === 'applications' ? (
+        <>
 
       <div data-onboard="client-count" className="panel p-4 mb-4 flex items-center gap-4">
         <div className="text-4xl font-bold text-brand-green">{appliedCount}</div>
@@ -359,6 +399,13 @@ export default function ClientJobsClient({
           </div>
         )}
       </Modal>
+        </>
+      ) : (
+        <PipelineQueue
+          queuedJobs={queuedJobs}
+          onOpenApplications={() => setTab('applications')}
+        />
+      )}
     </DashboardLayout>
   );
 }

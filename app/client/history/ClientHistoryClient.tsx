@@ -1,20 +1,81 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/DashboardLayout';
+import { Spinner } from '@/components/Icon';
 import type { Job, User } from '@/lib/types';
 
 const PAGE_SIZE = 25;
 
+// --- Client decision log (backend: client_decisions table) ---
+export interface ClientDecision {
+  id: string;
+  profile_id: string;
+  job_id: string | null;
+  company: string | null;
+  action: 'removed' | 'vetoed' | 'restored' | 'unblocked';
+  note: string | null;
+  decided_by: string | null;
+  created_at: string;
+}
+
+const ACTIONS = ['removed', 'vetoed', 'restored', 'unblocked'] as const;
+
+const ACTION_META: Record<
+  ClientDecision['action'],
+  { label: string; cls: string }
+> = {
+  removed: {
+    label: 'Removed from pipeline',
+    cls: 'text-brand-red border-red-400/40 bg-red-400/10',
+  },
+  vetoed: {
+    label: 'Blocked this job',
+    cls: 'text-amber-400 border-amber-400/40 bg-amber-400/10',
+  },
+  restored: {
+    label: 'Restored to queue',
+    cls: 'text-brand-green border-brand-green/40 bg-brand-green/10',
+  },
+  unblocked: {
+    label: 'Unblocked company',
+    cls: 'text-brand-blue border-brand-blue/40 bg-brand-blue/10',
+  },
+};
+
+function normalizeDecision(d: unknown): ClientDecision | null {
+  if (!d || typeof d !== 'object') return null;
+  const o = d as Record<string, unknown>;
+  const action = o.action;
+  if (typeof action !== 'string' || !(ACTIONS as readonly string[]).includes(action)) {
+    return null;
+  }
+  return {
+    id: String(o.id ?? ''),
+    profile_id: String(o.profile_id ?? ''),
+    job_id: typeof o.job_id === 'string' ? o.job_id : null,
+    company: typeof o.company === 'string' ? o.company : null,
+    action: action as ClientDecision['action'],
+    note: typeof o.note === 'string' ? o.note : null,
+    decided_by: typeof o.decided_by === 'string' ? o.decided_by : null,
+    created_at: typeof o.created_at === 'string' ? o.created_at : '',
+  };
+}
+
 // Client's application history: applied jobs grouped by submission week, plus a
-// summary of this week's new applications. Mirrors the worker's History view.
+// summary of this week's new applications, plus the decision log (removes,
+// vetoes, restores, unblocks) from the Worker Pipeline controls.
 export default function ClientHistoryClient({
   user,
   jobs,
+  decisions = [],
 }: {
   user: User;
   jobs: Job[];
+  decisions?: ClientDecision[];
 }) {
+  const router = useRouter();
   // Client-side pagination: newest first, 25 jobs per page. All jobs arrive as
   // props; we slice here so the page stays a bounded list instead of endless.
   const [page, setPage] = useState(1);
@@ -26,6 +87,41 @@ export default function ClientHistoryClient({
   const pageJobs = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const nav = [{ href: '/client/jobs', label: 'My Applications', badge: jobs.length }, { href: '/client/resume-lab', label: 'Resume Lab' }, { href: '/client/history', label: 'History' }];
+
+  // Decision log, newest first; tolerate raw rows that don't match the shape.
+  const log = useMemo(
+    () =>
+      (Array.isArray(decisions) ? decisions : [])
+        .map(normalizeDecision)
+        .filter((d): d is ClientDecision => d !== null)
+        .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
+    [decisions]
+  );
+
+  const [restoring, setRestoring] = useState<Record<string, boolean>>({});
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+
+  async function restoreDecision(d: ClientDecision) {
+    if (!d.job_id || restoring[d.id]) return;
+    setRestoring((r) => ({ ...r, [d.id]: true }));
+    setRestoreError(null);
+    try {
+      const res = await fetch(`/api/jobs/${d.job_id}/veto`, {
+        method: 'DELETE',
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok)
+        throw new Error(
+          (body as { error?: string }).error || `Restore failed (${res.status})`
+        );
+      // Fresh decisions + queue straight from the server.
+      router.refresh();
+    } catch (e) {
+      setRestoreError(e instanceof Error ? e.message : 'Restore failed');
+    } finally {
+      setRestoring((r) => ({ ...r, [d.id]: false }));
+    }
+  }
 
   // Group applied jobs by the Monday of their submission week (local time).
   function monday(iso: string): Date | null {
@@ -66,11 +162,84 @@ export default function ClientHistoryClient({
     return `${start} – ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
   };
 
+  const fmtWhen = (iso: string) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  };
+
   return (
     <DashboardLayout user={user} nav={nav} active="/client/history">
       <div className="mb-4" data-onboard="client-history">
         <h1 className="text-xl font-semibold text-navy-100">Application History</h1>
-        <p className="text-sm text-navy-400">Every job applied on your behalf, grouped by week.</p>
+        <p className="text-sm text-navy-400">Every job applied on your behalf, grouped by week — plus every decision you made in the Worker Pipeline.</p>
+      </div>
+
+      {/* Decision log (client job controls audit trail) */}
+      <div className="panel p-4 mb-4" data-onboard="client-decisions">
+        <div className="flex items-center justify-between gap-3 mb-1">
+          <h2 className="text-sm font-semibold text-navy-100">Your decisions &amp; blocks</h2>
+          {log.length > 0 && (
+            <span className="text-xs text-navy-500">{log.length} logged</span>
+          )}
+        </div>
+        {restoreError && (
+          <p className="text-sm text-brand-red mt-2 bg-red-500/10 border border-red-500/30 rounded-md px-3 py-2">
+            {restoreError}
+          </p>
+        )}
+        {log.length === 0 ? (
+          <p className="text-sm text-navy-500 mt-1">
+            No decisions yet. Actions you take in the Worker Pipeline tab —
+            removing jobs, blocking jobs or companies, and undo/restores — are
+            logged here.
+          </p>
+        ) : (
+          <ul className="divide-y divide-navy-800 mt-2">
+            {log.map((d) => {
+              const meta = ACTION_META[d.action] ?? ACTION_META.removed;
+              const busy = Boolean(restoring[d.id]);
+              return (
+                <li key={d.id} className="py-2.5 flex items-start gap-3">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border shrink-0 mt-0.5 ${meta.cls}`}
+                  >
+                    {meta.label}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm text-navy-200 truncate">
+                      {d.company ?? '—'}
+                      {d.note ? (
+                        <span className="text-navy-500"> · “{d.note}”</span>
+                      ) : null}
+                    </div>
+                    <div className="text-xs text-navy-500">
+                      {d.created_at ? fmtWhen(d.created_at) : ''}
+                      {d.job_id ? (
+                        <span className="ml-2 text-navy-600">job {d.job_id.slice(0, 8)}</span>
+                      ) : null}
+                    </div>
+                  </div>
+                  {d.action === 'vetoed' && d.job_id && (
+                    <button
+                      onClick={() => restoreDecision(d)}
+                      disabled={busy}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md bg-brand-greenDark text-white hover:bg-brand-green disabled:opacity-50 shrink-0"
+                      title="Undo this veto — put the job back in the pipeline"
+                    >
+                      {busy ? <Spinner size={12} /> : <UndoIcon />} Restore
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       {/* Weekly summary cards */}
@@ -146,5 +315,14 @@ export default function ClientHistoryClient({
         </div>
       )}
     </DashboardLayout>
+  );
+}
+
+function UndoIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </svg>
   );
 }

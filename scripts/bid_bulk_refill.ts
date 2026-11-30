@@ -188,9 +188,22 @@ console.log(`BULK bid refill for ${profile.name} (${PROFILE_ID}) | window ${EFFE
   console.log(`  age <= ${EFFECTIVE_MAX_AGE_H}h: ${pool.length} (dropped ${before - pool.length})`);
   pool = applyBidRules(pool, profile.allowed_roles);
   pool = pool.filter((j) => isBidTitleFullyRemote(j.title));
+  const HARD_LOCAL_REMOTE_FAIL =
+    /\b(hybrid|on[- ]?site|in[- ]office|return to office|\brto\b|must (be|come|work) (in|on[- ]?site)|days? (per|a) week|3 days|office[- ]?based|office location|travel (to|onsite|on[- ]?site|required|as required)|occasional travel|some travel|relocation)\b/i;
   pool = pool.map((j) => ({ ...j, location: j.location || 'Remote' })).filter((j) => {
     const tier = isBidLocationEligible(j.location);
-    if (STRICT) return tier === 'canada'; // strict: Canada-tagged postings only
+    if (STRICT) {
+      // strict: Canada-tier postings ONLY, and the posting must actually read
+      // remote — city-only tags (Toronto, Ontario, Canada) and hidden
+      // hybrid/onsite/travel requirements fail here (posting implies local).
+      const txt = `${j.title || ''} ${j.location || ''} ${j.description || ''}`.toLowerCase();
+      if (HARD_LOCAL_REMOTE_FAIL.test(txt)) return false;
+      if (tier !== 'canada') return false;
+      // Remote evidence: location or description must explicit remote/WFH.
+      const loc = (j.location || '').toLowerCase();
+      const desc = (j.description || '').toLowerCase();
+      return /\b(remote|wfh|work from home|fully remote|100% remote|anywhere|virtual)\b/.test(loc + ' ' + desc.slice(0, 800));
+    }
     if (!tier) return false;
     (j as ScrapeResultJob & { __tier?: string }).__tier = tier;
     return true;

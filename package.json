@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/client-controls.test.ts",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "tsx db/migrate.ts",

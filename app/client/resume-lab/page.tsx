@@ -14,6 +14,7 @@ export default async function ClientResumeLabPage() {
   const nav = [
     { href: '/client/jobs', label: 'My Applications' },
     { href: '/client/resume-lab', label: 'Resume Lab' },
+    { href: '/client/rules', label: 'Sourcing Rules' },
     { href: '/client/history', label: 'History' },
   ];
 

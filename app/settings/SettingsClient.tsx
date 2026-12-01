@@ -63,6 +63,7 @@ function navFor(role: Role): { href: string; label: string }[] {
       return [
         { href: '/client/jobs', label: 'My Applications' },
         { href: '/client/resume-lab', label: 'Resume Lab' },
+        { href: '/client/rules', label: 'Sourcing Rules' },
         { href: '/client/history', label: 'History' },
       ];
   }

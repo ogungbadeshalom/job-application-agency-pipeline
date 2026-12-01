@@ -86,7 +86,7 @@ export default function ClientHistoryClient({
   const safePage = Math.min(page, totalPages);
   const pageJobs = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const nav = [{ href: '/client/jobs', label: 'My Applications', badge: jobs.length }, { href: '/client/resume-lab', label: 'Resume Lab' }, { href: '/client/history', label: 'History' }];
+  const nav = [{ href: '/client/jobs', label: 'My Applications', badge: jobs.length }, { href: '/client/resume-lab', label: 'Resume Lab' }, { href: '/client/rules', label: 'Sourcing Rules' }, { href: '/client/history', label: 'History' }];
 
   // Decision log, newest first; tolerate raw rows that don't match the shape.
   const log = useMemo(

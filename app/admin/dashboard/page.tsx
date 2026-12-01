@@ -3,7 +3,7 @@ import { requireRole } from '@/lib/auth';
 import { db } from '@/lib/db';
 import DashboardClient from './DashboardClient';
 
-export default async function AdminDashboardPage({ searchParams }: { searchParams: { refill?: string } }) {
+export default async function AdminDashboardPage() {
   const user = await requireRole('admin').catch(() => null);
   if (!user) redirect('/login');
 
@@ -33,7 +33,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         profiles={profiles}
         users={users.filter((u) => u.email.toLowerCase().endsWith('@demo.pitchr'))}
         scrapeRuns={runs}
-        defaultRefillOpen={false}
       />
     );
   }
@@ -52,7 +51,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       profiles={profiles}
       users={users}
       scrapeRuns={runs}
-      defaultRefillOpen={searchParams.refill === '1'}
     />
   );
 }

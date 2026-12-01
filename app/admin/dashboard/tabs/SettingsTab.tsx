@@ -10,8 +10,6 @@ import AIConfigPanel from './AIConfigPanel';
 import MaintenancePanel from './MaintenancePanel';
 import EarningsConfigPanel from './EarningsConfigPanel';
 import BackupsPanel from './BackupsPanel';
-import AutoRefillPanel from './AutoRefillPanel';
-import LaptopRefillPanel from './LaptopRefillPanel';
 import AccentSetting from '@/components/AccentSetting';
 
 export default function SettingsTab(
@@ -48,8 +46,6 @@ export default function SettingsTab(
   return (
     <div className="space-y-6">
       <AccentSetting />
-      <AutoRefillPanel />
-      <LaptopRefillPanel profiles={profiles} />
       <AIConfigPanel />
       <EarningsConfigPanel />
       <BackupsPanel />

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { Logout, Menu, Close } from './Icon';
+import { Logout, Menu, Close, Inbox, Sliders, History as HistoryIcon, FileText, Wand, Shield } from './Icon';
 import OnboardingTour from './OnboardingTour';
 import type { Role } from '@/lib/types';
 import { APP_VERSION } from '@/lib/version';
@@ -91,7 +91,10 @@ export default function DashboardLayout({
                           : 'border-transparent text-navy-300 hover:text-white hover:bg-[var(--accent-soft)]'
                       }`}
                       >
-                        <span className="w-full truncate leading-snug">{n.label}</span>
+                        <span className="flex items-center gap-2 min-w-0">
+                          <NavIcon href={n.href} className="shrink-0" />
+                          <span className="leading-snug">{n.label}</span>
+                        </span>
                         {typeof n.badge === 'number' && n.badge > 0 && (
                           <span className="text-[10px] px-1.5 py-px rounded-full bg-navy-900/70 text-[var(--accent-strong)] leading-none">
                             {n.badge.toLocaleString()} applied
@@ -143,7 +146,10 @@ export default function DashboardLayout({
                         : 'border-transparent text-navy-300 hover:text-white hover:bg-[var(--accent-soft)]'
                     }`}
                   >
-          <span className="w-full truncate leading-snug">Settings</span>
+          <span className="flex items-center gap-2 min-w-0">
+            <Sliders size={15} className="shrink-0" />
+            <span className="leading-snug">Settings</span>
+          </span>
         </Link>
         )}
       </div>
@@ -289,4 +295,19 @@ export default function DashboardLayout({
       <OnboardingTour role={user.role} />
     </div>
   );
+}
+/** Sidebar nav icon by route — keeps the nav scannable at a glance. */
+function NavIcon({ href, className }: { href: string; className?: string }) {
+  const size = 15;
+  const cls = className ?? '';
+  if (href.startsWith('/client/jobs')) return <Inbox size={size} className={cls} />;
+  if (href.startsWith('/client/resume-lab')) return <FileText size={size} className={cls} />;
+  if (href.startsWith('/client/rules')) return <Sliders size={size} className={cls} />;
+  if (href.startsWith('/history')) return <HistoryIcon size={size} className={cls} />;
+  if (href.startsWith('/client/history')) return <HistoryIcon size={size} className={cls} />;
+  if (href.startsWith('/worker/queue')) return <Inbox size={size} className={cls} />;
+  if (href.startsWith('/worker/job')) return <Wand size={size} className={cls} />;
+  if (href.startsWith('/worker/report')) return <Shield size={size} className={cls} />;
+  if (href.startsWith('/settings')) return <Sliders size={size} className={cls} />;
+  return <Inbox size={size} className={cls} />;
 }

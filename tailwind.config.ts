@@ -21,7 +21,7 @@ const config: Config = {
           750: '#22304a',
           700: '#1d2939', // hairline borders (deck border)
           600: '#2a3a50', // border-strong
-          500: '#5f6f8a', // muted text (deck faint)
+          500: '#6e7f9c', // muted text (deck faint) — bumped for AA on dark bg
           400: '#8b9bb4', // deck muted
           300: '#b6c2d6',
           200: '#c9d1d9',

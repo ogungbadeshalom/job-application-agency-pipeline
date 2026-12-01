@@ -3,6 +3,7 @@
 import AccentSetting from '@/components/AccentSetting';
 import ProofCaptureSetting from '@/components/ProofCaptureSetting';
 import DashboardLayout from '@/components/DashboardLayout';
+import { FileText, Shield, Palette } from '@/components/Icon';
 import type { Role } from '@/lib/types';
 
 export default function SettingsClient({
@@ -10,6 +11,7 @@ export default function SettingsClient({
 }: {
   user: { full_name: string; email: string; role: Role; accent: string };
 }) {
+  const roleLabel = user.role === 'admin' ? 'Admin' : user.role === 'worker' ? 'Worker' : 'Client';
   return (
     <DashboardLayout user={user} nav={navFor(user.role)} active="/settings">
       <div className="max-w-2xl space-y-4">
@@ -21,10 +23,53 @@ export default function SettingsClient({
           </p>
         </div>
 
-        <AccentSetting />
+        {/* Account profile card — who you're signed in as */}
+        <section className="panel p-4">
+          <h3 className="text-sm font-semibold text-navy-200 flex items-center gap-2">
+            <Shield size={15} className="text-[var(--accent)]" /> Account
+          </h3>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-navy-500 mb-1">Name</label>
+              <div className="px-3 py-2 rounded-md bg-navy-800/60 text-sm text-navy-100 border border-navy-700">
+                {user.full_name}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs text-navy-500 mb-1">Email</label>
+              <div className="px-3 py-2 rounded-md bg-navy-800/60 text-sm text-navy-100 border border-navy-700">
+                {user.email}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs text-navy-500 mb-1">Role</label>
+              <div className="px-3 py-2 rounded-md bg-navy-800/60 text-sm text-navy-100 border border-navy-700 capitalize">
+                {roleLabel}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel p-4">
+          <h3 className="text-sm font-semibold text-navy-200 flex items-center gap-2">
+            <Palette size={15} className="text-[var(--accent)]" /> Appearance
+          </h3>
+          <div className="mt-3">
+            <AccentSetting />
+          </div>
+        </section>
 
         {/* Proof Capture extension — workers generate/paste their token here */}
-        {user.role === 'worker' && <ProofCaptureSetting />}
+        {user.role === 'worker' && (
+          <section className="panel p-4">
+            <h3 className="text-sm font-semibold text-navy-200 flex items-center gap-2">
+              <FileText size={15} className="text-[var(--accent)]" /> Proof Capture
+            </h3>
+            <div className="mt-3">
+              <ProofCaptureSetting />
+            </div>
+          </section>
+        )}
 
         {/* Admin full settings live in the Dashboard; point them there. */}
         {user.role === 'admin' && (

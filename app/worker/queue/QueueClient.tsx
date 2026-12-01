@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import DashboardLayout from '@/components/DashboardLayout';
 import JobTable from '@/components/JobTable';
+import { CheckCircle, Ban, Target } from '@/components/Icon';
 import type { Job, Profile, User } from '@/lib/types';
 
 const SCROLL_KEY = 'jobbidder_queue_scroll';
@@ -718,7 +719,8 @@ export default function QueueClient({
       {/* Weekly quota banner — reflects the selected client (or all) */}
       <div data-onboard="stats" className="panel p-4 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div>
-          <div className="th-uppercase">
+          <div className="th-uppercase flex items-center gap-1.5">
+            <CheckCircle size={13} className="text-brand-green" />
             Applied this week
             {clientId !== 'all' && <span className="text-navy-500"> · {clientProfiles?.find((p) => p.id === clientId)?.name}</span>}
           </div>
@@ -727,11 +729,17 @@ export default function QueueClient({
           </div>
         </div>
         <div>
-          <div className="th-uppercase">Weekly quota</div>
+          <div className="th-uppercase flex items-center gap-1.5">
+            <Target size={13} className="text-brand-blue" />
+            Weekly quota
+          </div>
           <div className="text-2xl font-semibold text-navy-100">{cardQuota}</div>
         </div>
         <div>
-          <div className="th-uppercase">Skipped this week</div>
+          <div className="th-uppercase flex items-center gap-1.5">
+            <Ban size={13} className="text-navy-500" />
+            Skipped this week
+          </div>
           <div className="text-2xl font-semibold text-navy-300">{cardSkipped}</div>
         </div>
         <div className="col-span-3">

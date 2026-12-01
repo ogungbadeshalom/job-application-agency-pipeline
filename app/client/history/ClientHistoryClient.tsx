@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/DashboardLayout';
-import { Spinner } from '@/components/Icon';
+import { Spinner, Search } from '@/components/Icon';
 import type { Job, User } from '@/lib/types';
 
 const PAGE_SIZE = 25;
@@ -79,9 +79,20 @@ export default function ClientHistoryClient({
   // Client-side pagination: newest first, 25 jobs per page. All jobs arrive as
   // props; we slice here so the page stays a bounded list instead of endless.
   const [page, setPage] = useState(1);
-  const sorted = [...jobs]
-    .filter((j) => j.submitted_at)
-    .sort((a, b) => (a.submitted_at! < b.submitted_at! ? 1 : -1));
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // Reset to page 1 whenever the filters change.
+  useEffect(() => {
+    setPage(1);
+  }, [query, statusFilter]);
+  const q = query.trim().toLowerCase();
+  const filteredByQuery = [...jobs].filter((j) => {
+    if (!j.submitted_at) return false;
+    if (q && !`${j.company ?? ''} ${j.title ?? ''}`.toLowerCase().includes(q)) return false;
+    if (statusFilter !== 'all' && j.status !== statusFilter) return false;
+    return true;
+  });
+  const sorted = filteredByQuery.sort((a, b) => (a.submitted_at! < b.submitted_at! ? 1 : -1));
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageJobs = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -178,6 +189,32 @@ export default function ClientHistoryClient({
       <div className="mb-4" data-onboard="client-history">
         <h1 className="text-xl font-semibold text-navy-100">Application History</h1>
         <p className="text-sm text-navy-400">Every job applied on your behalf, grouped by week — plus every decision you made in the Worker Pipeline.</p>
+      </div>
+
+      {/* Search + status filter for the applied list */}
+      <div className="panel p-3 mb-4 flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-navy-500" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by company or job title…"
+            className="w-full pl-9 pr-3 py-2 rounded-md bg-navy-800 border border-navy-700 text-sm text-navy-100 placeholder:text-navy-500 focus:outline-none focus:border-[var(--accent)]"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-3 py-2 rounded-md bg-navy-800 border border-navy-700 text-sm text-navy-100 focus:outline-none focus:border-[var(--accent)]"
+        >
+          <option value="all">All statuses</option>
+          <option value="applied">Applied</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="interview">Interview</option>
+          <option value="failed">Failed</option>
+          <option value="skipped">Skipped</option>
+        </select>
       </div>
 
       {/* Decision log (client job controls audit trail) */}

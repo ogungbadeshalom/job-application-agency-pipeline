@@ -6,7 +6,7 @@ import { memo, useMemo, useRef, useState, useEffect } from 'react';
 import type { Job, JobStatus, Profile } from '@/lib/types';
 import { CLIENT_VISIBLE_STATUSES, STATUS_ORDER } from '@/lib/types';
 import StatusBadge, { STATUS_OPTIONS } from './StatusBadge';
-import { External, Search } from './Icon';
+import { External, Search, Wand, CheckCircle, Undo, Ban } from './Icon';
 
 export type JobTableMode = 'admin' | 'worker' | 'client';
 
@@ -388,32 +388,27 @@ function JobTable({
                       <div className="flex items-center gap-1.5">
                         <Link
                           href={`/worker/job/${job.id}`}
-                          className="px-2.5 py-1 text-xs rounded-md bg-navy-800 text-navy-200 hover:bg-navy-750"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-brand-blue/15 text-brand-blue font-medium hover:bg-brand-blue/25"
                         >
-                          Tailor
+                          <Wand size={12} /> Tailor
                         </Link>
                         {STATUS_ORDER[job.status] < STATUS_ORDER.applied && !job.client_vetoed_at && (
                           <button
                             onClick={() => onQuickAction?.(job, 'applied')}
-                            className="px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
                           >
-                            Mark Applied
+                            <CheckCircle size={12} /> Mark Applied
                           </button>
                         )}
                         {job.status === 'skipped' ? (
                           <button
                             onClick={() => onQuickAction?.(job, 'saved')}
-                            className="px-2 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
+                            className="inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
                           >
-                            Unskip
+                            <Undo size={12} /> Unskip
                           </button>
                         ) : (
-                          <button
-                            onClick={() => onQuickAction?.(job, 'skipped')}
-                            className="px-2 py-1 text-xs rounded-md text-navy-400 hover:bg-navy-800"
-                          >
-                            Skip
-                          </button>
+                          <SkipButton onConfirm={() => onQuickAction?.(job, 'skipped')} />
                         )}
                       </div>
                     </Cell>
@@ -612,32 +607,27 @@ function MobileJobCard({
           <a
             href={`/worker/job/${job.id}`}
             onClick={(e) => { e.preventDefault(); openJob(`/worker/job/${job.id}`); }}
-            className="px-2.5 py-1 text-xs rounded-md bg-navy-800 text-navy-200 hover:bg-navy-750"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-brand-blue/15 text-brand-blue font-medium hover:bg-brand-blue/25"
           >
-            Tailor
+            <Wand size={12} /> Tailor
           </a>
           {STATUS_ORDER[job.status] < STATUS_ORDER.applied && !job.client_vetoed_at && (
             <button
               onClick={() => onQuickAction?.(job, 'applied')}
-              className="px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
             >
-              Mark Applied
+              <CheckCircle size={12} /> Mark Applied
             </button>
           )}
           {job.status === 'skipped' ? (
             <button
               onClick={() => onQuickAction?.(job, 'saved')}
-              className="px-2 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
+              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-md bg-brand-green/15 text-brand-green hover:bg-brand-green/25"
             >
-              Unskip
+              <Undo size={12} /> Unskip
             </button>
           ) : (
-            <button
-              onClick={() => onQuickAction?.(job, 'skipped')}
-              className="px-2 py-1 text-xs rounded-md text-navy-400 hover:bg-navy-800"
-            >
-              Skip
-            </button>
+            <SkipButton onConfirm={() => onQuickAction?.(job, 'skipped')} />
           )}
         </div>
       )}
@@ -648,3 +638,29 @@ function MobileJobCard({
 // Memoized so a parent re-render (e.g. the queue's client-switcher state change)
 // doesn't re-render the whole table when its props are unchanged.
 export default memo(JobTable);
+
+/**
+ * Two-step Skip button: first click arms a confirm state ("Really skip?"),
+ * second click confirms. Escapes after 3s so a mis-click can't linger.
+ */
+function SkipButton({ onConfirm }: { onConfirm: () => void }) {
+  const [arming, setArming] = useState(false);
+  useEffect(() => {
+    if (!arming) return;
+    const t = setTimeout(() => setArming(false), 3000);
+    return () => clearTimeout(t);
+  }, [arming]);
+  return (
+    <button
+      onClick={() => (arming ? onConfirm() : setArming(true))}
+      className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-md transition-colors ${
+        arming
+          ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
+          : 'text-navy-400 hover:bg-navy-800'
+      }`}
+      title={arming ? 'Click again to confirm' : 'Skip this job'}
+    >
+      <Ban size={12} /> {arming ? 'Really skip?' : 'Skip'}
+    </button>
+  );
+}

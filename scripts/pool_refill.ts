@@ -29,22 +29,43 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
 };
 
 const POOL_DB = process.env.POOL_DB || '/root/jobpond/data/pool.db';
+// JobRiver runs its own independent pool (same schema) with fresher rows than
+// JobPond's — it's live 24/7 while JobPond's daemon is not. Reading both
+// roughly doubles usable supply. Any JobRiver-style DB path works.
+const POOL_DB_EXTRA = process.env.POOL_DB_EXTRA || '/root/applyos-job-river/data/pool.db';
 const ONLY_PROFILE = process.env.PROFILE_ID || null;
+
+async function readPool(path: string) {
+  const dbsql = new DatabaseSync(path, { readOnly: true });
+  try {
+    return dbsql
+      .prepare(
+        `select url, company, title, location, description, source, first_seen, last_seen
+           from candidates where status = 'fresh'`
+      )
+      .all() as unknown as {
+      url: string; company: string; title: string; location: string; description: string;
+      source: string; first_seen: number; last_seen: number;
+    }[];
+  } finally {
+    dbsql.close();
+  }
+}
 
 async function main() {
   const { query } = await import('../db/pool');
-  const dbsql = new DatabaseSync(POOL_DB, { readOnly: true });
-  const rows = dbsql
-    .prepare(
-      `select url, company, title, location, description, source, first_seen, last_seen
-         from candidates where status = 'fresh'`
-    )
-    .all() as unknown as {
-    url: string; company: string; title: string; location: string; description: string;
-    source: string; first_seen: number; last_seen: number;
-  }[];
-  dbsql.close();
-  console.log(`pool: ${rows.length} fresh rows from ${POOL_DB}`);
+  const [poolRows, extraRows] = await Promise.all([
+    readPool(POOL_DB),
+    readPool(POOL_DB_EXTRA),
+  ]);
+  // Dedupe on URL (a job present in both pools must count once).
+  const seen = new Set<string>();
+  const rows = [...poolRows, ...extraRows].filter((r) => {
+    if (seen.has(r.url)) return false;
+    seen.add(r.url);
+    return true;
+  });
+  console.log(`pool: ${rows.length} fresh rows (${poolRows.length} from ${POOL_DB}, ${extraRows.length} from ${POOL_DB_EXTRA})`);
 
   const asJobs: ScrapeResultJob[] = rows
     .map((r) => ({
@@ -57,7 +78,21 @@ async function main() {
       date_posted: new Date(Number(r.first_seen || Date.now()) * 1000).toISOString(),
       interval_amount: null, currency: 'USD',
     } as ScrapeResultJob))
-    .filter((j) => j.title && j.company);
+    .filter((j) => j.title && j.company)
+    // Hard-reject pollution: (1) leftover markup — including truncated tags like
+    // "<img src=\"..." with no closing ">" the strip regex can't remove; (2) text
+    // pollution the pools sometimes carry, e.g. company names that are actually
+    // a location prefix ("Headquarters: -REMOTE, USA- ...", "Remote, USA Acme
+    // was b") or HTML entities that survive stripping. These must never reach a
+    // client queue.
+    .filter(
+      (j) =>
+        !/[<>]/.test(j.title + j.company + j.location) &&
+        !/&(amp|lt|gt|quot|#\d+);/i.test(j.title + j.company) &&
+        !/^\s*(headquarters|remote)/i.test(j.company) &&
+        !/\bwas\s+b\b/i.test(j.company) &&
+        !/\bfor over\s+\d+\s+years?\b/i.test(j.company)
+    );
 
   const profiles = ONLY_PROFILE
     ? (await query('select * from profiles where id = $1 and deleted_at is null', [ONLY_PROFILE])).rows

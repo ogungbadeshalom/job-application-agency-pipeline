@@ -161,17 +161,21 @@ async function scrapeOneProfile(profileId: string, name: string, per: AutoRefill
 
   const { fresh, skippedDuplicates } = await dedupeAndMap(matched, profileId, run.id);
   let added = 0;
+  const BATCH_CAP = 30;
   if (fresh.length) {
-    const batch = fresh.slice(0, 30);
+    const batch = fresh.slice(0, BATCH_CAP);
     await db.createJobs(batch as Job[]);
     added = batch.length;
   }
   // (Oct 2026: dedupeQueueByCompany removed per Shalom — one-job-per-company rule gone.)
+  const truncated = fresh.length > BATCH_CAP ? fresh.length - BATCH_CAP : 0;
 
   await db.updateScrapeRun(run.id, {
     status: 'completed',
-    jobs_found: raw.length,
+    jobs_found: fresh.length,
     jobs_added: added,
+    skipped_duplicates: skippedDuplicates,
+    truncated_by_batch_cap: truncated,
     completed_at: new Date().toISOString(),
   });
 

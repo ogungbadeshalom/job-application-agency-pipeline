@@ -1,0 +1,20 @@
+"use strict";(()=>{var e={};e.id=4503,e.ids=[4503],e.modules={20399:e=>{e.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},30517:e=>{e.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},35900:e=>{e.exports=require("pg")},92048:e=>{e.exports=require("fs")},55315:e=>{e.exports=require("path")},41044:(e,t,r)=>{r.r(t),r.d(t,{originalPathname:()=>h,patchFetch:()=>v,requestAsyncStorage:()=>f,routeModule:()=>m,serverHooks:()=>g,staticGenerationAsyncStorage:()=>j});var i={};r.r(i),r.d(i,{GET:()=>d,dynamic:()=>l});var n=r(73278),o=r(45002),a=r(54877),s=r(71309),p=r(31058);let l="force-dynamic",u={"Kevin Thai":"Kevin W.","Kenneth Smith":"Kenneth S.","Olumuyiwa Ogungbade":"Olumuyiwa O."};function c(e){return e&&u[e]?u[e]:e?e.split(" ")[0]+".":"Client"}async function d(){try{let e=await (0,p.IO)("select status, count(*)::int as c from jobs group by status"),t={};for(let r of e.rows)t[r.status]=r.c;let r={saved:t.saved??0,tailored:t.tailored??0,applied:t.applied??0},i=(await (0,p.IO)(`select p.name,
+              count(j.id)::int as ingested,
+              count(j.id) filter (where j.status = 'tailored')::int as tailored,
+              count(j.id) filter (where j.status = 'applied')::int as applied
+         from profiles p
+         join jobs j on j.profile_id = p.id
+        where p.deleted_at is null
+          and p.name not in ('Demo Client', 'example')
+          and p.name is not null
+        group by p.name
+       having count(j.id) filter (where j.status = 'applied') > 0
+        order by applied desc
+        limit 6`)).rows.map(e=>({name:c(e.name),ingested:e.ingested,tailored:e.tailored,applied:e.applied})),n=(await (0,p.IO)(`select p.name as pname, j.title, j.company, j.status
+         from jobs j
+         join profiles p on p.id = j.profile_id
+        where j.status in ('applied', 'tailored')
+          and p.deleted_at is null
+          and p.name not in ('Demo Client', 'example')
+        order by j.updated_at desc
+        limit 6`)).rows.map(e=>({client:c(e.pname),role:e.title,company:e.company,status:"applied"===e.status?"Applied":"Tailored"}));return s.NextResponse.json({ok:!0,funnel:r,clients:i,recent:n})}catch(e){return console.error("[receipts]",e instanceof Error?e.message:e),s.NextResponse.json({ok:!1,error:"failed to load receipts data",funnel:{saved:0,tailored:0,applied:0},clients:[],recent:[]},{status:500})}}let m=new n.AppRouteRouteModule({definition:{kind:o.x.APP_ROUTE,page:"/api/public/receipts/route",pathname:"/api/public/receipts",filename:"route",bundlePath:"app/api/public/receipts/route"},resolvedPagePath:"/root/job-agency/app/api/public/receipts/route.ts",nextConfigOutput:"",userland:i}),{requestAsyncStorage:f,staticGenerationAsyncStorage:j,serverHooks:g}=m,h="/api/public/receipts/route";function v(){return(0,a.patchFetch)({serverHooks:g,staticGenerationAsyncStorage:j})}},31058:(e,t,r)=>{r.d(t,{$6:()=>l,IO:()=>s,J_:()=>p});var i=r(92048),n=r(55315),o=r(35900);!function(){if(!process.env.DATABASE_URL)try{let e=(0,n.resolve)(process.cwd(),".env.local");for(let t of(0,i.readFileSync)(e,"utf-8").split("\n")){let e=t.trim();if(!e||e.startsWith("#"))continue;let r=e.indexOf("=");if(-1===r)continue;let i=e.slice(0,r).trim(),n=e.slice(r+1).trim().replace(/^["']|["']$/g,"");i in process.env||(process.env[i]=n)}}catch{}}();let a=globalThis;async function s(e,t){return(a.__jbPool||(a.__jbPool=function(){let e={connectionString:process.env.DATABASE_URL},t=new o.Pool(e);return t.on("error",e=>{console.error("Postgres pool error:",e.message)}),t}()),a.__jbPool).query(e,t)}async function p(e,t){return(await s(e,t)).rows[0]??null}async function l(e,t){return(await s(e,t)).rows}},73278:(e,t,r)=>{e.exports=r(30517)}};var t=require("../../../../webpack-runtime.js");t.C(e);var r=e=>t(t.s=e),i=t.X(0,[9379,1309],()=>r(41044));module.exports=i})();

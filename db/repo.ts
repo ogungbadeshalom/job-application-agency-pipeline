@@ -279,6 +279,8 @@ function mapScrapeRun(r: Record<string, unknown>): ScrapeRun {
     status: r.status as ScrapeRun['status'],
     jobs_found: r.jobs_found as number,
     jobs_added: r.jobs_added as number,
+    skipped_duplicates: (r.skipped_duplicates as number) ?? 0,
+    truncated_by_batch_cap: (r.truncated_by_batch_cap as number) ?? 0,
     error_message: (r.error_message as string) ?? null,
     started_at: r.started_at ? (r.started_at as Date).toISOString() : null,
     completed_at: r.completed_at ? (r.completed_at as Date).toISOString() : null,
@@ -1444,8 +1446,8 @@ export const db = {
     const row = await one(
       `insert into scrape_runs
          (triggered_by, profile_ids, sites, search_terms, location,
-          results_wanted, hours_old, status, jobs_found, jobs_added, error_message, started_at, completed_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
+          results_wanted, hours_old, status, jobs_found, jobs_added, skipped_duplicates, truncated_by_batch_cap, error_message, started_at, completed_at)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
       [
         input.triggered_by ?? null,
         input.profile_ids ?? [],
@@ -1457,6 +1459,8 @@ export const db = {
         input.status ?? 'pending',
         input.jobs_found ?? 0,
         input.jobs_added ?? 0,
+        input.skipped_duplicates ?? 0,
+        input.truncated_by_batch_cap ?? 0,
         input.error_message ?? null,
         input.started_at ?? null,
         input.completed_at ?? null,
@@ -1466,7 +1470,7 @@ export const db = {
   },
   async updateScrapeRun(id: string, patch: Partial<ScrapeRun>): Promise<ScrapeRun | null> {
     const allowed = [
-      'status', 'jobs_found', 'jobs_added', 'error_message', 'started_at', 'completed_at',
+      'status', 'jobs_found', 'jobs_added', 'skipped_duplicates', 'truncated_by_batch_cap', 'error_message', 'started_at', 'completed_at',
     ] as const;
     const sets: string[] = [];
     const params: unknown[] = [];

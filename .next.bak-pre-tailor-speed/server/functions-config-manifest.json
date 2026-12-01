@@ -1,0 +1,1 @@
+{"version":1,"functions":{"/api/auth/[...nextauth]":{},"/api/deploy-webhook":{},"/api/me/profiles":{},"/api/jobs/validate":{},"/":{},"/api/public/receipts":{}}}

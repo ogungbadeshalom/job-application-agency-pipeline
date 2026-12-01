@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import DashboardLayout from '@/components/DashboardLayout';
 
 interface SourcingRules {
   roles: string[];
@@ -117,9 +118,15 @@ export default function SourcingRulesClient({
   user,
   profile,
 }: {
-  user: { id: string; profile_id: string | null };
+  user: { id: string; profile_id: string | null; full_name: string; email: string; role: 'admin' | 'worker' | 'client'; accent: string; avatar_url?: string | null };
   profile: { sourcing_rules: Record<string, unknown> | null } | null;
 }) {
+  const nav = [
+    { href: '/client/jobs', label: 'My Applications' },
+    { href: '/client/resume-lab', label: 'Resume Lab' },
+    { href: '/client/rules', label: 'Sourcing Rules' },
+    { href: '/client/history', label: 'History' },
+  ];
   const [rules, setRules] = useState<SourcingRules>(EMPTY);
   const [status, setStatus] = useState<Status>('idle');
   const [queueCompanies, setQueueCompanies] = useState<string[]>([]);
@@ -183,6 +190,7 @@ export default function SourcingRulesClient({
     setRules((prev) => ({ ...prev, [k]: v }));
 
   return (
+    <DashboardLayout user={user} nav={nav} active="/client/rules">
     <div className="mx-auto max-w-2xl px-4 py-6">
       <header className="mb-6">
         <h1 className="text-xl font-semibold">Sourcing rules</h1>
@@ -328,5 +336,6 @@ export default function SourcingRulesClient({
         )}
       </div>
     </div>
+    </DashboardLayout>
   );
 }

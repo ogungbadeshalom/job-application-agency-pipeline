@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApplyOS — Concept 3: Warm Human-Centered</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cream-50': '#faf9f6',
+            'cream-100': '#f5f3ef',
+            'cream-200': '#ebe8e1',
+            'cream-300': '#ddd9d0',
+            'cream-400': '#c4bfb4',
+            'cream-500': '#a8a194',
+            'cream-600': '#8c8475',
+            'cream-700': '#6d6556',
+            'cream-800': '#4a4438',
+            'cream-900': '#2d2922',
+            'cream-950': '#161411',
+            'warm-gray-50': '#f7f6f3',
+            'warm-gray-100': '#efece7',
+            'warm-gray-200': '#dfdbd4',
+            'warm-gray-300': '#ccc7be',
+            'warm-gray-400': '#aea79b',
+            'warm-gray-500': '#8f877a',
+            'warm-gray-600': '#736c5f',
+            'warm-gray-700': '#5d564a',
+            'warm-gray-800': '#4a443a',
+            'warm-gray-900': '#3d382f',
+            'sage-50': '#f3f7f3',
+            'sage-100': '#e4efe4',
+            'sage-200': '#c9dfc9',
+            'sage-300': '#a0c9a0',
+            'sage-400': '#7ab07a',
+            'sage-500': '#5a955a',
+            'sage-600': '#457845',
+            'sage-700': '#385d38',
+            'sage-800': '#2f4a2f',
+            'sage-900': '#293e29',
+            'terracotta-50': '#fdf7f3',
+            'terracotta-100': '#faebe3',
+            'terracotta-200': '#f5d4c3',
+            'terracotta-300': '#ebb59a',
+            'terracotta-400': '#e08d6a',
+            'terracotta-500': '#d46b44',
+            'terracotta-600': '#bc5133',
+            'terracotta-700': '#94402c',
+            'terracotta-800': '#773629',
+            'terracotta-900': '#622e24',
+            'slate-blue-50': '#f0f3fa',
+            'slate-blue-100': '#dce3f0',
+            'slate-blue-200': '#bccbe3',
+            'slate-blue-300': '#8fa9cf',
+            'slate-blue-400': '#6681b2',
+            'slate-blue-500': '#4a6596',
+            'slate-blue-600': '#3d5279',
+            'slate-blue-700': '#334461',
+            'slate-blue-800': '#2c3a52',
+            'slate-blue-900': '#273243',
+            'ink': '#1a1816',
+            'ink-soft': '#3d3832',
+            'ink-muted': '#6d655b',
+          },
+          fontFamily: {
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            mono: ['DM Mono', 'monospace'],
+          },
+          boxShadow: {
+            'soft': '0 2px 8px -2px rgba(26, 24, 22, 0.06), 0 8px 24px -8px rgba(26, 24, 22, 0.08)',
+            'soft-lg': '0 4px 16px -4px rgba(26, 24, 22, 0.08), 0 16px 48px -16px rgba(26, 24, 22, 0.12)',
+            'card': '0 1px 3px rgba(26, 24, 22, 0.05), 0 4px 12px -4px rgba(26, 24, 22, 0.06)',
+            'card-hover': '0 4px 20px -4px rgba(26, 24, 22, 0.1), 0 12px 40px -12px rgba(26, 24, 22, 0.12)',
+            'inner-soft': 'inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 1px rgba(26, 24, 22, 0.03)',
+          },
+          borderRadius: {
+            'xl': '1rem',
+            '2xl': '1.5rem',
+            '3xl': '2rem',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #dfdbd4 transparent; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #dfdbd4; border-radius: 4px; border: 2px solid #faf9f6; }
+    *::-webkit-scrollbar-thumb:hover { background: #c4bfb4; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulse-soft { 0%, 100% { box-shadow: 0 0 0 0 rgba(90, 149, 90, 0.2); } 50% { box-shadow: 0 0 0 12px rgba(90, 149, 90, 0); } }
+
+    .animate-fade-up { animation: fadeInUp 0.5s ease-out forwards; }
+    .animate-slide-right { animation: slideInRight 0.4s ease-out forwards; }
+    .animate-scale-in { animation: scaleIn 0.3s ease-out forwards; }
+
+    .pulse-soft { animation: pulse-soft 2.5s ease-out infinite; }
+
+    .card { background: #fff; border: 1px solid #ebe8e1; border-radius: 1rem; box-shadow: 0 1px 3px rgba(26, 24, 22, 0.05), 0 4px 12px -4px rgba(26, 24, 22, 0.06); transition: all 0.3s ease; }
+    .card:hover { box-shadow: 0 4px 20px -4px rgba(26, 24, 22, 0.1), 0 12px 40px -12px rgba(26, 24, 22, 0.12); transform: translateY(-2px); }
+    .card-elevated { background: #fff; border: 1px solid #ebe8e1; border-radius: 1rem; box-shadow: 0 4px 16px -4px rgba(26, 24, 22, 0.08), 0 16px 48px -16px rgba(26, 24, 22, 0.12); }
+
+    .sidebar-item { transition: all 0.2s ease; border-radius: 0.75rem; }
+    .sidebar-item:hover { background: #f3f7f3; color: #457845; }
+    .sidebar-item.active { background: #e4efe4; color: #385d38; font-weight: 600; }
+
+    .job-row { transition: all 0.2s ease; }
+    .job-row:hover { background: #faf9f6; }
+    .job-row.selected { background: #e4efe4; border-left: 3px solid #5a955a; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.875rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
+    .status-saved { background: #f0f3fa; color: #4a6596; border: 1px solid #dce3f0; }
+    .status-tailored { background: #fdf7f3; color: #bc5133; border: 1px solid #faebe3; }
+    .status-applied { background: #f3f7f3; color: #457845; border: 1px solid #e4efe4; }
+    .status-skipped { background: #efece7; color: #8f877a; border: 1px solid #dfdbd4; }
+
+    .progress-track { height: 6px; background: #ebe8e1; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease, background 0.3s ease; }
+    .progress-0 { background: #ebe8e1; }
+    .progress-33 { background: linear-gradient(90deg, #6681b2, #6681b2 33%, #ebe8e1 33%); }
+    .progress-66 { background: linear-gradient(90deg, #6681b2, #6681b2 66%, #ebe8e1 66%); }
+    .progress-100 { background: #5a955a; }
+
+    .kpi-card { background: #fff; border: 1px solid #ebe8e1; border-radius: 1rem; padding: 1.5rem; transition: all 0.3s ease; }
+    .kpi-card:hover { border-color: #ddd9d0; box-shadow: 0 4px 20px -4px rgba(26, 24, 22, 0.1); transform: translateY(-2px); }
+
+    .btn-primary { background: #385d38; color: #fff; font-weight: 600; padding: 0.625rem 1.25rem; border-radius: 0.75rem; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-primary:hover { background: #2f4a2f; box-shadow: 0 4px 16px -4px rgba(56, 93, 56, 0.3); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-secondary { background: #fff; color: #385d38; font-weight: 600; padding: 0.625rem 1.25rem; border-radius: 0.75rem; border: 1.5px solid #385d38; transition: all 0.2s ease; cursor: pointer; }
+    .btn-secondary:hover { background: #f3f7f3; box-shadow: 0 4px 16px -4px rgba(56, 93, 56, 0.15); }
+
+    .btn-ghost { background: transparent; color: #6d655b; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-ghost:hover { background: #ebe8e1; color: #3d3832; }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-danger { background: transparent; color: #bc5133; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-danger:hover { background: #fdf7f3; color: #94402c; }
+
+    .input-field { width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #dfdbd4; border-radius: 0.75rem; background: #fff; color: #1a1816; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; transition: all 0.2s ease; }
+    .input-field:focus { outline: none; border-color: #5a955a; box-shadow: 0 0 0 4px rgba(90, 149, 90, 0.15); }
+    .input-field::placeholder { color: #aea79b; }
+
+    .client-chip { padding: 0.5rem 1rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 500; border: 1.5px solid #dfdbd4; background: #fff; color: #6d655b; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .client-chip:hover { border-color: #c4bfb4; background: #faf9f6; }
+    .client-chip.active { background: #e4efe4; border-color: #5a955a; color: #385d38; }
+
+    .checkbox-custom { width: 18px; height: 18px; border: 2px solid #c4bfb4; border-radius: 4px; background: #fff; appearance: none; cursor: pointer; position: relative; flex-shrink: 0; transition: all 0.2s ease; }
+    .checkbox-custom:checked { background: #385d38; border-color: #385d38; }
+    .checkbox-custom:checked::after { content: ''; position: absolute; top: 2px; left: 6px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .checkbox-custom:focus { outline: none; box-shadow: 0 0 0 3px rgba(90, 149, 90, 0.2); }
+    .checkbox-custom:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .radio-custom { width: 18px; height: 18px; border: 2px solid #c4bfb4; border-radius: 50%; background: #fff; appearance: none; cursor: pointer; position: relative; flex-shrink: 0; transition: all 0.2s ease; }
+    .radio-custom:checked { border-color: #385d38; }
+    .radio-custom:checked::after { content: ''; position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; background: #385d38; border-radius: 50%; }
+    .radio-custom:focus { outline: none; box-shadow: 0 0 0 3px rgba(90, 149, 90, 0.2); }
+
+    .modal-backdrop { background: rgba(26, 24, 22, 0.4); backdrop-filter: blur(8px); }
+    .modal-panel { background: #fff; border-radius: 1.5rem; box-shadow: 0 20px 60px -20px rgba(26, 24, 22, 0.2), 0 8px 24px -8px rgba(26, 24, 22, 0.12); border: 1px solid #ebe8e1; }
+
+    .avatar { width: 40px; height: 40px; border-radius: 0.75rem; background: linear-gradient(135deg, #5a955a, #7ab07a); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 0.875rem; }
+    .avatar-lg { width: 56px; height: 56px; font-size: 1.125rem; }
+
+    .tag { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; }
+    .tag-board { background: #f0f3fa; color: #4a6596; }
+    .tag-verified { background: #f3f7f3; color: #457845; }
+    .tag-remote { background: #fdf7f3; color: #bc5133; }
+
+    .table-header { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8f877a; }
+
+    .focus-ring:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(90, 149, 90, 0.3), 0 0 0 1px #5a955a; }
+
+    @media (max-width: 768px) {
+      .sidebar-mobile { transform: translateX(-100%); transition: transform 0.3s ease; }
+      .sidebar-mobile.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; opacity: 0; transition: opacity 0.3s ease; }
+      .sidebar-overlay.open { display: block; opacity: 1; }
+      .job-row td { padding: 0.75rem 0.5rem; }
+      .job-row { font-size: 0.8125rem; }
+    }
+
+    .stagger-1 { animation-delay: 0ms; }
+    .stagger-2 { animation-delay: 60ms; }
+    .stagger-3 { animation-delay: 120ms; }
+    .stagger-4 { animation-delay: 180ms; }
+    .stagger-5 { animation-delay: 240ms; }
+    .stagger-6 { animation-delay: 300ms; }
+  </style>
+</head>
+<body class="bg-cream-50 text-ink font-sans antialiased">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-cream-200 flex flex-col sidebar-mobile" role="navigation" aria-label="Main navigation">
+      <div class="p-6 border-b border-cream-200">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sage-500 to-sage-600 flex items-center justify-center shadow-soft-lg pulse-soft">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-ink">ApplyOS</h1>
+            <p class="text-xs text-ink-muted font-mono uppercase tracking-wider">Worker Dashboard</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto" aria-label="Primary">
+        <a href="#" class="sidebar-item active flex items-center gap-3 px-4 py-3 text-ink" data-section="queue">
+          <div class="w-10 h-10 rounded-lg bg-sage-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium">Queue</p>
+            <p class="text-xs text-ink-muted">12 jobs waiting</p>
+          </div>
+          <span class="w-5 h-5 rounded-full bg-sage-100 text-sage-600 text-xs font-bold flex items-center justify-center">12</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-ink-muted" data-section="history">
+          <div class="w-10 h-10 rounded-lg bg-cream-200 flex items-center justify-center">
+            <svg class="w-5 h-5 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium">History</p>
+            <p class="text-xs text-ink-muted">Past applications</p>
+          </div>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 text-ink-muted" data-section="report">
+          <div class="w-10 h-10 rounded-lg bg-terracotta-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-terracotta-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium">Report Issue</p>
+            <p class="text-xs text-ink-muted">Flag a problem</p>
+          </div>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-cream-200 space-y-4">
+        <div class="flex items-center gap-3 px-3 py-3 rounded-xl bg-cream-50">
+          <div class="avatar-lg">AJ</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-ink truncate">Andrew Johnson</p>
+            <p class="text-xs text-ink-muted font-mono">andrew@applyos.worker</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sage-50 border border-sage-100">
+          <div class="flex items-center justify-between text-sm mb-2">
+            <span class="font-medium text-sage-700">Weekly Quota</span>
+            <span class="font-bold text-sage-800">8 / 20</span>
+          </div>
+          <div class="h-2 bg-sage-100 rounded-full overflow-hidden">
+            <div class="h-full bg-sage-500 rounded-full" style="width: 40%"></div>
+          </div>
+          <p class="text-xs text-sage-600 mt-1 text-right">40% complete · 12 apps remaining</p>
+        </div>
+
+        <button class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-ink-muted hover:text-terracotta-600 hover:bg-terracotta-50 transition-colors focus-ring font-medium" id="signoutBtn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Sign out
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay fixed inset-0 bg-ink/30 z-40 lg:hidden" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-72 min-h-screen bg-cream-50">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-lg border-b border-cream-200">
+        <div class="h-16 px-4 lg:px-6 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button id="menuBtn" class="lg:hidden p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-cream-100 focus-ring" aria-label="Open menu" aria-expanded="false">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="hidden sm:block">
+              <h2 class="text-lg font-bold text-ink">Queue</h2>
+              <p class="text-xs text-ink-muted">12 jobs · 3 clients · 8 applied this week</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-sage-50 border border-sage-100">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"></span>
+                <span class="text-sm font-medium text-sage-700">8 of 20 applications this week</span>
+              </div>
+              <div class="w-px h-5 bg-sage-200 mx-2"></div>
+              <span class="text-sm font-bold text-sage-700">₦28,000 earned</span>
+            </div>
+            <button id="refillBtn" class="btn-primary flex items-center gap-2 focus-ring" aria-label="Refill queue">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Refill Queue</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Client Switcher -->
+      <div class="px-4 lg:px-6 py-4 border-b border-cream-200 bg-white/50 backdrop-blur-sm">
+        <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Client filter">
+          <span class="text-xs font-mono uppercase tracking-wider text-ink-muted mr-2">Filter by client:</span>
+          <button class="client-chip active" role="tab" aria-selected="true" data-client="all">All Clients</button>
+          <button class="client-chip" role="tab" aria-selected="false" data-client="chen">Sarah Chen — Senior SWE</button>
+          <button class="client-chip" role="tab" aria-selected="false" data-client="webb">Marcus Webb — DevOps</button>
+          <button class="client-chip" role="tab" aria-selected="false" data-client="sharma">Priya Sharma — Data Science</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="px-4 lg:px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-4" role="region" aria-label="Weekly metrics">
+        <article class="kpi-card animate-fade-up stagger-1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Applied</span>
+            <span class="text-xs font-bold text-sage-600">40%</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-4xl font-bold text-ink font-mono">8</span>
+            <span class="text-ink-muted font-mono">/ 20</span>
+          </div>
+          <div class="progress-track mt-3">
+            <div class="progress-fill progress-66" style="width: 40%"></div>
+          </div>
+        </article>
+        <article class="kpi-card animate-fade-up stagger-2">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Skipped</span>
+            <span class="text-xs font-bold text-terracotta-600">15%</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-4xl font-bold text-ink font-mono">3</span>
+            <span class="text-ink-muted">jobs</span>
+          </div>
+          <div class="progress-track mt-3">
+            <div class="progress-fill" style="width: 15%; background: linear-gradient(90deg, #d46b44, #d46b44 15%, #ebe8e1 15%)"></div>
+          </div>
+        </article>
+        <article class="kpi-card animate-fade-up stagger-3">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Earnings</span>
+            <span class="text-xs font-bold text-sage-600">₦28K</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-4xl font-bold text-ink font-mono">₦28,000</span>
+          </div>
+          <div class="progress-track mt-3">
+            <div class="progress-fill progress-100" style="width: 67%"></div>
+          </div>
+          <p class="text-xs text-ink-muted mt-2 font-mono">₦3,500 × 8 applications</p>
+        </article>
+        <article class="kpi-card animate-fade-up stagger-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Pending Tailor</span>
+            <span class="text-xs font-bold text-slate-blue-600">5</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-4xl font-bold text-ink font-mono">5</span>
+            <span class="text-ink-muted">queued</span>
+          </div>
+          <div class="progress-track mt-3">
+            <div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, #6681b2, #6681b2 100%, #ebe8e1 100%)"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Job Table -->
+      <div class="px-4 lg:px-6 pb-8">
+        <div class="card overflow-hidden">
+          <!-- Toolbar -->
+          <div class="px-6 py-4 border-b border-cream-200 flex flex-wrap items-center gap-4 bg-cream-50">
+            <div class="flex items-center gap-3">
+              <span class="table-header">Queue</span>
+              <span class="px-2.5 py-1 text-xs font-mono bg-sage-100 text-sage-700 rounded-full">12 items</span>
+            </div>
+            <div class="flex-1"></div>
+            <div class="flex items-center gap-2">
+              <div class="relative hidden sm:block">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" class="input-field pl-10 pr-4 py-2 text-sm w-64" placeholder="Search jobs, companies..." aria-label="Search jobs" id="searchInput">
+              </div>
+              <select class="input-field py-2 px-3 text-sm min-w-[160px] focus-ring" aria-label="Sort by" id="sortSelect">
+                <option value="added-desc">Newest first</option>
+                <option value="added-asc">Oldest first</option>
+                <option value="comp-desc">Highest pay</option>
+                <option value="comp-asc">Lowest pay</option>
+                <option value="status">By status</option>
+                <option value="company">By company</option>
+              </select>
+              <button class="btn-ghost focus-ring" aria-label="Column visibility" id="colsBtn">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button class="btn-ghost focus-ring" aria-label="Export to CSV" id="exportBtn">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full" role="grid" aria-label="Job queue">
+              <thead>
+                <tr class="bg-cream-50 border-b border-cream-200">
+                  <th class="px-6 py-4 text-left table-header w-12">#</th>
+                  <th class="px-6 py-4 text-left table-header">Job Title</th>
+                  <th class="px-6 py-4 text-left table-header w-44">Company</th>
+                  <th class="px-6 py-4 text-left table-header w-36">Board</th>
+                  <th class="px-6 py-4 text-right table-header w-48">Compensation</th>
+                  <th class="px-6 py-4 text-left table-header w-56">Progress</th>
+                  <th class="px-6 py-4 text-left table-header w-36">Status</th>
+                  <th class="px-6 py-4 text-left table-header w-36">Added</th>
+                  <th class="px-6 py-4 text-left table-header w-72">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cream-200" id="jobTableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="lg:hidden divide-y divide-cream-200" id="jobCardsContainer">
+            <!-- Cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-6 px-2">
+          <span class="text-sm text-ink-muted font-mono">Showing 1–5 of 12 jobs</span>
+          <div class="flex items-center gap-2">
+            <button class="btn-secondary px-4 py-2 text-sm" disabled>← Previous</button>
+            <button class="btn-primary px-4 py-2 text-sm">Next →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Refill Modal -->
+  <div id="refillModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="refillTitle">
+    <div class="absolute inset-0 modal-backdrop" id="refillOverlay"></div>
+    <div class="relative max-w-2xl mx-auto mt-20 modal-panel p-6 animate-scale-in">
+      <div class="flex items-center justify-between mb-6">
+        <h2 id="refillTitle" class="text-xl font-bold text-ink">Refill Job Queue</h2>
+        <button id="closeRefill" class="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-cream-100 focus-ring" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-ink mb-3">Select Clients to Refill</label>
+          <div class="space-y-3" id="clientCheckboxes">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-ink mb-3">Job Boards to Scrape</label>
+          <div class="flex flex-wrap gap-2" id="boardCheckboxes">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-cream-200 flex justify-end gap-3">
+          <button id="cancelRefill" class="btn-secondary px-6 py-3">Cancel</button>
+          <button id="confirmRefill" class="btn-primary px-6 py-3 flex items-center gap-2" disabled>
+            <svg class="w-5 h-5 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Start Refill</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Visibility Dropdown -->
+  <div id="colsDropdown" class="fixed z-50 hidden card min-w-[200px] py-2 shadow-soft-lg" role="menu" aria-label="Column visibility">
+    <!-- Injected by JS -->
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2" aria-live="polite"></div>
+
+  <script>
+    // ============= DATA =============
+    const jobs = [
+      { id: 'job-001', idx: 1, title: 'Senior Backend Engineer (Go/K8s)', company: 'Stripe', board: 'Indeed', comp: '$180k–$240k', progress: 66, status: 'saved', date: 'Nov 18, 2024', tags: ['verified-remote'] },
+      { id: 'job-002', idx: 2, title: 'Platform Engineer — AWS/Terraform', company: 'Datadog', board: 'LinkedIn', comp: '$160k–$220k', progress: 33, status: 'tailored', date: 'Nov 17, 2024', tags: ['verified-remote'] },
+      { id: 'job-003', idx: 3, title: 'Staff Machine Learning Engineer', company: 'OpenAI', board: 'BuiltIn', comp: '$250k–$350k', progress: 100, status: 'applied', date: 'Nov 15, 2024', tags: [] },
+      { id: 'job-004', idx: 4, title: 'Senior DevOps Engineer — GCP', company: 'HashiCorp', board: 'Glassdoor', comp: '$170k–$230k', progress: 0, status: 'skipped', date: 'Nov 14, 2024', tags: [] },
+      { id: 'job-005', idx: 5, title: 'Backend Engineer — Python/PostgreSQL', company: 'Supabase', board: 'RemoteOK', comp: '$140k–$190k', progress: 66, status: 'saved', date: 'Nov 13, 2024', tags: [] },
+      { id: 'job-006', idx: 6, title: 'Senior Full Stack Engineer (React/Node)', company: 'Vercel', board: 'Indeed', comp: '$170k–$230k', progress: 33, status: 'saved', date: 'Nov 12, 2024', tags: ['verified-remote'] },
+      { id: 'job-007', idx: 7, title: 'Staff Security Engineer', company: 'Cloudflare', board: 'LinkedIn', comp: '$200k–$280k', progress: 0, status: 'saved', date: 'Nov 11, 2024', tags: [] },
+      { id: 'job-008', idx: 8, title: 'Data Engineer — Spark/Kafka', company: 'Confluent', board: 'BuiltIn', comp: '$160k–$220k', progress: 66, status: 'tailored', date: 'Nov 10, 2024', tags: [] },
+      { id: 'job-009', idx: 9, title: 'Principal Backend Engineer', company: 'GitHub', board: 'RemoteOK', comp: '$220k–$300k', progress: 100, status: 'applied', date: 'Nov 9, 2024', tags: ['verified-remote'] },
+      { id: 'job-010', idx: 10, title: 'MLOps Engineer', company: 'Weights & Biases', board: 'Indeed', comp: '$150k–$210k', progress: 0, status: 'skipped', date: 'Nov 8, 2024', tags: [] },
+      { id: 'job-011', idx: 11, title: 'Senior Site Reliability Engineer', company: 'PagerDuty', board: 'Glassdoor', comp: '$170k–$240k', progress: 33, status: 'saved', date: 'Nov 7, 2024', tags: [] },
+      { id: 'job-012', idx: 12, title: 'Backend Engineer — Rust/PostgreSQL', company: 'PlanetScale', board: 'RemoteOK', comp: '$150k–$200k', progress: 0, status: 'saved', date: 'Nov 6, 2024', tags: ['verified-remote'] },
+    ];
+
+    const clients = [
+      { id: 'all', name: 'All Clients', quota: 0, applied: 0 },
+      { id: 'chen', name: 'Sarah Chen — Senior SWE', quota: 20, applied: 8 },
+      { id: 'webb', name: 'Marcus Webb — DevOps', quota: 20, applied: 5 },
+      { id: 'sharma', name: 'Priya Sharma — Data Science', quota: 15, applied: 3 },
+    ];
+
+    const boards = [
+      { id: 'indeed', name: 'Indeed', checked: true },
+      { id: 'linkedin', name: 'LinkedIn', checked: true },
+      { id: 'glassdoor', name: 'Glassdoor', checked: false },
+      { id: 'remoteok', name: 'RemoteOK', checked: false },
+      { id: 'builtin', name: 'BuiltIn', checked: false },
+      { id: 'ziprecruiter', name: 'ZipRecruiter', checked: false },
+    ];
+
+    const columns = [
+      { key: 'idx', label: '#', visible: true, locked: true },
+      { key: 'title', label: 'Job Title', visible: true, locked: true },
+      { key: 'company', label: 'Company', visible: true, locked: false },
+      { key: 'board', label: 'Board', visible: true, locked: false },
+      { key: 'comp', label: 'Compensation', visible: true, locked: false },
+      { key: 'progress', label: 'Progress', visible: true, locked: false },
+      { key: 'status', label: 'Status', visible: true, locked: true },
+      { key: 'date', label: 'Added', visible: true, locked: false },
+      { key: 'actions', label: 'Actions', visible: true, locked: true },
+    ];
+
+    let selectedJobId = null;
+    let activeClient = 'all';
+    let sortBy = 'added-desc';
+
+    // ============= HELPERS =============
+    const statusConfig = {
+      saved: { class: 'status-saved', label: 'Saved', icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>' },
+      tailored: { class: 'status-tailored', label: 'Tailored', icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' },
+      applied: { class: 'status-applied', label: 'Applied', icon: '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>' },
+      skipped: { class: 'status-skipped', label: 'Skipped', icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' },
+    };
+
+    function progressBar(progress) {
+      const classes = {
+        0: 'progress-0',
+        33: 'progress-33',
+        66: 'progress-66',
+        100: 'progress-100',
+      };
+      return `<div class="progress-track" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress"><div class="progress-fill ${classes[progress] || 'progress-0'}" style="width: ${progress}%"></div></div>`;
+    }
+
+    function progressSteps(progress) {
+      const steps = [
+        { done: progress >= 33, label: 'Resume tailored', icon: 'M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' },
+        { done: progress >= 66, label: 'JD fetched', icon: 'M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' },
+        { done: progress >= 100, label: 'Proof uploaded', icon: 'M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' },
+      ];
+      return steps.map(s => `
+        <div class="flex items-center gap-2 text-xs ${s.done ? 'text-sage-600' : 'text-ink-muted'}">
+          <svg class="w-4 h-4 flex-shrink-0 ${s.done ? 'text-sage-500' : ''}" viewBox="0 0 20 20">
+            ${s.done ? `<path fill-rule="evenodd" d="${s.icon}" clip-rule="evenodd"/>` : `<path stroke="currentColor" stroke-width="1.5" d="${s.icon}"/>}`}
+          </svg>
+          <span>${s.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function tagHtml(tags) {
+      return tags.map(t => {
+        if (t === 'verified-remote') return '<span class="tag tag-verified">Verified Remote</span>';
+        return '';
+      }).join(' ');
+    }
+
+    function boardTag(board) {
+      return `<span class="tag tag-board">${board}</span>`;
+    }
+
+    // ============= RENDER =============
+    function renderTable() {
+      const tbody = document.getElementById('jobTableBody');
+      const cards = document.getElementById('jobCardsContainer');
+
+      const visibleCols = columns.filter(c => c.visible).map(c => c.key);
+      const showIdx = visibleCols.includes('idx');
+      const showTitle = visibleCols.includes('title');
+      const showCompany = visibleCols.includes('company');
+      const showBoard = visibleCols.includes('board');
+      const showComp = visibleCols.includes('comp');
+      const showProgress = visibleCols.includes('progress');
+      const showStatus = visibleCols.includes('status');
+      const showDate = visibleCols.includes('date');
+      const showActions = visibleCols.includes('actions');
+
+      // Table rows
+      tbody.innerHTML = jobs.map(job => {
+        const sc = statusConfig[job.status];
+        const canTailor = job.status === 'saved' || job.status === 'skipped';
+        const canApply = job.status !== 'applied';
+
+        let actionsHtml = '';
+        if (showActions) {
+          actionsHtml = `
+            <div class="flex items-center gap-2">
+              <button class="btn-secondary px-3 py-1.5 text-xs ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}" aria-label="Tailor resume for ${job.title}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Tailor
+              </button>
+              <button class="btn-primary px-3 py-1.5 text-xs ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}" aria-label="Mark ${job.title} as applied">
+                Apply
+              </button>
+              <button class="btn-ghost px-3 py-1.5 text-xs" data-action="skip" data-job="${job.id}" aria-label="${job.status === 'skipped' ? 'Unskip' : 'Skip'} ${job.title}">
+                ${job.status === 'skipped' ? 'Unskip' : 'Skip'}
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <tr class="job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="row">
+            ${showIdx ? `<td class="px-6 py-4 text-ink-muted font-mono text-sm">${job.idx}</td>` : ''}
+            ${showTitle ? `
+              <td class="px-6 py-4">
+                <div class="font-medium text-ink leading-snug max-w-xs truncate">${job.title}</div>
+                <div class="flex items-center gap-2 mt-2">
+                  ${boardTag(job.board)}
+                  ${tagHtml(job.tags)}
+                </div>
+              </td>
+            ` : ''}
+            ${showCompany ? `<td class="px-6 py-4 text-ink-muted">${job.company}</td>` : ''}
+            ${showBoard ? `<td class="px-6 py-4 text-ink-muted font-mono text-sm capitalize">${job.board}</td>` : ''}
+            ${showComp ? `<td class="px-6 py-4 text-right font-mono text-ink whitespace-nowrap">${job.comp}</td>` : ''}
+            ${showProgress ? `
+              <td class="px-6 py-4">
+                ${progressBar(job.progress)}
+                <div class="mt-2">${progressSteps(job.progress)}</div>
+              </td>
+            ` : ''}
+            ${showStatus ? `
+              <td class="px-6 py-4">
+                <span class="status-pill ${sc.class}">${sc.icon}${sc.label}</span>
+              </td>
+            ` : ''}
+            ${showDate ? `<td class="px-6 py-4 text-ink-muted text-sm">${job.date}</td>` : ''}
+            ${showActions ? `<td class="px-6 py-4">${actionsHtml}</td>` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile cards
+      cards.innerHTML = jobs.map(job => {
+        const sc = statusConfig[job.status];
+        const canTailor = job.status === 'saved' || job.status === 'skipped';
+        const canApply = job.status !== 'applied';
+
+        return `
+          <article class="p-4 sm:p-5 job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="button" aria-label="Job: ${job.title}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="font-medium text-ink text-base leading-snug">${job.title}</div>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <span class="text-sm text-ink-muted">${job.company}</span>
+                  ${boardTag(job.board)}
+                  ${tagHtml(job.tags)}
+                </div>
+              </div>
+              <span class="status-pill ${sc.class} shrink-0">${sc.icon}${sc.label}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted mt-3">
+              <span class="font-mono text-ink">${job.comp}</span>
+              <span>Added ${job.date}</span>
+            </div>
+            ${progressBar(job.progress)}
+            <div class="mt-3">${progressSteps(job.progress)}</div>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button class="btn-secondary flex-1 min-w-[90px] py-2.5 text-sm ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Tailor
+              </button>
+              <button class="btn-primary flex-1 min-w-[90px] py-2.5 text-sm ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}">Apply</button>
+              <button class="btn-ghost flex-1 min-w-[90px] py-2.5 text-sm" data-action="skip" data-job="${job.id}">${job.status === 'skipped' ? 'Unskip' : 'Skip'}</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachRowListeners();
+    }
+
+    function attachRowListeners() {
+      document.querySelectorAll('.job-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          selectJob(row.dataset.jobId);
+        });
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectJob(row.dataset.jobId);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleAction(btn.dataset.action, btn.dataset.job);
+        });
+      });
+    }
+
+    function selectJob(jobId) {
+      selectedJobId = jobId;
+      document.querySelectorAll('.job-row').forEach(r => r.classList.toggle('selected', r.dataset.jobId === jobId));
+      showToast(`Selected: ${jobs.find(j => j.id === jobId)?.title}`, 'info');
+    }
+
+    function handleAction(action, jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      switch (action) {
+        case 'tailor':
+          showToast(`Opening Tailor Panel for "${job.title}"`, 'info');
+          setTimeout(() => {
+            showToast('Step 1: ATS Keyword Check → Step 2: Clarifying Questions → Step 3: Finalize & Submit', 'info');
+          }, 800);
+          break;
+        case 'apply':
+          if (confirm(`Mark "${job.title}" as APPLIED?`)) {
+            job.status = 'applied';
+            job.progress = 100;
+            renderTable();
+            showToast('✓ Marked as applied', 'success');
+          }
+          break;
+        case 'skip':
+          job.status = job.status === 'skipped' ? 'saved' : 'skipped';
+          job.progress = job.status === 'skipped' ? 0 : job.progress;
+          renderTable();
+          showToast(job.status === 'skipped' ? 'Skipped' : 'Unskipped', 'info');
+          break;
+      }
+    }
+
+    // ============= TOAST =============
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-slate-blue-50 border-slate-blue-200 text-slate-blue-800',
+        success: 'bg-sage-50 border-sage-200 text-sage-800',
+        error: 'bg-terracotta-50 border-terracotta-200 text-terracotta-800',
+      };
+      const icons = {
+        info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        success: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>',
+        error: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `card ${colors[type]} px-4 py-3 rounded-xl shadow-soft-lg flex items-center gap-3 min-w-[280px] max-w-md animate-slide-right`;
+      toast.innerHTML = `${icons[type]}<span class="text-sm">${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'slideInRight 0.3s ease-out reverse forwards';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // ============= CLIENT FILTER =============
+    function renderClientFilter() {
+      document.querySelectorAll('.client-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.client === activeClient);
+        chip.setAttribute('aria-selected', chip.dataset.client === activeClient);
+      });
+    }
+
+    document.querySelectorAll('.client-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeClient = chip.dataset.client;
+        renderClientFilter();
+        showToast(`Filtering by: ${chip.textContent}`, 'info');
+      });
+    });
+
+    // ============= SORT =============
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      showToast(`Sorted by: ${e.target.options[e.target.selectedIndex].text}`, 'info');
+    });
+
+    // ============= COLUMN DROPDOWN =============
+    const colsBtn = document.getElementById('colsBtn');
+    const colsDropdown = document.getElementById('colsDropdown');
+
+    function renderColumnsDropdown() {
+      colsDropdown.innerHTML = columns.map(col => `
+        <label class="flex items-center gap-3 px-4 py-3 hover:bg-cream-50 cursor-pointer ${col.locked ? 'opacity-60' : ''}" role="menuitemcheckbox" aria-checked="${col.visible}">
+          <input type="checkbox" class="checkbox-custom" ${col.visible ? 'checked' : ''} ${col.locked ? 'disabled' : ''} data-col="${col.key}">
+          <span class="text-sm ${col.locked ? 'text-ink-muted' : 'text-ink'}">${col.label}</span>
+          ${col.locked ? '<span class="ml-auto text-xs text-ink-muted font-mono">Locked</span>' : ''}
+        </label>
+      `).join('');
+
+      colsDropdown.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', () => {
+          const col = columns.find(c => c.key === input.dataset.col);
+          if (col && !col.locked) {
+            col.visible = input.checked;
+            renderTable();
+            showToast(`${col.label} ${input.checked ? 'shown' : 'hidden'}`, 'info');
+          }
+        });
+      });
+    }
+
+    colsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rect = colsBtn.getBoundingClientRect();
+      colsDropdown.style.top = `${rect.bottom + 8}px`;
+      colsDropdown.style.right = `${window.innerWidth - rect.right}px`;
+      colsDropdown.classList.toggle('hidden');
+      if (!colsDropdown.classList.contains('hidden')) {
+        renderColumnsDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!colsDropdown.contains(e.target) && e.target !== colsBtn) {
+        colsDropdown.classList.add('hidden');
+      }
+    });
+
+    // ============= REFILL MODAL =============
+    const refillModal = document.getElementById('refillModal');
+    const refillOverlay = document.getElementById('refillOverlay');
+    const refillBtn = document.getElementById('refillBtn');
+    const closeRefill = document.getElementById('closeRefill');
+    const cancelRefill = document.getElementById('cancelRefill');
+    const confirmRefill = document.getElementById('confirmRefill');
+    const clientCheckboxes = document.getElementById('clientCheckboxes');
+    const boardCheckboxes = document.getElementById('boardCheckboxes');
+
+    function renderRefillOptions() {
+      clientCheckboxes.innerHTML = clients.filter(c => c.id !== 'all').map(c => `
+        <label class="flex items-center gap-4 p-4 rounded-xl bg-cream-50 border border-cream-200 hover:border-sage-300 hover:bg-sage-50 cursor-pointer transition-all">
+          <input type="checkbox" class="checkbox-custom" data-client="${c.id}" ${c.id === 'chen' || c.id === 'webb' ? 'checked' : ''}>
+          <div class="flex-1">
+            <p class="font-medium text-ink">${c.name}</p>
+            <p class="text-xs text-ink-muted font-mono">Quota: ${c.quota}/week · Applied: ${c.applied}</p>
+          </div>
+        </label>
+      `).join('');
+
+      boardCheckboxes.innerHTML = boards.map(b => `
+        <label class="px-4 py-2 rounded-xl bg-cream-50 border border-cream-200 hover:border-sage-300 hover:bg-sage-50 cursor-pointer text-sm transition-all">
+          <input type="checkbox" class="checkbox-custom mr-2" data-board="${b.id}" ${b.checked ? 'checked' : ''}>
+          ${b.name}
+        </label>
+      `).join('');
+    }
+
+    function openRefill() {
+      refillModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderRefillOptions();
+      closeRefill.focus();
+    }
+
+    function closeRefillModal() {
+      refillModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    refillBtn.addEventListener('click', openRefill);
+    closeRefill.addEventListener('click', closeRefillModal);
+    cancelRefill.addEventListener('click', closeRefillModal);
+    refillOverlay.addEventListener('click', closeRefillModal);
+
+    confirmRefill.addEventListener('click', () => {
+      const selectedClients = Array.from(clientCheckboxes.querySelectorAll('input:checked')).map(i => i.dataset.client);
+      const selectedBoards = Array.from(boardCheckboxes.querySelectorAll('input:checked')).map(i => i.dataset.board);
+
+      if (selectedClients.length === 0 || selectedBoards.length === 0) {
+        showToast('Please select at least one client and one board', 'error');
+        return;
+      }
+
+      confirmRefill.disabled = true;
+      confirmRefill.querySelector('svg').classList.remove('hidden');
+      confirmRefill.querySelector('span').textContent = 'Refilling...';
+
+      setTimeout(() => {
+        closeRefillModal();
+        confirmRefill.disabled = false;
+        confirmRefill.querySelector('svg').classList.add('hidden');
+        confirmRefill.querySelector('span').textContent = 'Start Refill';
+        showToast(`✓ Refill started for ${selectedClients.length} client(s) across ${selectedBoards.length} board(s)`, 'success');
+      }, 1800);
+    });
+
+    // ============= MOBILE SIDEBAR =============
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function toggleSidebar(open) {
+      if (open === undefined) open = !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      sidebarOverlay.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    menuBtn.addEventListener('click', () => toggleSidebar());
+    sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+    document.querySelectorAll('[data-section]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('[data-section]').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        toggleSidebar(false);
+        showToast(`Navigating to ${link.dataset.section}`, 'info');
+      });
+    });
+
+    // ============= KEYBOARD =============
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!refillModal.classList.contains('hidden')) closeRefillModal();
+        else if (!colsDropdown.classList.contains('hidden')) colsDropdown.classList.add('hidden');
+        else if (sidebar.classList.contains('open')) toggleSidebar(false);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+    });
+
+    // ============= INIT =============
+    renderTable();
+    renderClientFilter();
+    showToast('Welcome back, Andrew! 12 jobs in your queue.', 'success');
+  </script>
+</body>
+</html>

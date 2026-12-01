@@ -33,7 +33,9 @@ async function fetchLinkedIn(role: string): Promise<ScrapeResultJob[]> {
     remoteFilter: 'remote',
     jobType: 'full time',
     limit: '50',
-    includeDescriptions: 'true',
+    // Descriptions trigger a per-job page fetch that rate-limits instantly and
+    // our rules never read them (title/company/location are the hard gates).
+    includeDescriptions: 'false',
   });
   if (!Array.isArray(jobs)) return [];
   return jobs
@@ -93,7 +95,7 @@ async function main() {
 
     // Queue-level guards: skip rows that already exist for this profile.
     const run = await db.createScrapeRun({
-      triggered_by: 'li_refill',
+      triggered_by: null, // system script (column is a user FK, not a label)
       profile_ids: [p.id],
       sites: ['linkedin-guest'],
       search_terms: rules.roles.slice(0, 8),

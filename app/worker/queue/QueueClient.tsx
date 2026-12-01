@@ -4,23 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import DashboardLayout from '@/components/DashboardLayout';
 import JobTable from '@/components/JobTable';
-import { CheckCircle, Ban, Target } from '@/components/Icon';
+import { CheckCircle, Ban, Target, Refresh } from '@/components/Icon';
 import type { Job, Profile, User } from '@/lib/types';
 
 const SCROLL_KEY = 'jobbidder_queue_scroll';
-
-// Boards available to the worker's self-serve refill. Only boards that reliably
-// return STRICT remote jobs. LinkedIn excluded (its free/guest scrape has no
-// remote/onsite signal and yields ~0 strict-remote). Others excluded: dead/banned.
-const REFILL_BOARDS = [
-  { site: 'greenhouse', label: 'Greenhouse' },
-  { site: 'builtin', label: 'BuiltIn' },
-  { site: 'jobicy', label: 'Jobicy' },
-  { site: 'workingnomads', label: 'WorkingNomads' },
-  { site: 'ashby', label: 'Ashby' },
-  { site: 'dice', label: 'Dice' },
-  { site: 'sprout', label: 'Sprout Social' },
-];
 
 export default function QueueClient({
   user,
@@ -361,13 +348,14 @@ export default function QueueClient({
     }
     setRefillState((s) => ({ ...s, busy: true, error: null, msg: null, done: false, progress: null }));
     try {
-      const res = await fetch('/api/worker-refill', {
+      // Pull from the JobPond + JobRiver pools (already-scraped supply) rather
+      // than triggering a fresh JobSpy scrape — fast, no subprocess, no board
+      // rate limits. Same rules pipeline servers the winners into the queue.
+      const res = await fetch('/api/pool-refill', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
         profileId: refillProfileId,
-        presetId: refillState.preset || undefined,
-        sites: refillState.boards.length ? refillState.boards : undefined,
       }),
       });
       const data = await res.json().catch(() => ({}));
@@ -380,8 +368,8 @@ export default function QueueClient({
         ...s,
         busy: false,
         msg: added > 0
-          ? `✓ Added ${added} new job${added === 1 ? '' : 's'}${data?.deduped_by_company ? ' (kept 1 per company)' : ''}.`
-          : 'No new jobs found this round — try a different board or preset.',
+          ? `✓ Added ${added} new job${added === 1 ? '' : 's'} from the pools.`
+          : (data?.message ?? 'No new jobs from the pools this round — the rules are already satisfied.'),
         error: null,
         done: true,
       }));
@@ -530,24 +518,14 @@ export default function QueueClient({
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-xs text-navy-500">Preset</label>
-                <select
-                  value={refillState.preset}
-                  onChange={(e) => setRefillState((s) => ({ ...s, preset: e.target.value, error: null, msg: null }))}
-                  className="rounded-md bg-navy-800 border border-navy-700 px-2 py-1.5 text-xs text-navy-100 flex-1 min-w-[120px]"
-                >
-                  <option value="">Default settings</option>
-                  {presets.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
                 <button
                   onClick={doRefill}
                   disabled={refillState.busy || autoRefill.active}
-                  title={autoRefill.active ? 'Auto-refill is running — new jobs will appear shortly.' : undefined}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-md bg-brand-green/20 text-brand-green border border-brand-green/30 hover:bg-brand-green/30 disabled:opacity-50"
+                  title={autoRefill.active ? 'Auto-refill is running — new jobs will appear shortly.' : 'Pull fresh jobs from the JobPond + JobRiver pools'}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-md bg-brand-green/20 text-brand-green border border-brand-green/30 hover:bg-brand-green/30 disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  {autoRefill.active ? 'Auto-refilling…' : refillState.busy ? 'Refilling…' : 'Refill'}
+                  <Refresh size={13} />
+                  {autoRefill.active ? 'Auto-refilling…' : refillState.busy ? 'Pulling…' : 'Pull from pools'}
                 </button>
                 <button
                   onClick={() => { resetAdd(); setAddOpen(true); }}
@@ -556,32 +534,6 @@ export default function QueueClient({
                 >
                   ＋ Add Job
                 </button>
-              </div>
-              {/* Board selector: workers pick which boards to scrape. */}
-              <div className="flex items-center gap-1 flex-wrap justify-end">
-                <span className="text-[10px] uppercase text-navy-500 mr-1">Boards</span>
-                {REFILL_BOARDS.map((b) => {
-                  const on = refillState.boards.includes(b.site);
-                  return (
-                    <button
-                      key={b.site}
-                      type="button"
-                      onClick={() =>
-                        setRefillState((s) => ({
-                          ...s,
-                          boards: on ? s.boards.filter((x) => x !== b.site) : [...s.boards, b.site],
-                        }))
-                      }
-                      className={`px-2 py-0.5 text-[10px] rounded-full border transition-colors ${
-                        on
-                          ? 'bg-brand-green/20 text-brand-green border-brand-green/40'
-                          : 'bg-navy-800 text-navy-400 border-navy-700 hover:border-navy-600'
-                      }`}
-                    >
-                      {b.label}
-                    </button>
-                  );
-                })}
               </div>
             </div>
           )}

@@ -16,46 +16,57 @@ import { assertNotBusy } from '@/lib/autoRefill';
 // network), rate-limit the box, and re-scrape the same boards the pools
 // already cover hourly. The pools have thousands of fresh rows; the bottleneck
 // was never supply — it was mapping them through the rules.
-const POOL_ENDPOINTS = [
-  'http://127.0.0.1:3115/pool/fresh', // JobRiver
-  'http://127.0.0.1:3120/pool/fresh', // JobPond
-];
 const FRESH_DAYS = 10;
-const PER_POOL_LIMIT = 400;
+const RIVER_LIMIT = 2000; // JobRiver serves any limit (no clamp) — pull the whole fresh window
+const POND_LIMIT = 200; // JobPond hard-clamps responses at 200 rows; that's its max
 const INSERT_CAP = 60;
+// JobRiver — full window; JobPond — clamped at 200.
+const POOL_ENDPOINTS = [
+  ['http://127.0.0.1:3115/pool/fresh', RIVER_LIMIT],
+  ['http://127.0.0.1:3120/pool/fresh', POND_LIMIT],
+];
 
-async function readPool(endpoint: string): Promise<ScrapeResultJob[]> {
-  const url = `${endpoint}?days=${FRESH_DAYS}&limit=${PER_POOL_LIMIT}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+/**
+ * Read a pool. JobRiver honors any `limit`; JobPond clamps at 200 — so ask each
+ * for its max and the fresh-window is fully covered. No offset: the daemons
+ * don't support it (verified — offset is ignored and pages repeat).
+ */
+async function readPool(endpoint: string, limit: number): Promise<ScrapeResultJob[]> {
+  const url = `${endpoint}?days=${FRESH_DAYS}&limit=${limit}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`${endpoint} -> ${res.status}`);
   const body = (await res.json()) as { jobs?: any[] };
   const jobs = body.jobs ?? [];
+  const out: ScrapeResultJob[] = [];
   // Same hardening as scripts/pool_refill.ts: strip markup, drop pollution
   // (leftover tags, HTML entities, truncated img tags, HQ:/Remote prefixes).
-  return jobs
-    .map((r) => {
-      const clean = (s: unknown) =>
-        String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      return {
-        title: clean(r.title),
-        company: clean(r.company),
-        site: String(r.source || 'pool'),
-        job_url: String(r.url || ''),
-        location: clean(r.location),
-        description: String(r.description || '').slice(0, 3000),
-        date_posted: new Date(Number(r.first_seen || Date.now())).toISOString(),
-        interval_amount: null,
-        currency: 'USD',
-      } as ScrapeResultJob;
-    })
-    .filter((j) => j.title && j.company)
-    .filter(
-      (j) =>
-        !/[<>]/.test(j.title + j.company + j.location) &&
-        !/&(amp|lt|gt|quot|#\d+);/i.test(j.title + j.company) &&
-        !/^\s*(headquarters|remote)/i.test(j.company) &&
-        !/\bwas\s+b\b/i.test(j.company)
-    );
+  for (const r of jobs) {
+    const clean = (s: unknown) =>
+      String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const title = clean(r.title);
+    const company = clean(r.company);
+    if (!title || !company) continue;
+    if (
+      /[<>]/.test(title + company + clean(r.location)) ||
+      /&(amp|lt|gt|quot|#\d+);/i.test(title + company) ||
+      /^\s*(headquarters|remote)/i.test(company) ||
+      /\bwas\s+b\b/i.test(company)
+    ) {
+      continue;
+    }
+    out.push({
+      title,
+      company,
+      site: String(r.source || 'pool'),
+      job_url: String(r.url || ''),
+      location: clean(r.location),
+      description: String(r.description || '').slice(0, 3000),
+      date_posted: new Date(Number(r.first_seen || Date.now())).toISOString(),
+      interval_amount: null,
+      currency: 'USD',
+    } as ScrapeResultJob);
+  }
+  return out;
 }
 
 export async function POST(req: Request) {
@@ -84,7 +95,9 @@ export async function POST(req: Request) {
   }
 
   // Pull from both pools, URL-dedupe across them (a job in both must count once).
-  const raw = await Promise.allSettled(POOL_ENDPOINTS.map(readPool));
+  const raw = await Promise.allSettled(
+    POOL_ENDPOINTS.map(([url, limit]) => readPool(url as string, limit as number))
+  );
   const poolJobs: ScrapeResultJob[] = [];
   const seen = new Set<string>();
   const errors: string[] = [];

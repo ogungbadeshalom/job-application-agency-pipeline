@@ -51,6 +51,7 @@ export interface Profile {
   jobs_per_week: number;
   allow_resume_download: boolean;
   allowed_roles: string[];
+  sourcing_rules: Record<string, unknown>;
   blocked_boards: string[];
   auto_refill?: boolean;
   requireProof?: boolean;

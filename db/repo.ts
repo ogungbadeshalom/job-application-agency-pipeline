@@ -93,6 +93,7 @@ function mapProfile(r: Record<string, unknown>): Profile {
     allow_resume_download: (r.allow_resume_download as boolean) ?? true,
     allowed_roles: (r.allowed_roles as string[] | null) ?? [],
     blocked_boards: (r.blocked_boards as string[] | null) ?? [],
+    sourcing_rules: (r.sourcing_rules as Record<string, unknown> | null) ?? {},
     auto_refill: r.auto_refill !== false,
     deleted_at: r.deleted_at ? (r.deleted_at as Date).toISOString() : null,
     created_at: (r.created_at as Date).toISOString(),
@@ -492,6 +493,24 @@ export const db = {
   async getProfile(id: string): Promise<Profile | null> {
     const row = await one('select * from profiles where id = $1', [id]);
     return row ? mapProfile(row) : null;
+  },
+  // Client sourcing rules (Rules tab). Writes sourcing_rules and mirrors the
+  // legacy fields the old refill paths still read, so nothing breaks.
+  async updateSourcingRules(
+    id: string,
+    rules: Record<string, unknown>,
+    legacy: { allowed_roles: string[]; scrape_location: string | null; scrape_search_terms: string[] }
+  ): Promise<void> {
+    await query(
+      `update profiles set
+         sourcing_rules = $2::jsonb,
+         allowed_roles = $3::text[],
+         scrape_location = $4,
+         scrape_search_terms = $5::text[],
+         updated_at = now()
+       where id = $1`,
+      [id, JSON.stringify(rules), legacy.allowed_roles, legacy.scrape_location, legacy.scrape_search_terms]
+    );
   },
   async setProfilePresets(id: string, presets: ProfilePreset[]): Promise<void> {
     await query(

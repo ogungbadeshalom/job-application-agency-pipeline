@@ -76,6 +76,7 @@ export async function POST(req: Request) {
     status: 'completed',
     jobs_found: jobs.length,
     jobs_added: added,
+    skipped_duplicates: skippedDuplicates,
     completed_at: new Date().toISOString(),
   });
   await db.completeScrapeTask(taskId, { jobsFound: jobs.length, jobsAdded: added });

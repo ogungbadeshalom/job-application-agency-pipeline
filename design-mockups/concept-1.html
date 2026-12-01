@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApplyOS — Concept 1: Minimalist Premium SaaS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'navy-950': '#030712',
+            'navy-900': '#0c1222',
+            'navy-800': '#111827',
+            'navy-700': '#1f2937',
+            'navy-600': '#374151',
+            'navy-500': '#6b7280',
+            'navy-400': '#9ca3af',
+            'navy-300': '#d1d5db',
+            'navy-200': '#e5e7eb',
+            'navy-100': '#f3f4f6',
+            'navy-50': '#f9fafb',
+            'accent': '#0ea5e9',
+            'accent-dark': '#0284c7',
+            'accent-soft': '#e0f2fe',
+            'accent-glow': '#0ea5e9',
+            'brand-green': '#10b981',
+            'brand-amber': '#f59e0b',
+            'brand-red': '#ef4444',
+          },
+          fontFamily: {
+            sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'glow': '0 0 40px -10px rgba(14, 165, 233, 0.3)',
+            'glow-strong': '0 0 60px -5px rgba(14, 165, 233, 0.4)',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #1f2937 transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+    *::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.6); } 70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); } 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+    .pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+
+    .glass { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
+    .glass-light { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+
+    .row-hover:hover { background: rgba(14, 165, 233, 0.03); }
+    .row-hover:hover td { border-color: rgba(14, 165, 233, 0.1); }
+
+    .focus-ring:focus-visible { outline: none; box-shadow: 0 0 0 2px #0ea5e9, 0 0 0 4px rgba(14, 165, 233, 0.2); }
+
+    .bg-grid { background-image: linear-gradient(rgba(14, 165, 233, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(14, 165, 233, 0.03) 1px, transparent 1px); background-size: 40px 40px; }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    .status-saved { background: #0ea5e9; box-shadow: 0 0 8px #0ea5e9; }
+    .status-tailored { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .status-applied { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-skipped { background: #6b7280; }
+    .status-failed { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .progress-segment { height: 4px; border-radius: 2px; transition: all 0.3s ease; }
+    .progress-segment.complete { background: #10b981; }
+    .progress-segment.pending { background: rgba(14, 165, 233, 0.2); }
+
+    .sidebar-item { transition: all 0.2s ease; }
+    .sidebar-item:hover { background: rgba(14, 165, 233, 0.08); }
+    .sidebar-item.active { background: rgba(14, 165, 233, 0.12); border-left: 3px solid #0ea5e9; }
+
+    .kpi-card { transition: all 0.3s ease; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px -12px rgba(14, 165, 233, 0.15); }
+
+    .table-row { transition: background 0.15s ease; }
+    .table-row:hover { background: rgba(14, 165, 233, 0.04); }
+
+    .modal-overlay { animation: fadeIn 0.2s ease-out; }
+    .modal-content { animation: slideIn 0.25s ease-out; }
+
+    .shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+
+    .accent-gradient { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
+    .accent-text { background: linear-gradient(135deg, #0ea5e9, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    @media (max-width: 768px) {
+      .sidebar-mobile { transform: translateX(-100%); transition: transform 0.3s ease; }
+      .sidebar-mobile.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; opacity: 0; transition: opacity 0.3s ease; }
+      .sidebar-overlay.open { display: block; opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-navy-100 font-sans antialiased">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 glass border-r border-white/5 flex flex-col sidebar-mobile" role="navigation" aria-label="Main navigation">
+      <div class="p-6 border-b border-white/5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center shadow-glow">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight">ApplyOS</h1>
+            <p class="text-[11px] text-navy-400 font-mono uppercase tracking-wider">Worker Dashboard</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Primary">
+        <a href="#" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-navy-100" data-section="queue">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Queue</span>
+          <span class="ml-auto px-2 py-0.5 text-[10px] font-semibold bg-accent/15 text-accent rounded-full">12</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-navy-300 hover:text-navy-100" data-section="history">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>History</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-navy-300 hover:text-navy-100" data-section="report">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Report Issue</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-white/5 space-y-3">
+        <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/5">
+          <div class="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
+            <span class="text-accent font-semibold text-sm">AJ</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate">Andrew Johnson</p>
+            <p class="text-[11px] text-navy-400 font-mono">worker@applyos.demo</p>
+          </div>
+        </div>
+        <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-navy-300 hover:text-navy-100 hover:bg-white/5 transition-colors focus-ring">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay fixed inset-0 bg-black/50 z-40 lg:hidden" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-72 min-h-screen bg-navy-950 bg-grid">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 glass border-b border-white/5">
+        <div class="flex items-center justify-between h-16 px-4 lg:px-6">
+          <div class="flex items-center gap-4">
+            <button id="menuBtn" class="lg:hidden p-2 rounded-lg text-navy-300 hover:text-navy-100 hover:bg-white/5 focus-ring" aria-label="Open menu" aria-expanded="false">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="hidden sm:block">
+              <h2 class="text-lg font-semibold tracking-tight">Queue</h2>
+              <p class="text-[11px] text-navy-400 font-mono">12 jobs ready · 3 clients assigned</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 text-navy-300 text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>This week: 8/20 applied</span>
+            </div>
+            <button class="px-4 py-2 rounded-lg accent-gradient text-white font-medium text-sm hover:opacity-90 focus-ring flex items-center gap-2" id="refillBtn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              Refill Queue
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Client Switcher -->
+      <div class="px-4 lg:px-6 py-4 border-b border-white/5">
+        <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Client filter">
+          <button class="px-4 py-2 rounded-lg bg-accent/15 text-accent font-medium text-sm whitespace-nowrap focus-ring" role="tab" aria-selected="true">All Clients</button>
+          <button class="px-4 py-2 rounded-lg bg-white/5 text-navy-300 hover:text-navy-100 hover:bg-white/10 font-medium text-sm whitespace-nowrap focus-ring" role="tab" aria-selected="false">Sarah Chen — Senior SWE</button>
+          <button class="px-4 py-2 rounded-lg bg-white/5 text-navy-300 hover:text-navy-100 hover:bg-white/10 font-medium text-sm whitespace-nowrap focus-ring" role="tab" aria-selected="false">Marcus Webb — DevOps</button>
+          <button class="px-4 py-2 rounded-lg bg-white/5 text-navy-300 hover:text-navy-100 hover:bg-white/10 font-medium text-sm whitespace-nowrap focus-ring" role="tab" aria-selected="false">Priya Sharma — Data Sci</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="px-4 lg:px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3" role="region" aria-label="Weekly metrics">
+        <article class="kpi-card glass rounded-xl p-4 animate-fade-in" style="animation-delay: 0ms;">
+          <p class="text-[10px] font-mono uppercase tracking-wider text-navy-500 mb-1">Applied This Week</p>
+          <p class="text-3xl font-bold font-mono text-navy-50">8</p>
+          <p class="text-[11px] text-navy-400 mt-1">of 20 quota (40%)</p>
+          <div class="mt-2 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+            <div class="h-full bg-accent rounded-full" style="width: 40%"></div>
+          </div>
+        </article>
+        <article class="kpi-card glass rounded-xl p-4 animate-fade-in" style="animation-delay: 50ms;">
+          <p class="text-[10px] font-mono uppercase tracking-wider text-navy-500 mb-1">Skipped</p>
+          <p class="text-3xl font-bold font-mono text-brand-amber">3</p>
+          <p class="text-[11px] text-navy-400 mt-1">15% of queue</p>
+          <div class="mt-2 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+            <div class="h-full bg-brand-amber rounded-full" style="width: 15%"></div>
+          </div>
+        </article>
+        <article class="kpi-card glass rounded-xl p-4 animate-fade-in" style="animation-delay: 100ms;">
+          <p class="text-[10px] font-mono uppercase tracking-wider text-navy-500 mb-1">Earnings (₦)</p>
+          <p class="text-3xl font-bold font-mono text-brand-green">₦28,000</p>
+          <p class="text-[11px] text-navy-400 mt-1">₦3,500 × 8 apps</p>
+          <div class="mt-2 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+            <div class="h-full bg-brand-green rounded-full" style="width: 67%"></div>
+          </div>
+        </article>
+        <article class="kpi-card glass rounded-xl p-4 animate-fade-in" style="animation-delay: 150ms;">
+          <p class="text-[10px] font-mono uppercase tracking-wider text-navy-500 mb-1">Pending Tailor</p>
+          <p class="text-3xl font-bold font-mono text-accent">5</p>
+          <p class="text-[11px] text-navy-400 mt-1">Awaiting AI resume</p>
+          <div class="mt-2 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+            <div class="h-full bg-accent rounded-full" style="width: 100%"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Job Table -->
+      <div class="px-4 lg:px-6 py-4">
+        <div class="glass rounded-xl overflow-hidden">
+          <!-- Desktop Table -->
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full" role="grid" aria-label="Job queue">
+              <thead>
+                <tr class="border-b border-white/5 bg-navy-900/50">
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">#</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Job Title</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Company</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Board</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Compensation</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Progress</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Status</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Added</th>
+                  <th class="px-4 py-3 text-left text-[10px] font-mono uppercase tracking-wider text-navy-500 font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                <tr class="table-row" data-job-id="job-001">
+                  <td class="px-4 py-4 text-navy-400 font-mono text-sm">1</td>
+                  <td class="px-4 py-4">
+                    <div class="font-medium text-navy-100">Senior Backend Engineer (Go/K8s)</div>
+                    <div class="text-[11px] text-navy-400 flex items-center gap-2 mt-0.5">
+                      <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">Indeed</span>
+                      <span class="px-1.5 py-0.5 bg-brand-green/15 text-brand-green rounded text-[10px] font-medium">Verified Remote</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-navy-300">Stripe</td>
+                  <td class="px-4 py-4">
+                    <span class="capitalize text-navy-300">Indeed</span>
+                  </td>
+                  <td class="px-4 py-4 text-right font-mono text-navy-200 whitespace-nowrap">$180k–$240k</td>
+                  <td class="px-4 py-4">
+                    <div class="flex gap-1" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress">
+                      <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                      <div class="progress-segment complete flex-1" title="Job description fetched"></div>
+                      <div class="progress-segment pending flex-1" title="Proof of submission pending"></div>
+                    </div>
+                    <div class="flex gap-2 mt-1.5 text-[10px] text-navy-500">
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Resume</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>JD</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Proof</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 text-accent text-[11px] font-semibold">
+                      <span class="status-dot status-saved pulse-ring"></span>
+                      Saved
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-navy-400 text-sm">Nov 18, 2024</td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex items-center gap-1.5" aria-label="Tailor resume for this job">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Tailor
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" aria-label="Mark as applied">
+                        Mark Applied
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring" aria-label="Skip this job">
+                        Skip
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="table-row" data-job-id="job-002">
+                  <td class="px-4 py-4 text-navy-400 font-mono text-sm">2</td>
+                  <td class="px-4 py-4">
+                    <div class="font-medium text-navy-100">Platform Engineer — AWS/Terraform</div>
+                    <div class="text-[11px] text-navy-400 flex items-center gap-2 mt-0.5">
+                      <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">LinkedIn</span>
+                      <span class="px-1.5 py-0.5 bg-brand-green/15 text-brand-green rounded text-[10px] font-medium">Verified Remote</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-navy-300">Datadog</td>
+                  <td class="px-4 py-4"><span class="capitalize text-navy-300">LinkedIn</span></td>
+                  <td class="px-4 py-4 text-right font-mono text-navy-200 whitespace-nowrap">$160k–$220k</td>
+                  <td class="px-4 py-4">
+                    <div class="flex gap-1" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress">
+                      <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                      <div class="progress-segment pending flex-1" title="Job description pending"></div>
+                      <div class="progress-segment pending flex-1" title="Proof of submission pending"></div>
+                    </div>
+                    <div class="flex gap-2 mt-1.5 text-[10px] text-navy-500">
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Resume</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>JD</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Proof</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-amber/15 text-brand-amber text-[11px] font-semibold">
+                      <span class="status-dot status-tailored pulse-ring"></span>
+                      Tailored
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-navy-400 text-sm">Nov 17, 2024</td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex items-center gap-1.5" disabled aria-label="Already tailored">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Tailored
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" aria-label="Mark as applied">
+                        Mark Applied
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring" aria-label="Skip this job">
+                        Skip
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="table-row" data-job-id="job-003">
+                  <td class="px-4 py-4 text-navy-400 font-mono text-sm">3</td>
+                  <td class="px-4 py-4">
+                    <div class="font-medium text-navy-100">Staff Machine Learning Engineer</div>
+                    <div class="text-[11px] text-navy-400 flex items-center gap-2 mt-0.5">
+                      <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">BuiltIn</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-navy-300">OpenAI</td>
+                  <td class="px-4 py-4"><span class="capitalize text-navy-300">BuiltIn</span></td>
+                  <td class="px-4 py-4 text-right font-mono text-navy-200 whitespace-nowrap">$250k–$350k</td>
+                  <td class="px-4 py-4">
+                    <div class="flex gap-1" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress">
+                      <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                      <div class="progress-segment complete flex-1" title="Job description fetched"></div>
+                      <div class="progress-segment complete flex-1" title="Proof of submission uploaded"></div>
+                    </div>
+                    <div class="flex gap-2 mt-1.5 text-[10px] text-navy-500">
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Resume</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>JD</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Proof</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-green/15 text-brand-green text-[11px] font-semibold">
+                      <span class="status-dot status-applied pulse-ring"></span>
+                      Applied
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-navy-400 text-sm">Nov 15, 2024</td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex items-center gap-1.5" disabled>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Tailored
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" disabled>
+                        Applied
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring" aria-label="Unskip - mark as saved">
+                        Unskip
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="table-row" data-job-id="job-004">
+                  <td class="px-4 py-4 text-navy-400 font-mono text-sm">4</td>
+                  <td class="px-4 py-4">
+                    <div class="font-medium text-navy-100">Senior DevOps Engineer — GCP</div>
+                    <div class="text-[11px] text-navy-400 flex items-center gap-2 mt-0.5">
+                      <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">Glassdoor</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-navy-300">HashiCorp</td>
+                  <td class="px-4 py-4"><span class="capitalize text-navy-300">Glassdoor</span></td>
+                  <td class="px-4 py-4 text-right font-mono text-navy-200 whitespace-nowrap">$170k–$230k</td>
+                  <td class="px-4 py-4">
+                    <div class="flex gap-1" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress">
+                      <div class="progress-segment pending flex-1" title="Resume pending"></div>
+                      <div class="progress-segment pending flex-1" title="Job description pending"></div>
+                      <div class="progress-segment pending flex-1" title="Proof of submission pending"></div>
+                    </div>
+                    <div class="flex gap-2 mt-1.5 text-[10px] text-navy-500">
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Resume</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>JD</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Proof</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-700 text-navy-400 text-[11px] font-semibold">
+                      <span class="status-dot status-skipped"></span>
+                      Skipped
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-navy-400 text-sm">Nov 14, 2024</td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex items-center gap-1.5" aria-label="Tailor resume for this job">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Tailor
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" aria-label="Mark as applied">
+                        Mark Applied
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" aria-label="Unskip - return to saved">
+                        Unskip
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="table-row" data-job-id="job-005">
+                  <td class="px-4 py-4 text-navy-400 font-mono text-sm">5</td>
+                  <td class="px-4 py-4">
+                    <div class="font-medium text-navy-100">Backend Engineer — Python/PostgreSQL</div>
+                    <div class="text-[11px] text-navy-400 flex items-center gap-2 mt-0.5">
+                      <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">RemoteOK</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-navy-300">Supabase</td>
+                  <td class="px-4 py-4"><span class="capitalize text-navy-300">RemoteOK</span></td>
+                  <td class="px-4 py-4 text-right font-mono text-navy-200 whitespace-nowrap">$140k–$190k</td>
+                  <td class="px-4 py-4">
+                    <div class="flex gap-1" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100" aria-label="Application progress">
+                      <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                      <div class="progress-segment complete flex-1" title="Job description fetched"></div>
+                      <div class="progress-segment pending flex-1" title="Proof of submission pending"></div>
+                    </div>
+                    <div class="flex gap-2 mt-1.5 text-[10px] text-navy-500">
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Resume</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-brand-green" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>JD</span>
+                      <span class="flex items-center gap-1"><svg class="w-3 h-3 text-navy-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Proof</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 text-accent text-[11px] font-semibold">
+                      <span class="status-dot status-saved pulse-ring"></span>
+                      Saved
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-navy-400 text-sm">Nov 13, 2024</td>
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex items-center gap-1.5" aria-label="Tailor resume for this job">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Tailor
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring" aria-label="Mark as applied">
+                        Mark Applied
+                      </button>
+                      <button class="px-3 py-1.5 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring" aria-label="Skip this job">
+                        Skip
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="lg:hidden divide-y divide-white/5">
+            <article class="p-4" data-job-id="job-001">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <a href="#" class="font-medium text-navy-100 text-base leading-snug block truncate">Senior Backend Engineer (Go/K8s)</a>
+                  <div class="text-sm text-navy-400 flex items-center gap-2 mt-1">
+                    <span>Stripe</span>
+                    <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">Indeed</span>
+                    <span class="px-1.5 py-0.5 bg-brand-green/15 text-brand-green rounded text-[10px] font-medium">Verified</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 text-accent text-[11px] font-semibold shrink-0"><span class="status-dot status-saved pulse-ring"></span>Saved</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-400 mt-2">
+                <span class="text-navy-200 font-mono">$180k–$240k</span>
+                <span>Added Nov 18</span>
+              </div>
+              <div class="flex gap-1 mt-2" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                <div class="progress-segment complete flex-1" title="JD fetched"></div>
+                <div class="progress-segment pending flex-1" title="Proof pending"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="px-3 py-2 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex-1 flex items-center justify-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Tailor</button>
+                <button class="px-3 py-2 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring flex-1">Mark Applied</button>
+                <button class="px-3 py-2 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring flex-1">Skip</button>
+              </div>
+            </article>
+            <article class="p-4" data-job-id="job-002">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <a href="#" class="font-medium text-navy-100 text-base leading-snug block truncate">Platform Engineer — AWS/Terraform</a>
+                  <div class="text-sm text-navy-400 flex items-center gap-2 mt-1">
+                    <span>Datadog</span>
+                    <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">LinkedIn</span>
+                    <span class="px-1.5 py-0.5 bg-brand-green/15 text-brand-green rounded text-[10px] font-medium">Verified</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-amber/15 text-brand-amber text-[11px] font-semibold shrink-0"><span class="status-dot status-tailored pulse-ring"></span>Tailored</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-400 mt-2">
+                <span class="text-navy-200 font-mono">$160k–$220k</span>
+                <span>Added Nov 17</span>
+              </div>
+              <div class="flex gap-1 mt-2" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                <div class="progress-segment pending flex-1" title="JD pending"></div>
+                <div class="progress-segment pending flex-1" title="Proof pending"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="px-3 py-2 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex-1 flex items-center justify-center gap-1.5" disabled><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Tailored</button>
+                <button class="px-3 py-2 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring flex-1">Mark Applied</button>
+                <button class="px-3 py-2 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring flex-1">Skip</button>
+              </div>
+            </article>
+            <article class="p-4" data-job-id="job-003">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <a href="#" class="font-medium text-navy-100 text-base leading-snug block truncate">Staff Machine Learning Engineer</a>
+                  <div class="text-sm text-navy-400 flex items-center gap-2 mt-1">
+                    <span>OpenAI</span>
+                    <span class="px-1.5 py-0.5 bg-navy-800 rounded text-[10px]">BuiltIn</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-green/15 text-brand-green text-[11px] font-semibold shrink-0"><span class="status-dot status-applied pulse-ring"></span>Applied</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-400 mt-2">
+                <span class="text-navy-200 font-mono">$250k–$350k</span>
+                <span>Added Nov 15</span>
+              </div>
+              <div class="flex gap-1 mt-2" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-segment complete flex-1" title="Resume tailored"></div>
+                <div class="progress-segment complete flex-1" title="JD fetched"></div>
+                <div class="progress-segment complete flex-1" title="Proof uploaded"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="px-3 py-2 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring flex-1 flex items-center justify-center gap-1.5" disabled><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Tailored</button>
+                <button class="px-3 py-2 rounded-lg bg-brand-green/15 text-brand-green hover:bg-brand-green/25 text-sm font-medium focus-ring flex-1" disabled>Applied</button>
+                <button class="px-3 py-2 rounded-lg text-navy-400 hover:bg-navy-800 text-sm font-medium focus-ring flex-1">Unskip</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-4 px-2">
+          <span class="text-sm text-navy-500">Showing 1–5 of 12 jobs</span>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-1.5 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 text-sm font-medium focus-ring" disabled>← Prev</button>
+            <button class="px-3 py-1.5 rounded-lg bg-accent text-white text-sm font-medium focus-ring">Next →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Refill Modal -->
+  <div id="refillModal" class="fixed inset-0 z-50 hidden modal-overlay" role="dialog" aria-modal="true" aria-labelledby="refillTitle">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="refillOverlay"></div>
+    <div class="relative max-w-2xl mx-auto mt-20 glass rounded-2xl p-6 border border-white/10 modal-content">
+      <div class="flex items-center justify-between mb-6">
+        <h2 id="refillTitle" class="text-xl font-semibold">Refill Job Queue</h2>
+        <button id="closeRefill" class="p-2 rounded-lg text-navy-400 hover:text-navy-100 hover:bg-white/5 focus-ring" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-navy-300 mb-2">Select Clients</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-accent focus-ring" checked>
+              <div>
+                <p class="font-medium">Sarah Chen — Senior SWE</p>
+                <p class="text-[11px] text-navy-400 font-mono">Quota: 20/week · Applied: 8</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-accent focus-ring" checked>
+              <div>
+                <p class="font-medium">Marcus Webb — DevOps</p>
+                <p class="text-[11px] text-navy-400 font-mono">Quota: 20/week · Applied: 5</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-accent focus-ring">
+              <div>
+                <p class="font-medium">Priya Sharma — Data Science</p>
+                <p class="text-[11px] text-navy-400 font-mono">Quota: 15/week · Applied: 3</p>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-navy-300 mb-2">Boards to Scrape</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring" checked> Indeed</label>
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring" checked> LinkedIn</label>
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring"> Glassdoor</label>
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring"> RemoteOK</label>
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring"> BuiltIn</label>
+            <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer text-sm"><input type="checkbox" class="mr-2 accent-accent focus-ring"> ZipRecruiter</label>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/5 flex justify-end gap-3">
+          <button id="cancelRefill" class="px-4 py-2 rounded-lg bg-navy-800 text-navy-200 hover:bg-navy-700 font-medium focus-ring">Cancel</button>
+          <button id="confirmRefill" class="px-4 py-2 rounded-lg accent-gradient text-white font-medium focus-ring flex items-center gap-2">
+            <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Start Refill
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let activeSection = 'queue';
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+    const refillModal = document.getElementById('refillModal');
+    const refillOverlay = document.getElementById('refillOverlay');
+    const refillBtn = document.getElementById('refillBtn');
+    const closeRefill = document.getElementById('closeRefill');
+    const cancelRefill = document.getElementById('cancelRefill');
+    const confirmRefill = document.getElementById('confirmRefill');
+
+    // Mobile sidebar toggle
+    function toggleSidebar(open) {
+      if (open === undefined) open = !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      sidebarOverlay.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    menuBtn.addEventListener('click', () => toggleSidebar());
+    sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+    // Section navigation
+    document.querySelectorAll('[data-section]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = link.dataset.section;
+        document.querySelectorAll('[data-section]').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        activeSection = section;
+        toggleSidebar(false);
+        // In real app: navigate to section
+        console.log('Navigate to:', section);
+      });
+    });
+
+    // Refill modal
+    function openRefill() {
+      refillModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('closeRefill').focus();
+    }
+    function closeRefillModal() {
+      refillModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    refillBtn.addEventListener('click', openRefill);
+    closeRefill.addEventListener('click', closeRefillModal);
+    cancelRefill.addEventListener('click', closeRefillModal);
+    refillOverlay.addEventListener('click', closeRefillModal);
+    confirmRefill.addEventListener('click', () => {
+      confirmRefill.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Refilling...';
+      confirmRefill.disabled = true;
+      setTimeout(() => {
+        closeRefillModal();
+        confirmRefill.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Start Refill';
+        confirmRefill.disabled = false;
+        alert('Queue refill started! In the real app, this triggers a server-side scrape.');
+      }, 1500);
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!refillModal.classList.contains('hidden')) closeRefillModal();
+        else if (sidebar.classList.contains('open')) toggleSidebar(false);
+      }
+    });
+
+    // Table row click → navigate to job detail (simulated)
+    document.querySelectorAll('[data-job-id]').forEach(row => {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('button, a')) return;
+        const jobId = row.dataset.jobId;
+        console.log('Navigate to job detail:', jobId);
+        // In real app: router.push(`/worker/job/${jobId}`)
+      });
+    });
+
+    // Simulate live updates
+    setInterval(() => {
+      const dots = document.querySelectorAll('.pulse-ring');
+      dots.forEach(dot => {
+        dot.style.animation = 'none';
+        dot.offsetHeight; // trigger reflow
+        dot.style.animation = '';
+      });
+    }, 8000);
+  </script>
+</body>
+</html>

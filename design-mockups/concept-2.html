@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApplyOS — Concept 2: Terminal Ops Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'term-bg': '#0d1117',
+            'term-bg-elevated': '#161b22',
+            'term-border': '#30363d',
+            'term-border-bright': '#484f58',
+            'term-text': '#e6edf3',
+            'term-text-muted': '#8b949e',
+            'term-text-dim': '#6e7681',
+            'term-green': '#3fb950',
+            'term-green-dim': '#238636',
+            'term-blue': '#58a6ff',
+            'term-blue-dim': '#1f6feb',
+            'term-amber': '#d29922',
+            'term-amber-dim': '#9e6a03',
+            'term-red': '#f85149',
+            'term-red-dim': '#da3633',
+            'term-purple': '#a371f7',
+            'term-purple-dim': '#8957e5',
+            'term-orange': '#f0883e',
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'term': '0 0 0 1px #30363d, 0 8px 24px -8px rgba(0,0,0,0.5)',
+            'term-glow': '0 0 20px -5px rgba(63, 185, 80, 0.3)',
+            'term-glow-blue': '0 0 20px -5px rgba(88, 166, 255, 0.3)',
+            'term-glow-amber': '0 0 20px -5px rgba(210, 153, 34, 0.3)',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #30363d transparent; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; border: 2px solid #0d1117; }
+    *::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes typewriter { from { width: 0; } to { width: 100%; } }
+    @keyframes pulse-green { 0%, 100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.4); } 50% { box-shadow: 0 0 0 8px rgba(63, 185, 80, 0); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+
+    .animate-slide-up { animation: slideUp 0.2s ease-out forwards; }
+    .blink { animation: blink 1s step-end infinite; }
+    .scanline::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(63,185,80,0.15), transparent); animation: scanline 3s linear infinite; pointer-events: none; z-index: 9999; }
+
+    .term-window { background: #0d1117; border: 1px solid #30363d; box-shadow: 0 0 0 1px #30363d, 0 8px 24px -8px rgba(0,0,0,0.5); }
+    .term-header { background: #161b22; border-bottom: 1px solid #30363d; }
+    .term-btn { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .term-btn-close { background: #f85149; }
+    .term-btn-min { background: #d29922; }
+    .term-btn-max { background: #3fb950; }
+
+    .sidebar-item { transition: all 0.15s ease; }
+    .sidebar-item:hover { background: rgba(88, 166, 255, 0.08); color: #58a6ff; }
+    .sidebar-item.active { background: rgba(88, 166, 255, 0.12); color: #58a6ff; border-left: 2px solid #58a6ff; }
+
+    .job-row { transition: background 0.1s ease; border-left: 3px solid transparent; }
+    .job-row:hover { background: rgba(88, 166, 255, 0.04); }
+    .job-row.selected { background: rgba(88, 166, 255, 0.06); border-left-color: #58a6ff; }
+
+    .status-badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-saved { background: rgba(88, 166, 255, 0.15); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.3); }
+    .status-tailored { background: rgba(210, 153, 34, 0.15); color: #d29922; border: 1px solid rgba(210, 153, 34, 0.3); }
+    .status-applied { background: rgba(63, 185, 80, 0.15); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.3); }
+    .status-skipped { background: rgba(139, 148, 158, 0.15); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3); }
+
+    .progress-bar { height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+    .progress-0 { background: #30363d; }
+    .progress-33 { background: linear-gradient(90deg, #58a6ff, #58a6ff 33%, #30363d 33%); }
+    .progress-66 { background: linear-gradient(90deg, #58a6ff, #58a6ff 66%, #30363d 66%); }
+    .progress-100 { background: #3fb950; }
+
+    .kpi-box { background: #161b22; border: 1px solid #30363d; transition: all 0.2s ease; }
+    .kpi-box:hover { border-color: #484f58; box-shadow: 0 0 20px -5px rgba(88, 166, 255, 0.2); }
+
+    .cmd-input { background: #0d1117; border: 1px solid #30363d; color: #e6edf3; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .cmd-input:focus { outline: none; border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15); }
+
+    .table-header { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #8b949e; }
+
+    .action-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 6px 12px; border-radius: 4px; border: 1px solid transparent; transition: all 0.15s ease; }
+    .action-btn-primary { background: #238636; color: #fff; border-color: #2ea043; }
+    .action-btn-primary:hover { background: #2ea043; box-shadow: 0 0 12px -3px rgba(63, 185, 80, 0.4); }
+    .action-btn-secondary { background: transparent; color: #58a6ff; border-color: #30363d; }
+    .action-btn-secondary:hover { background: rgba(88, 166, 255, 0.1); border-color: #58a6ff; }
+    .action-btn-ghost { background: transparent; color: #8b949e; border-color: transparent; }
+    .action-btn-ghost:hover { background: #21262d; color: #e6edf3; }
+    .action-btn-danger { background: transparent; color: #f85149; border-color: transparent; }
+    .action-btn-danger:hover { background: rgba(248, 81, 73, 0.1); color: #ff7b72; }
+
+    .client-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid #30363d; background: #161b22; color: #8b949e; transition: all 0.15s ease; cursor: pointer; }
+    .client-pill:hover { border-color: #58a6ff; color: #58a6ff; }
+    .client-pill.active { background: rgba(88, 166, 255, 0.15); border-color: #58a6ff; color: #58a6ff; }
+
+    .modal-backdrop { background: rgba(13, 17, 23, 0.9); backdrop-filter: blur(4px); }
+    .modal-panel { background: #161b22; border: 1px solid #30363d; box-shadow: 0 0 0 1px #30363d, 0 16px 48px -16px rgba(0,0,0,0.6); }
+
+    .checkbox-custom { width: 16px; height: 16px; border: 1px solid #30363d; border-radius: 3px; background: #0d1117; appearance: none; cursor: pointer; position: relative; flex-shrink: 0; }
+    .checkbox-custom:checked { background: #238636; border-color: #2ea043; }
+    .checkbox-custom:checked::after { content: ''; position: absolute; top: 2px; left: 5px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .checkbox-custom:focus { outline: none; box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3); }
+
+    @media (max-width: 768px) {
+      .sidebar-mobile { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar-mobile.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; opacity: 0; transition: opacity 0.2s ease; }
+      .sidebar-overlay.open { display: block; opacity: 1; }
+      .job-row { font-size: 12px; }
+      .job-row td { padding: 8px 6px; }
+    }
+
+    .focus-visible:focus-visible { outline: none; box-shadow: 0 0 0 2px #58a6ff, 0 0 0 4px rgba(88, 166, 255, 0.2); }
+  </style>
+</head>
+<body class="bg-term-bg text-term-text font-sans antialiased scanline">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 term-window border-r border-term-border flex flex-col sidebar-mobile" role="navigation" aria-label="Main navigation">
+      <!-- Terminal Header -->
+      <div class="term-header px-3 py-2.5 flex items-center gap-2">
+        <div class="flex gap-1.5">
+          <div class="term-btn term-btn-close" aria-label="Close"></div>
+          <div class="term-btn term-btn-min" aria-label="Minimize"></div>
+          <div class="term-btn term-btn-max" aria-label="Maximize"></div>
+        </div>
+        <div class="flex-1 text-center">
+          <span class="text-term-text-dim text-xs font-mono">applyos@worker:~$</span>
+        </div>
+      </div>
+
+      <!-- Brand -->
+      <div class="px-4 py-4 border-b border-term-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-term-green/20 flex items-center justify-center border border-term-green/30">
+            <svg class="w-5 h-5 text-term-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold font-mono tracking-tight">APPLYOS</h1>
+            <p class="text-[10px] text-term-text-dim font-mono uppercase tracking-wider">WORKER OPS v2.4.1</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto" aria-label="Primary">
+        <a href="#" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-term-text" data-section="queue">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="font-mono text-sm">queue</span>
+          <span class="ml-auto px-2 py-0.5 text-[10px] font-mono font-semibold bg-term-blue/15 text-term-blue rounded">12</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-term-text-muted hover:text-term-text" data-section="history">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="font-mono text-sm">history</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-term-text-muted hover:text-term-text" data-section="report">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span class="font-mono text-sm">report</span>
+        </a>
+      </nav>
+
+      <!-- Status Bar -->
+      <div class="p-3 border-t border-term-border space-y-3">
+        <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-term-bg-elevated">
+          <div class="w-8 h-8 rounded bg-term-purple/20 flex items-center justify-center border border-term-purple/30">
+            <span class="text-term-purple font-mono font-semibold text-sm">AJ</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate">Andrew Johnson</p>
+            <p class="text-[10px] text-term-text-dim font-mono">worker@applyos.demo</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-mono text-term-text-dim">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-term-green animate-pulse"></span>
+            <span>connected</span>
+          </span>
+          <span class="mx-1">|</span>
+          <span>deepseek-v4-flash</span>
+          <span class="mx-1">|</span>
+          <span class="text-term-blue">8/20 quota</span>
+        </div>
+        <button class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-term-text-muted hover:text-term-red hover:bg-term-red/10 transition-colors focus-visible font-mono text-sm" id="signoutBtn">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          exit
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay fixed inset-0 bg-black/70 z-40 lg:hidden" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-64 min-h-screen bg-term-bg">
+      <!-- Top Bar: Command Palette Style -->
+      <header class="sticky top-0 z-30 border-b border-term-border bg-term-bg/95 backdrop-blur supports-[backdrop-filter]:bg-term-bg/80">
+        <div class="h-14 px-4 lg:px-6 flex items-center gap-4">
+          <button id="menuBtn" class="lg:hidden p-2 rounded-lg text-term-text-muted hover:text-term-text hover:bg-term-bg-elevated focus-visible" aria-label="Open menu" aria-expanded="false">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <div class="flex-1 max-w-xl">
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-term-text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="text" class="cmd-input w-full pl-10 pr-4 py-2 rounded-lg text-sm placeholder-term-text-dim" placeholder="Search jobs, companies, boards... (⌘K)" aria-label="Search jobs" id="searchInput">
+              <kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:block px-2 py-0.5 text-[10px] font-mono text-term-text-dim bg-term-bg-elevated border border-term-border rounded">⌘K</kbd>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-term-bg-elevated border border-term-border text-term-text-dim text-sm font-mono">
+              <span class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-term-green animate-pulse"></span>
+                <span>WEEK 8/20</span>
+              </span>
+            </div>
+            <button id="refillBtn" class="action-btn action-btn-primary flex items-center gap-2 focus-visible" aria-label="Refill queue">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>refill</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Client Filter Bar -->
+      <div class="px-4 lg:px-6 py-3 border-b border-term-border bg-term-bg-elevated/50">
+        <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Client filter">
+          <span class="text-[10px] font-mono text-term-text-dim uppercase tracking-wider mr-2">clients:</span>
+          <button class="client-pill active" role="tab" aria-selected="true" data-client="all">all</button>
+          <button class="client-pill" role="tab" aria-selected="false" data-client="chen">sarah chen — swe</button>
+          <button class="client-pill" role="tab" aria-selected="false" data-client="webb">marcus webb — devops</button>
+          <button class="client-pill" role="tab" aria-selected="false" data-client="sharma">priya sharma — ml</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="px-4 lg:px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3" role="region" aria-label="Weekly metrics">
+        <article class="kpi-box rounded-lg p-4 animate-slide-up" style="animation-delay: 0ms;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-term-text-dim">applied</span>
+            <span class="text-[10px] font-mono text-term-green">40%</span>
+          </div>
+          <div class="flex items-end gap-2">
+            <span class="text-3xl font-bold font-mono text-term-text">8</span>
+            <span class="text-sm text-term-text-dim mb-1">/ 20</span>
+          </div>
+          <div class="progress-bar mt-3">
+            <div class="progress-fill progress-66" style="width: 40%"></div>
+          </div>
+        </article>
+        <article class="kpi-box rounded-lg p-4 animate-slide-up" style="animation-delay: 40ms;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-term-text-dim">skipped</span>
+            <span class="text-[10px] font-mono text-term-amber">15%</span>
+          </div>
+          <div class="flex items-end gap-2">
+            <span class="text-3xl font-bold font-mono text-term-text">3</span>
+            <span class="text-sm text-term-text-dim mb-1">jobs</span>
+          </div>
+          <div class="progress-bar mt-3">
+            <div class="progress-fill" style="width: 15%; background: linear-gradient(90deg, #d29922, #d29922 15%, #30363d 15%)"></div>
+          </div>
+        </article>
+        <article class="kpi-box rounded-lg p-4 animate-slide-up" style="animation-delay: 80ms;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-term-text-dim">earnings</span>
+            <span class="text-[10px] font-mono text-term-green">₦28k</span>
+          </div>
+          <div class="flex items-end gap-2">
+            <span class="text-3xl font-bold font-mono text-term-text">₦28,000</span>
+          </div>
+          <div class="progress-bar mt-3">
+            <div class="progress-fill progress-100" style="width: 67%"></div>
+          </div>
+          <p class="text-[10px] text-term-text-dim mt-1 font-mono">₦3,500 × 8 applications</p>
+        </article>
+        <article class="kpi-box rounded-lg p-4 animate-slide-up" style="animation-delay: 120ms;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-term-text-dim">pending tailor</span>
+            <span class="text-[10px] font-mono text-term-blue">5</span>
+          </div>
+          <div class="flex items-end gap-2">
+            <span class="text-3xl font-bold font-mono text-term-text">5</span>
+            <span class="text-sm text-term-text-dim mb-1">queued</span>
+          </div>
+          <div class="progress-bar mt-3">
+            <div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, #58a6ff, #58a6ff 100%, #30363d 100%)"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Job Table -->
+      <div class="px-4 lg:px-6 py-4">
+        <div class="term-window rounded-lg overflow-hidden">
+          <!-- Toolbar -->
+          <div class="term-header px-4 py-3 flex flex-wrap items-center gap-4 border-b border-term-border">
+            <div class="flex items-center gap-3">
+              <span class="table-header">queue</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-term-blue/15 text-term-blue rounded">12 items</span>
+            </div>
+            <div class="flex-1"></div>
+            <div class="flex items-center gap-2">
+              <select class="cmd-input px-3 py-1.5 rounded-lg text-xs focus-visible" aria-label="Sort by" id="sortSelect">
+                <option value="added-desc">Added ↓</option>
+                <option value="added-asc">Added ↑</option>
+                <option value="comp-desc">Compensation ↓</option>
+                <option value="comp-asc">Compensation ↑</option>
+                <option value="status">Status</option>
+                <option value="company">Company</option>
+              </select>
+              <button class="action-btn action-btn-ghost focus-visible" aria-label="Columns" id="colsBtn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button class="action-btn action-btn-ghost focus-visible" aria-label="Export CSV" id="exportBtn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full" role="grid" aria-label="Job queue">
+              <thead>
+                <tr class="bg-term-bg-elevated border-b border-term-border">
+                  <th class="px-4 py-3 text-left table-header w-12">#</th>
+                  <th class="px-4 py-3 text-left table-header">JOB TITLE</th>
+                  <th class="px-4 py-3 text-left table-header w-40">COMPANY</th>
+                  <th class="px-4 py-3 text-left table-header w-32">BOARD</th>
+                  <th class="px-4 py-3 text-right table-header w-48">COMPENSATION</th>
+                  <th class="px-4 py-3 text-left table-header w-56">PROGRESS</th>
+                  <th class="px-4 py-3 text-left table-header w-36">STATUS</th>
+                  <th class="px-4 py-3 text-left table-header w-32">ADDED</th>
+                  <th class="px-4 py-3 text-left table-header w-64">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-term-border" id="jobTableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="lg:hidden divide-y divide-term-border" id="jobCardsContainer">
+            <!-- Cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-4 px-2">
+          <span class="text-sm text-term-text-dim font-mono">Showing 1–5 of 12 jobs</span>
+          <div class="flex items-center gap-2">
+            <button class="action-btn action-btn-secondary focus-visible px-3 py-1.5" disabled>← prev</button>
+            <button class="action-btn action-btn-primary focus-visible px-3 py-1.5">next →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Refill Modal -->
+  <div id="refillModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="refillTitle">
+    <div class="absolute inset-0 modal-backdrop" id="refillOverlay"></div>
+    <div class="relative max-w-2xl mx-auto mt-20 modal-panel rounded-xl p-6">
+      <div class="term-header rounded-t-lg -mx-6 -mt-6 mb-6 px-4 py-3 flex items-center justify-between">
+        <div class="flex gap-1.5">
+          <div class="term-btn term-btn-close"></div>
+          <div class="term-btn term-btn-min"></div>
+          <div class="term-btn term-btn-max"></div>
+        </div>
+        <h2 id="refillTitle" class="text-lg font-semibold font-mono">refill_queue</h2>
+        <button id="closeRefill" class="p-1.5 rounded text-term-text-muted hover:text-term-text hover:bg-term-bg focus-visible" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-5 font-mono text-sm">
+        <div>
+          <label class="block text-term-text-dim mb-2 text-[11px] uppercase tracking-wider">select clients</label>
+          <div class="space-y-2" id="clientCheckboxes">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-term-text-dim mb-2 text-[11px] uppercase tracking-wider">boards to scrape</label>
+          <div class="flex flex-wrap gap-2" id="boardCheckboxes">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-term-border flex justify-end gap-3">
+          <button id="cancelRefill" class="action-btn action-btn-secondary focus-visible px-4 py-2">cancel</button>
+          <button id="confirmRefill" class="action-btn action-btn-primary focus-visible px-4 py-2 flex items-center gap-2" disabled>
+            <svg class="w-4 h-4 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>execute refill</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Visibility Dropdown -->
+  <div id="colsDropdown" class="fixed z-50 hidden term-window rounded-lg py-2 min-w-[180px] shadow-lg" role="menu" aria-label="Column visibility">
+    <!-- Injected by JS -->
+  </div>
+
+  <script>
+    // ============= DATA =============
+    const jobs = [
+      { id: 'job-001', idx: 1, title: 'Senior Backend Engineer (Go/K8s)', company: 'Stripe', board: 'Indeed', comp: '$180k–$240k', progress: 66, status: 'saved', date: 'Nov 18, 2024', tags: ['verified-remote'] },
+      { id: 'job-002', idx: 2, title: 'Platform Engineer — AWS/Terraform', company: 'Datadog', board: 'LinkedIn', comp: '$160k–$220k', progress: 33, status: 'tailored', date: 'Nov 17, 2024', tags: ['verified-remote'] },
+      { id: 'job-003', idx: 3, title: 'Staff Machine Learning Engineer', company: 'OpenAI', board: 'BuiltIn', comp: '$250k–$350k', progress: 100, status: 'applied', date: 'Nov 15, 2024', tags: [] },
+      { id: 'job-004', idx: 4, title: 'Senior DevOps Engineer — GCP', company: 'HashiCorp', board: 'Glassdoor', comp: '$170k–$230k', progress: 0, status: 'skipped', date: 'Nov 14, 2024', tags: [] },
+      { id: 'job-005', idx: 5, title: 'Backend Engineer — Python/PostgreSQL', company: 'Supabase', board: 'RemoteOK', comp: '$140k–$190k', progress: 66, status: 'saved', date: 'Nov 13, 2024', tags: [] },
+      { id: 'job-006', idx: 6, title: 'Senior Full Stack Engineer (React/Node)', company: 'Vercel', board: 'Indeed', comp: '$170k–$230k', progress: 33, status: 'saved', date: 'Nov 12, 2024', tags: ['verified-remote'] },
+      { id: 'job-007', idx: 7, title: 'Staff Security Engineer', company: 'Cloudflare', board: 'LinkedIn', comp: '$200k–$280k', progress: 0, status: 'saved', date: 'Nov 11, 2024', tags: [] },
+      { id: 'job-008', idx: 8, title: 'Data Engineer — Spark/Kafka', company: 'Confluent', board: 'BuiltIn', comp: '$160k–$220k', progress: 66, status: 'tailored', date: 'Nov 10, 2024', tags: [] },
+      { id: 'job-009', idx: 9, title: 'Principal Backend Engineer', company: 'GitHub', board: 'RemoteOK', comp: '$220k–$300k', progress: 100, status: 'applied', date: 'Nov 9, 2024', tags: ['verified-remote'] },
+      { id: 'job-010', idx: 10, title: 'MLOps Engineer', company: 'Weights & Biases', board: 'Indeed', comp: '$150k–$210k', progress: 0, status: 'skipped', date: 'Nov 8, 2024', tags: [] },
+      { id: 'job-011', idx: 11, title: 'Senior Site Reliability Engineer', company: 'PagerDuty', board: 'Glassdoor', comp: '$170k–$240k', progress: 33, status: 'saved', date: 'Nov 7, 2024', tags: [] },
+      { id: 'job-012', idx: 12, title: 'Backend Engineer — Rust/PostgreSQL', company: 'PlanetScale', board: 'RemoteOK', comp: '$150k–$200k', progress: 0, status: 'saved', date: 'Nov 6, 2024', tags: ['verified-remote'] },
+    ];
+
+    const clients = [
+      { id: 'all', name: 'All Clients', quota: 0, applied: 0 },
+      { id: 'chen', name: 'Sarah Chen — Senior SWE', quota: 20, applied: 8 },
+      { id: 'webb', name: 'Marcus Webb — DevOps', quota: 20, applied: 5 },
+      { id: 'sharma', name: 'Priya Sharma — Data Science', quota: 15, applied: 3 },
+    ];
+
+    const boards = [
+      { id: 'indeed', name: 'Indeed', checked: true },
+      { id: 'linkedin', name: 'LinkedIn', checked: true },
+      { id: 'glassdoor', name: 'Glassdoor', checked: false },
+      { id: 'remoteok', name: 'RemoteOK', checked: false },
+      { id: 'builtin', name: 'BuiltIn', checked: false },
+      { id: 'ziprecruiter', name: 'ZipRecruiter', checked: false },
+    ];
+
+    const columns = [
+      { key: 'idx', label: '#', visible: true, locked: true },
+      { key: 'title', label: 'Job Title', visible: true, locked: true },
+      { key: 'company', label: 'Company', visible: true, locked: false },
+      { key: 'board', label: 'Board', visible: true, locked: false },
+      { key: 'comp', label: 'Compensation', visible: true, locked: false },
+      { key: 'progress', label: 'Progress', visible: true, locked: false },
+      { key: 'status', label: 'Status', visible: true, locked: true },
+      { key: 'date', label: 'Added', visible: true, locked: false },
+      { key: 'actions', label: 'Actions', visible: true, locked: true },
+    ];
+
+    let selectedJobId = null;
+    let activeClient = 'all';
+    let sortBy = 'added-desc';
+
+    // ============= RENDER =============
+    const statusConfig = {
+      saved: { class: 'status-saved', label: 'SAVED', dot: true },
+      tailored: { class: 'status-tailored', label: 'TAILORED', dot: true },
+      applied: { class: 'status-applied', label: 'APPLIED', dot: true },
+      skipped: { class: 'status-skipped', label: 'SKIPPED', dot: false },
+    };
+
+    function progressBar(progress) {
+      const fills = {
+        0: 'progress-0',
+        33: 'progress-33',
+        66: 'progress-66',
+        100: 'progress-100',
+      };
+      return `<div class="progress-bar" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill ${fills[progress] || 'progress-0'}" style="width: ${progress}%"></div></div>`;
+    }
+
+    function progressLabels(progress) {
+      const steps = [
+        { done: progress >= 33, label: 'RESUME' },
+        { done: progress >= 66, label: 'JD' },
+        { done: progress >= 100, label: 'PROOF' },
+      ];
+      return steps.map(s => `<span class="flex items-center gap-1 text-[10px] ${s.done ? 'text-term-green' : 'text-term-text-dim'}"><svg class="w-3 h-3 ${s.done ? 'fill-current' : ''}" viewBox="0 0 20 20">${s.done ? '<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>' : '<path stroke="currentColor" stroke-width="1.5" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>}'}</svg>${s.label}</span>`).join('');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('jobTableBody');
+      const cards = document.getElementById('jobCardsContainer');
+
+      const visibleCols = columns.filter(c => c.visible).map(c => c.key);
+      const showIdx = visibleCols.includes('idx');
+      const showTitle = visibleCols.includes('title');
+      const showCompany = visibleCols.includes('company');
+      const showBoard = visibleCols.includes('board');
+      const showComp = visibleCols.includes('comp');
+      const showProgress = visibleCols.includes('progress');
+      const showStatus = visibleCols.includes('status');
+      const showDate = visibleCols.includes('date');
+      const showActions = visibleCols.includes('actions');
+
+      // Table rows
+      tbody.innerHTML = jobs.map((job, i) => {
+        const sc = statusConfig[job.status];
+        const tagHtml = job.tags.includes('verified-remote') ? `<span class="px-1.5 py-0.5 bg-term-green/10 text-term-green rounded text-[10px] font-mono font-medium">VERIFIED REMOTE</span>` : '';
+
+        let actionsHtml = '';
+        if (showActions) {
+          const canTailor = job.status === 'saved' || job.status === 'skipped';
+          const canApply = job.status !== 'applied';
+          actionsHtml = `
+            <div class="flex items-center gap-1">
+              <button class="action-btn action-btn-secondary focus-visible px-2 py-1.5 text-[11px] ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}" aria-label="Tailor resume for ${job.title}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                tailor
+              </button>
+              <button class="action-btn action-btn-primary focus-visible px-2 py-1.5 text-[11px] ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}" aria-label="Mark ${job.title} as applied">
+                apply
+              </button>
+              <button class="action-btn action-btn-ghost focus-visible px-2 py-1.5 text-[11px]" data-action="skip" data-job="${job.id}" aria-label="${job.status === 'skipped' ? 'Unskip' : 'Skip'} ${job.title}">
+                ${job.status === 'skipped' ? 'unskip' : 'skip'}
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <tr class="job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="row">
+            ${showIdx ? `<td class="px-4 py-3 text-term-text-dim font-mono text-sm">${job.idx}</td>` : ''}
+            ${showTitle ? `
+              <td class="px-4 py-3">
+                <div class="font-medium text-term-text truncate max-w-xs">${job.title}</div>
+                <div class="flex items-center gap-1.5 mt-1 text-[11px] text-term-text-dim">
+                  <span class="px-1.5 py-0.5 bg-term-bg border border-term-border rounded text-[10px] font-mono">${job.board}</span>
+                  ${tagHtml}
+                </div>
+              </td>
+            ` : ''}
+            ${showCompany ? `<td class="px-4 py-3 text-term-text-muted">${job.company}</td>` : ''}
+            ${showBoard ? `<td class="px-4 py-3 text-term-text-dim font-mono text-sm capitalize">${job.board}</td>` : ''}
+            ${showComp ? `<td class="px-4 py-3 text-right font-mono text-term-text whitespace-nowrap">${job.comp}</td>` : ''}
+            ${showProgress ? `
+              <td class="px-4 py-3">
+                ${progressBar(job.progress)}
+                <div class="flex flex-wrap gap-1.5 mt-1.5">${progressLabels(job.progress)}</div>
+              </td>
+            ` : ''}
+            ${showStatus ? `
+              <td class="px-4 py-3">
+                <span class="status-badge ${sc.class}">${sc.label}</span>
+              </td>
+            ` : ''}
+            ${showDate ? `<td class="px-4 py-3 text-term-text-dim text-sm">${job.date}</td>` : ''}
+            ${showActions ? `<td class="px-4 py-3">${actionsHtml}</td>` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile cards
+      cards.innerHTML = jobs.map(job => {
+        const sc = statusConfig[job.status];
+        const tagHtml = job.tags.includes('verified-remote') ? `<span class="px-1.5 py-0.5 bg-term-green/10 text-term-green rounded text-[10px] font-mono font-medium">VERIFIED REMOTE</span>` : '';
+        const canTailor = job.status === 'saved' || job.status === 'skipped';
+        const canApply = job.status !== 'applied';
+
+        return `
+          <article class="p-4 job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="button" aria-label="Job: ${job.title}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-medium text-term-text text-base leading-snug truncate">${job.title}</div>
+                <div class="text-sm text-term-text-muted flex items-center gap-2 mt-1">
+                  <span>${job.company}</span>
+                  <span class="px-1.5 py-0.5 bg-term-bg border border-term-border rounded text-[10px] font-mono">${job.board}</span>
+                  ${tagHtml}
+                </div>
+              </div>
+              <span class="status-badge ${sc.class} shrink-0">${sc.label}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-term-text-dim mt-2">
+              <span class="text-term-text font-mono">${job.comp}</span>
+              <span>Added ${job.date}</span>
+            </div>
+            ${progressBar(job.progress)}
+            <div class="flex flex-wrap gap-1.5 mt-1.5">${progressLabels(job.progress)}</div>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button class="action-btn action-btn-secondary focus-visible flex-1 min-w-[80px] py-2 text-[11px] ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> tailor</button>
+              <button class="action-btn action-btn-primary focus-visible flex-1 min-w-[80px] py-2 text-[11px] ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}">apply</button>
+              <button class="action-btn action-btn-ghost focus-visible flex-1 min-w-[80px] py-2 text-[11px]" data-action="skip" data-job="${job.id}">${job.status === 'skipped' ? 'unskip' : 'skip'}</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach event listeners
+      attachRowListeners();
+    }
+
+    function attachRowListeners() {
+      // Row click (non-button)
+      document.querySelectorAll('.job-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          selectJob(row.dataset.jobId);
+        });
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectJob(row.dataset.jobId);
+          }
+        });
+      });
+
+      // Action buttons
+      document.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const action = btn.dataset.action;
+          const jobId = btn.dataset.job;
+          handleAction(action, jobId);
+        });
+      });
+    }
+
+    function selectJob(jobId) {
+      selectedJobId = jobId;
+      document.querySelectorAll('.job-row').forEach(r => r.classList.toggle('selected', r.dataset.jobId === jobId));
+      console.log('Selected job:', jobId);
+    }
+
+    function handleAction(action, jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      switch (action) {
+        case 'tailor':
+          console.log('Tailor:', jobId);
+          alert(`Opening Tailor Panel for: ${job.title}\n\nStep 1: ATS Keyword Check\nStep 2: Clarifying Questions\nStep 3: Finalize & Submit`);
+          break;
+        case 'apply':
+          console.log('Apply:', jobId);
+          if (confirm(`Mark "${job.title}" as APPLIED?`)) {
+            job.status = 'applied';
+            job.progress = 100;
+            renderTable();
+          }
+          break;
+        case 'skip':
+          console.log('Skip/Unskip:', jobId);
+          job.status = job.status === 'skipped' ? 'saved' : 'skipped';
+          job.progress = job.status === 'skipped' ? 0 : job.progress;
+          renderTable();
+          break;
+      }
+    }
+
+    // ============= CLIENT FILTER =============
+    function renderClientFilter() {
+      const container = document.querySelector('[role="tablist"]');
+      const pills = container.querySelectorAll('.client-pill');
+      pills.forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.client === activeClient);
+        pill.setAttribute('aria-selected', pill.dataset.client === activeClient);
+      });
+    }
+
+    document.querySelectorAll('.client-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeClient = pill.dataset.client;
+        renderClientFilter();
+        // In real app: filter jobs by client
+        console.log('Filter by client:', activeClient);
+      });
+    });
+
+    // ============= SORT =============
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      console.log('Sort by:', sortBy);
+      // In real app: sort jobs
+    });
+
+    // ============= COLUMN DROPDOWN =============
+    const colsBtn = document.getElementById('colsBtn');
+    const colsDropdown = document.getElementById('colsDropdown');
+
+    function renderColumnsDropdown() {
+      colsDropdown.innerHTML = columns.map(col => `
+        <label class="flex items-center gap-2 px-3 py-2 hover:bg-term-bg-elevated cursor-pointer ${col.locked ? 'opacity-60' : ''}" role="menuitemcheckbox" aria-checked="${col.visible}">
+          <input type="checkbox" class="checkbox-custom" ${col.visible ? 'checked' : ''} ${col.locked ? 'disabled' : ''} data-col="${col.key}">
+          <span class="text-sm font-mono ${col.locked ? 'text-term-text-dim' : 'text-term-text'}">${col.label}</span>
+          ${col.locked ? '<span class="ml-auto text-[10px] text-term-text-dim">locked</span>' : ''}
+        </label>
+      `).join('');
+
+      colsDropdown.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', () => {
+          const col = columns.find(c => c.key === input.dataset.col);
+          if (col && !col.locked) {
+            col.visible = input.checked;
+            renderTable();
+          }
+        });
+      });
+    }
+
+    colsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rect = colsBtn.getBoundingClientRect();
+      colsDropdown.style.top = `${rect.bottom + 4}px`;
+      colsDropdown.style.right = `${window.innerWidth - rect.right}px`;
+      colsDropdown.classList.toggle('hidden');
+      if (!colsDropdown.classList.contains('hidden')) {
+        renderColumnsDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!colsDropdown.contains(e.target) && e.target !== colsBtn) {
+        colsDropdown.classList.add('hidden');
+      }
+    });
+
+    // ============= REFILL MODAL =============
+    const refillModal = document.getElementById('refillModal');
+    const refillOverlay = document.getElementById('refillOverlay');
+    const refillBtn = document.getElementById('refillBtn');
+    const closeRefill = document.getElementById('closeRefill');
+    const cancelRefill = document.getElementById('cancelRefill');
+    const confirmRefill = document.getElementById('confirmRefill');
+    const clientCheckboxes = document.getElementById('clientCheckboxes');
+    const boardCheckboxes = document.getElementById('boardCheckboxes');
+
+    function renderRefillOptions() {
+      clientCheckboxes.innerHTML = clients.filter(c => c.id !== 'all').map(c => `
+        <label class="flex items-center gap-3 p-3 rounded-lg bg-term-bg border border-term-border hover:border-term-blue/50 cursor-pointer transition-colors">
+          <input type="checkbox" class="checkbox-custom" data-client="${c.id}" ${c.id === 'chen' || c.id === 'webb' ? 'checked' : ''}>
+          <div>
+            <p class="font-mono text-sm text-term-text">${c.name}</p>
+            <p class="text-[10px] text-term-text-dim font-mono">quota: ${c.quota}/wk · applied: ${c.applied}</p>
+          </div>
+        </label>
+      `).join('');
+
+      boardCheckboxes.innerHTML = boards.map(b => `
+        <label class="px-3 py-1.5 rounded-lg bg-term-bg border border-term-border hover:border-term-blue/50 cursor-pointer text-sm font-mono transition-colors">
+          <input type="checkbox" class="checkbox-custom mr-2" data-board="${b.id}" ${b.checked ? 'checked' : ''}>
+          ${b.name}
+        </label>
+      `).join('');
+    }
+
+    function openRefill() {
+      refillModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderRefillOptions();
+      closeRefill.focus();
+    }
+
+    function closeRefillModal() {
+      refillModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    refillBtn.addEventListener('click', openRefill);
+    closeRefill.addEventListener('click', closeRefillModal);
+    cancelRefill.addEventListener('click', closeRefillModal);
+    refillOverlay.addEventListener('click', closeRefillModal);
+
+    confirmRefill.addEventListener('click', () => {
+      const selectedClients = Array.from(clientCheckboxes.querySelectorAll('input:checked')).map(i => i.dataset.client);
+      const selectedBoards = Array.from(boardCheckboxes.querySelectorAll('input:checked')).map(i => i.dataset.board);
+
+      if (selectedClients.length === 0 || selectedBoards.length === 0) return;
+
+      confirmRefill.disabled = true;
+      confirmRefill.querySelector('svg').classList.remove('hidden');
+      confirmRefill.querySelector('span').textContent = 'refilling...';
+
+      setTimeout(() => {
+        closeRefillModal();
+        confirmRefill.disabled = false;
+        confirmRefill.querySelector('svg').classList.add('hidden');
+        confirmRefill.querySelector('span').textContent = 'execute refill';
+        alert(`Refill started!\nClients: ${selectedClients.join(', ')}\nBoards: ${selectedBoards.join(', ')}`);
+      }, 1500);
+    });
+
+    // ============= MOBILE SIDEBAR =============
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function toggleSidebar(open) {
+      if (open === undefined) open = !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      sidebarOverlay.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    menuBtn.addEventListener('click', () => toggleSidebar());
+    sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+    document.querySelectorAll('[data-section]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('[data-section]').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        toggleSidebar(false);
+        console.log('Navigate to:', link.dataset.section);
+      });
+    });
+
+    // ============= KEYBOARD =============
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!refillModal.classList.contains('hidden')) closeRefillModal();
+        else if (!colsDropdown.classList.contains('hidden')) colsDropdown.classList.add('hidden');
+        else if (sidebar.classList.contains('open')) toggleSidebar(false);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+    });
+
+    // ============= INIT =============
+    renderTable();
+    renderClientFilter();
+  </script>
+</body>
+</html>

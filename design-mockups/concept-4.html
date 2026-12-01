@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApplyOS — Concept 4: Data-Dense Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-0': '#0a0f1a',
+            'bg-1': '#0f172a',
+            'bg-2': '#141e35',
+            'bg-3': '#1c2942',
+            'bg-4': '#253450',
+            'fg-0': '#f1f5f9',
+            'fg-1': '#cbd5e1',
+            'fg-2': '#94a3b8',
+            'fg-3': '#64748b',
+            'fg-4': '#475569',
+            'accent-cyan': '#06b6d4',
+            'accent-cyan-dim': '#0891b2',
+            'accent-emerald': '#10b981',
+            'accent-emerald-dim': '#059669',
+            'accent-amber': '#f59e0b',
+            'accent-amber-dim': '#d97706',
+            'accent-rose': '#f43f5e',
+            'accent-rose-dim': '#e11d48',
+            'accent-violet': '#8b5cf6',
+            'accent-violet-dim': '#7c3aed',
+            'border-0': '#1e293b',
+            'border-1': '#334155',
+            'border-2': '#475569',
+          },
+          fontFamily: {
+            sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          boxShadow: {
+            'panel': '0 0 0 1px #1e293b, 0 4px 16px -4px rgba(0,0,0,0.4)',
+            'panel-hover': '0 0 0 1px #334155, 0 8px 24px -8px rgba(6, 182, 212, 0.15)',
+            'glow-cyan': '0 0 24px -4px rgba(6, 182, 212, 0.3)',
+            'glow-emerald': '0 0 24px -4px rgba(16, 185, 129, 0.3)',
+            'inner': 'inset 0 1px 0 rgba(255,255,255,0.03)',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; border: 2px solid #0a0f1a; }
+    *::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes countUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-border { 0%, 100% { border-color: #1e293b; } 50% { border-color: rgba(6, 182, 212, 0.5); } }
+
+    .animate-fade { animation: fadeIn 0.3s ease-out; }
+    .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+    .animate-count { animation: countUp 0.6s ease-out forwards; }
+
+    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; box-shadow: 0 0 0 1px #1e293b, 0 4px 16px -4px rgba(0,0,0,0.4); transition: all 0.2s ease; }
+    .panel:hover { border-color: #334155; box-shadow: 0 0 0 1px #334155, 0 8px 24px -8px rgba(6, 182, 212, 0.15); }
+    .panel-elevated { background: #141e35; border: 1px solid #334155; box-shadow: 0 0 0 1px #334155, 0 8px 32px -8px rgba(0,0,0,0.5); }
+
+    .sidebar-item { transition: all 0.15s ease; border-radius: 6px; }
+    .sidebar-item:hover { background: rgba(6, 182, 212, 0.08); color: #06b6d4; }
+    .sidebar-item.active { background: rgba(6, 182, 212, 0.12); color: #06b6d4; border-left: 3px solid #06b6d4; }
+
+    .metric-card { background: linear-gradient(135deg, #141e35 0%, #0f172a 100%); border: 1px solid #1e293b; border-radius: 8px; transition: all 0.2s ease; position: relative; overflow: hidden; }
+    .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
+    .metric-card:hover::before { opacity: 1; }
+    .metric-card:hover { border-color: #334155; transform: translateY(-2px); box-shadow: 0 8px 24px -8px rgba(0,0,0,0.4); }
+
+    .stat-value { font-family: 'IBM Plex Mono', monospace; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, #f1f5f9 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .status-badge { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-saved { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .status-tailored { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-applied { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-skipped { background: rgba(100, 116, 139, 0.15); color: #64748b; border: 1px solid rgba(100, 116, 139, 0.3); }
+
+    .progress-track { height: 6px; background: #1e293b; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; background: linear-gradient(90deg, #06b6d4, #0891b2); }
+
+    .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid transparent; transition: all 0.15s ease; cursor: pointer; }
+    .btn-primary { background: #06b6d4; color: #0a0f1a; border-color: #06b6d4; }
+    .btn-primary:hover { background: #22d3ee; box-shadow: 0 0 16px -4px rgba(6, 182, 212, 0.4); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary { background: transparent; color: #06b6d4; border-color: #1e293b; }
+    .btn-secondary:hover { background: rgba(6, 182, 212, 0.1); border-color: #06b6d4; }
+    .btn-ghost { background: transparent; color: #94a3b8; border-color: transparent; }
+    .btn-ghost:hover { background: #1e293b; color: #f1f5f9; }
+    .btn-danger { background: transparent; color: #f43f5e; border-color: transparent; }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.1); color: #fb7185; }
+
+    .input-field { background: #0a0f1a; border: 1px solid #1e293b; color: #f1f5f9; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 8px 12px; border-radius: 6px; transition: all 0.15s ease; width: 100%; }
+    .input-field:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15); }
+    .input-field::placeholder { color: #475569; }
+
+    .client-tab { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 6px 12px; border-radius: 4px; border: 1px solid #1e293b; background: #0f172a; color: #94a3b8; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+    .client-tab:hover { border-color: #334155; color: #cbd5e1; }
+    .client-tab.active { background: rgba(6, 182, 212, 0.15); border-color: #06b6d4; color: #06b6d4; }
+
+    .table-header { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; }
+
+    .job-row { transition: background 0.1s ease; }
+    .job-row:hover { background: rgba(6, 182, 212, 0.03); }
+    .job-row.selected { background: rgba(6, 182, 212, 0.05); box-shadow: inset 3px 0 0 #06b6d4; }
+
+    .checkbox-custom { width: 16px; height: 16px; border: 1px solid #334155; border-radius: 3px; background: #0a0f1a; appearance: none; cursor: pointer; position: relative; flex-shrink: 0; }
+    .checkbox-custom:checked { background: #06b6d4; border-color: #06b6d4; }
+    .checkbox-custom:checked::after { content: ''; position: absolute; top: 1px; left: 5px; width: 4px; height: 8px; border: solid #0a0f1a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .checkbox-custom:focus { outline: none; box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.3); }
+
+    .modal-backdrop { background: rgba(10, 15, 26, 0.85); backdrop-filter: blur(4px); }
+    .modal-panel { background: #141e35; border: 1px solid #334155; border-radius: 12px; box-shadow: 0 0 0 1px #334155, 0 24px 64px -24px rgba(0,0,0,0.6); }
+
+    .avatar { width: 32px; height: 32px; border-radius: 6px; background: linear-gradient(135deg, #06b6d4, #0891b2); display: flex; align-items: center; justify-content: center; color: #0a0f1a; font-weight: 600; font-size: 12px; font-family: 'IBM Plex Mono', monospace; }
+
+    .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    .tag-board { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .tag-verified { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .sparkline { width: 80px; height: 32px; }
+
+    .focus-ring:focus-visible { outline: none; box-shadow: 0 0 0 2px #06b6d4, 0 0 0 4px rgba(6, 182, 212, 0.2); }
+
+    @media (max-width: 768px) {
+      .sidebar-mobile { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar-mobile.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; opacity: 0; transition: opacity 0.2s ease; }
+      .sidebar-overlay.open { display: block; opacity: 1; }
+      .job-row td { padding: 8px 6px; }
+      .metric-card { padding: 16px; }
+    }
+
+    .stagger-1 { animation-delay: 0ms; }
+    .stagger-2 { animation-delay: 40ms; }
+    .stagger-3 { animation-delay: 80ms; }
+    .stagger-4 { animation-delay: 120ms; }
+    .stagger-5 { animation-delay: 160ms; }
+    .stagger-6 { animation-delay: 200ms; }
+  </style>
+</head>
+<body class="bg-bg-0 text-fg-0 font-sans antialiased">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-bg-1 border-r border-border-0 flex flex-col sidebar-mobile" role="navigation" aria-label="Main navigation">
+      <div class="p-4 border-b border-border-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-accent-cyan to-accent-violet flex items-center justify-center shadow-glow-cyan">
+            <svg class="w-5 h-5 text-bg-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold font-mono tracking-tight text-fg-0">APPLYOS</h1>
+            <p class="text-[10px] text-fg-3 font-mono uppercase tracking-wider">WORKER ANALYTICS</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Primary">
+        <a href="#" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 text-fg-0" data-section="queue">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="font-mono text-sm">queue</span>
+          <span class="ml-auto px-2 py-0.5 text-[10px] font-mono font-semibold bg-accent-cyan/15 text-accent-cyan rounded">12</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-fg-2 hover:text-fg-0" data-section="analytics">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="font-mono text-sm">analytics</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-fg-2 hover:text-fg-0" data-section="history">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="font-mono text-sm">history</span>
+        </a>
+        <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-fg-2 hover:text-fg-0" data-section="settings">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="font-mono text-sm">settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-border-0 space-y-3">
+        <div class="panel p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">weekly quota</span>
+            <span class="text-sm font-mono font-bold text-accent-cyan">8 / 20</span>
+          </div>
+          <div class="h-1.5 bg-bg-0 rounded-full overflow-hidden">
+            <div class="h-full bg-accent-cyan rounded-full" style="width: 40%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[10px] font-mono">
+            <span class="text-fg-3">40% complete</span>
+            <span class="text-accent-emerald">+12% vs avg</span>
+          </div>
+        </div>
+
+        <div class="panel p-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent-emerald"></span>
+            <span class="text-[10px] font-mono text-fg-2">API: deepseek-v4-flash</span>
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="w-2 h-2 rounded-full bg-accent-amber"></span>
+            <span class="text-[10px] font-mono text-fg-2">1 fallback active</span>
+          </div>
+        </div>
+
+        <button class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-fg-2 hover:text-accent-rose hover:bg-accent-rose/10 transition-colors focus-ring font-mono text-sm" id="signoutBtn">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          exit
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay fixed inset-0 bg-black/70 z-40 lg:hidden" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-64 min-h-screen bg-bg-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-bg-1/95 backdrop-blur supports-[backdrop-filter]:bg-bg-1/80 border-b border-border-0">
+        <div class="h-14 px-4 lg:px-6 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button id="menuBtn" class="lg:hidden p-2 rounded-lg text-fg-2 hover:text-fg-0 hover:bg-bg-2 focus-ring" aria-label="Open menu" aria-expanded="false">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="hidden sm:block">
+              <h2 class="text-sm font-bold font-mono tracking-tight text-fg-0">QUEUE</h2>
+              <p class="text-[10px] text-fg-3 font-mono">12 jobs · 3 clients · 8 applied · ₦28,000 earned</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-lg panel">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent-emerald animate-pulse"></span>
+                <span class="text-[10px] font-mono text-fg-1">LIVE</span>
+              </div>
+              <div class="w-px h-4 bg-border-1 mx-2"></div>
+              <span class="text-sm font-mono font-bold text-accent-cyan">₦28,000</span>
+              <span class="text-[10px] font-mono text-fg-3">this week</span>
+            </div>
+            <button id="refillBtn" class="btn btn-primary flex items-center gap-2 focus-ring" aria-label="Refill queue">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>REFILL</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Client Tabs -->
+      <div class="px-4 lg:px-6 py-3 border-b border-border-0 bg-bg-1/50">
+        <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Client filter">
+          <span class="text-[10px] font-mono text-fg-3 uppercase tracking-wider mr-2">CLIENT:</span>
+          <button class="client-tab active" role="tab" aria-selected="true" data-client="all">ALL</button>
+          <button class="client-tab" role="tab" aria-selected="false" data-client="chen">SARAH CHEN — SWE</button>
+          <button class="client-tab" role="tab" aria-selected="false" data-client="webb">MARCUS WEBB — DEVOPS</button>
+          <button class="client-tab" role="tab" aria-selected="false" data-client="sharma">PRIYA SHARMA — ML</button>
+        </div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="px-4 lg:px-6 py-4 grid grid-cols-2 lg:grid-cols-6 gap-3" role="region" aria-label="Key metrics">
+        <article class="metric-card p-4 lg:col-span-3 animate-slide-up stagger-1" style="--accent: #06b6d4;">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">APPLICATIONS THIS WEEK</span>
+            <span class="text-[10px] font-mono text-accent-cyan">+23%</span>
+          </div>
+          <div class="stat-value animate-count" style="animation-delay: 100ms;">8</div>
+          <div class="text-[10px] font-mono text-fg-3 mt-1">of 20 quota (40%)</div>
+          <div class="mt-3 h-16 relative">
+            <svg class="w-full h-full sparkline" viewBox="0 0 80 32" preserveAspectRatio="none">
+              <path d="M0,24 L8,20 L16,18 L24,22 L32,16 L40,14 L48,12 L56,10 L64,8 L72,6 L80,4" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+              <path d="M0,24 L8,20 L16,18 L24,22 L32,16 L40,14 L48,12 L56,10 L64,8 L72,6 L80,4" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="200">
+                <animate attributeName="stroke-dashoffset" from="200" to="0" dur="1.5s" fill="freeze" begin="0.3s"/>
+              </path>
+            </svg>
+          </div>
+        </article>
+
+        <article class="metric-card p-4 animate-slide-up stagger-2" style="--accent: #f59e0b;">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">SKIPPED</span>
+            <span class="text-[10px] font-mono text-accent-amber">3</span>
+          </div>
+          <div class="stat-value animate-count" style="animation-delay: 140ms;">3</div>
+          <div class="text-[10px] font-mono text-fg-3 mt-1">15% skip rate</div>
+        </article>
+
+        <article class="metric-card p-4 animate-slide-up stagger-3" style="--accent: #10b981;">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">EARNINGS (₦)</span>
+            <span class="text-[10px] font-mono text-accent-emerald">₦3,500/app</span>
+          </div>
+          <div class="stat-value animate-count" style="animation-delay: 180ms;">₦28K</div>
+          <div class="text-[10px] font-mono text-fg-3 mt-1">8 × ₦3,500</div>
+        </article>
+
+        <article class="metric-card p-4 animate-slide-up stagger-4" style="--accent: #06b6d4;">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">PENDING TAILOR</span>
+            <span class="text-[10px] font-mono text-accent-cyan">5 queued</span>
+          </div>
+          <div class="stat-value animate-count" style="animation-delay: 220ms;">5</div>
+          <div class="text-[10px] font-mono text-fg-3 mt-1">awaiting AI</div>
+        </article>
+
+        <article class="metric-card p-4 lg:col-span-2 animate-slide-up stagger-5" style="--accent: #8b5cf6;">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-fg-3">TAILOR SUCCESS RATE</span>
+            <span class="text-[10px] font-mono text-accent-violet">94%</span>
+          </div>
+          <div class="stat-value animate-count" style="animation-delay: 260ms;">94%</div>
+          <div class="text-[10px] font-mono text-fg-3 mt-1">87 of 93 tailored passed ATS</div>
+          <div class="mt-3 h-16 relative">
+            <svg class="w-full h-full sparkline" viewBox="0 0 80 32" preserveAspectRatio="none">
+              <path d="M0,16 L10,14 L20,12 L30,10 L40,8 L50,7 L60,6 L70,5 L80,4" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+              <path d="M0,16 L10,14 L20,12 L30,10 L40,8 L50,7 L60,6 L70,5 L80,4" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="200">
+                <animate attributeName="stroke-dashoffset" from="200" to="0" dur="1.5s" fill="freeze" begin="0.5s"/>
+              </path>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <!-- Job Table -->
+      <div class="px-4 lg:px-6 pb-8">
+        <div class="panel overflow-hidden">
+          <!-- Toolbar -->
+          <div class="p-4 border-b border-border-0 bg-bg-1 flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-3">
+              <span class="table-header">JOB QUEUE</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-accent-cyan/15 text-accent-cyan rounded">12 ITEMS</span>
+            </div>
+            <div class="flex-1"></div>
+            <div class="flex items-center gap-2">
+              <div class="relative hidden sm:block">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" class="input-field pl-10 pr-4 py-2 w-64" placeholder="FILTER JOBS..." aria-label="Search jobs" id="searchInput">
+              </div>
+              <select class="input-field py-2 px-3 w-40 focus-ring" aria-label="Sort by" id="sortSelect">
+                <option value="added-desc">ADDED ↓</option>
+                <option value="added-asc">ADDED ↑</option>
+                <option value="comp-desc">COMP ↓</option>
+                <option value="comp-asc">COMP ↑</option>
+                <option value="status">STATUS</option>
+                <option value="progress">PROGRESS</option>
+              </select>
+              <button class="btn btn-ghost focus-ring" aria-label="Columns" id="colsBtn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button class="btn btn-ghost focus-ring" aria-label="Export" id="exportBtn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full" role="grid" aria-label="Job queue">
+              <thead>
+                <tr class="bg-bg-1 border-b border-border-0">
+                  <th class="px-4 py-3 text-left table-header w-10">#</th>
+                  <th class="px-4 py-3 text-left table-header">POSITION</th>
+                  <th class="px-4 py-3 text-left table-header w-40">COMPANY</th>
+                  <th class="px-4 py-3 text-left table-header w-28">BOARD</th>
+                  <th class="px-4 py-3 text-right table-header w-40">COMPENSATION</th>
+                  <th class="px-4 py-3 text-left table-header w-48">PROGRESS</th>
+                  <th class="px-4 py-3 text-left table-header w-28">STATUS</th>
+                  <th class="px-4 py-3 text-left table-header w-28">ADDED</th>
+                  <th class="px-4 py-3 text-left table-header w-56">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-0" id="jobTableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="lg:hidden divide-y divide-border-0" id="jobCardsContainer">
+            <!-- Cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-4 px-2">
+          <span class="text-sm text-fg-3 font-mono">SHOWING 1–5 OF 12</span>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-secondary focus-ring px-3 py-2" disabled>← PREV</button>
+            <button class="btn btn-primary focus-ring px-3 py-2">NEXT →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Refill Modal -->
+  <div id="refillModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="refillTitle">
+    <div class="absolute inset-0 modal-backdrop" id="refillOverlay"></div>
+    <div class="relative max-w-2xl mx-auto mt-20 modal-panel p-6 animate-fade">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-border-1">
+        <h2 id="refillTitle" class="text-lg font-bold font-mono text-fg-0">REFILL_QUEUE</h2>
+        <button id="closeRefill" class="p-2 rounded-lg text-fg-2 hover:text-fg-0 hover:bg-bg-2 focus-ring" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-5 font-mono text-sm">
+        <div>
+          <label class="block text-fg-3 mb-2 text-[10px] uppercase tracking-wider">SELECT CLIENTS</label>
+          <div class="space-y-2" id="clientCheckboxes"></div>
+        </div>
+
+        <div>
+          <label class="block text-fg-3 mb-2 text-[10px] uppercase tracking-wider">BOARDS TO SCRAPE</label>
+          <div class="flex flex-wrap gap-2" id="boardCheckboxes"></div>
+        </div>
+
+        <div class="pt-4 border-t border-border-1 flex justify-end gap-3">
+          <button id="cancelRefill" class="btn btn-secondary focus-ring px-4 py-2">CANCEL</button>
+          <button id="confirmRefill" class="btn btn-primary focus-ring px-4 py-2 flex items-center gap-2" disabled>
+            <svg class="w-4 h-4 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>EXECUTE REFILL</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Dropdown -->
+  <div id="colsDropdown" class="fixed z-50 hidden panel min-w-[180px] py-2 shadow-lg" role="menu" aria-label="Column visibility"></div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2" aria-live="polite"></div>
+
+  <script>
+    const jobs = [
+      { id: 'job-001', idx: 1, title: 'Senior Backend Engineer (Go/K8s)', company: 'Stripe', board: 'Indeed', comp: '$180k–$240k', progress: 66, status: 'saved', date: '2024-11-18', tags: ['verified-remote'] },
+      { id: 'job-002', idx: 2, title: 'Platform Engineer — AWS/Terraform', company: 'Datadog', board: 'LinkedIn', comp: '$160k–$220k', progress: 33, status: 'tailored', date: '2024-11-17', tags: ['verified-remote'] },
+      { id: 'job-003', idx: 3, title: 'Staff Machine Learning Engineer', company: 'OpenAI', board: 'BuiltIn', comp: '$250k–$350k', progress: 100, status: 'applied', date: '2024-11-15', tags: [] },
+      { id: 'job-004', idx: 4, title: 'Senior DevOps Engineer — GCP', company: 'HashiCorp', board: 'Glassdoor', comp: '$170k–$230k', progress: 0, status: 'skipped', date: '2024-11-14', tags: [] },
+      { id: 'job-005', idx: 5, title: 'Backend Engineer — Python/PostgreSQL', company: 'Supabase', board: 'RemoteOK', comp: '$140k–$190k', progress: 66, status: 'saved', date: '2024-11-13', tags: [] },
+      { id: 'job-006', idx: 6, title: 'Senior Full Stack Engineer (React/Node)', company: 'Vercel', board: 'Indeed', comp: '$170k–$230k', progress: 33, status: 'saved', date: '2024-11-12', tags: ['verified-remote'] },
+      { id: 'job-007', idx: 7, title: 'Staff Security Engineer', company: 'Cloudflare', board: 'LinkedIn', comp: '$200k–$280k', progress: 0, status: 'saved', date: '2024-11-11', tags: [] },
+      { id: 'job-008', idx: 8, title: 'Data Engineer — Spark/Kafka', company: 'Confluent', board: 'BuiltIn', comp: '$160k–$220k', progress: 66, status: 'tailored', date: '2024-11-10', tags: [] },
+      { id: 'job-009', idx: 9, title: 'Principal Backend Engineer', company: 'GitHub', board: 'RemoteOK', comp: '$220k–$300k', progress: 100, status: 'applied', date: '2024-11-09', tags: ['verified-remote'] },
+      { id: 'job-010', idx: 10, title: 'MLOps Engineer', company: 'Weights & Biases', board: 'Indeed', comp: '$150k–$210k', progress: 0, status: 'skipped', date: '2024-11-08', tags: [] },
+      { id: 'job-011', idx: 11, title: 'Senior Site Reliability Engineer', company: 'PagerDuty', board: 'Glassdoor', comp: '$170k–$240k', progress: 33, status: 'saved', date: '2024-11-07', tags: [] },
+      { id: 'job-012', idx: 12, title: 'Backend Engineer — Rust/PostgreSQL', company: 'PlanetScale', board: 'RemoteOK', comp: '$150k–$200k', progress: 0, status: 'saved', date: '2024-11-06', tags: ['verified-remote'] },
+    ];
+
+    const clients = [
+      { id: 'all', name: 'ALL', quota: 0, applied: 0 },
+      { id: 'chen', name: 'SARAH CHEN — SWE', quota: 20, applied: 8 },
+      { id: 'webb', name: 'MARCUS WEBB — DEVOPS', quota: 20, applied: 5 },
+      { id: 'sharma', name: 'PRIYA SHARMA — ML', quota: 15, applied: 3 },
+    ];
+
+    const boards = [
+      { id: 'indeed', name: 'INDEED', checked: true },
+      { id: 'linkedin', name: 'LINKEDIN', checked: true },
+      { id: 'glassdoor', name: 'GLASSDOOR', checked: false },
+      { id: 'remoteok', name: 'REMOTEOK', checked: false },
+      { id: 'builtin', name: 'BUILTIN', checked: false },
+      { id: 'ziprecruiter', name: 'ZIPRECRUITER', checked: false },
+    ];
+
+    const columns = [
+      { key: 'idx', label: '#', visible: true, locked: true },
+      { key: 'title', label: 'POSITION', visible: true, locked: true },
+      { key: 'company', label: 'COMPANY', visible: true, locked: false },
+      { key: 'board', label: 'BOARD', visible: true, locked: false },
+      { key: 'comp', label: 'COMPENSATION', visible: true, locked: false },
+      { key: 'progress', label: 'PROGRESS', visible: true, locked: false },
+      { key: 'status', label: 'STATUS', visible: true, locked: true },
+      { key: 'date', label: 'ADDED', visible: true, locked: false },
+      { key: 'actions', label: 'ACTIONS', visible: true, locked: true },
+    ];
+
+    let selectedJobId = null;
+    let activeClient = 'all';
+    let sortBy = 'added-desc';
+
+    const statusConfig = {
+      saved: { class: 'status-saved', label: 'SAVED' },
+      tailored: { class: 'status-tailored', label: 'TAILORED' },
+      applied: { class: 'status-applied', label: 'APPLIED' },
+      skipped: { class: 'status-skipped', label: 'SKIPPED' },
+    };
+
+    function progressBar(p) {
+      return `<div class="progress-track" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width: ${p}%"></div></div>`;
+    }
+
+    function progressLabels(p) {
+      const steps = [
+        { done: p >= 33, label: 'RESUME' },
+        { done: p >= 66, label: 'JD' },
+        { done: p >= 100, label: 'PROOF' },
+      ];
+      return steps.map(s => `<span class="text-[10px] font-mono ${s.done ? 'text-accent-emerald' : 'text-fg-3'}">${s.label}${s.done ? ' ✓' : ''}</span>`).join(' ');
+    }
+
+    function tagHtml(tags) {
+      return tags.map(t => t === 'verified-remote' ? '<span class="tag tag-verified">VERIFIED</span>' : '').join(' ');
+    }
+
+    function boardTag(b) {
+      return `<span class="tag tag-board">${b}</span>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('jobTableBody');
+      const cards = document.getElementById('jobCardsContainer');
+      const vis = columns.filter(c => c.visible).map(c => c.key);
+      const s = (k) => vis.includes(k);
+
+      tbody.innerHTML = jobs.map(job => {
+        const sc = statusConfig[job.status];
+        const canTailor = job.status === 'saved' || job.status === 'skipped';
+        const canApply = job.status !== 'applied';
+
+        let actions = '';
+        if (s('actions')) {
+          actions = `
+            <div class="flex items-center gap-1">
+              <button class="btn btn-secondary px-2 py-1.5 text-[11px] ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}">TAILOR</button>
+              <button class="btn btn-primary px-2 py-1.5 text-[11px] ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}">APPLY</button>
+              <button class="btn btn-ghost px-2 py-1.5 text-[11px]" data-action="skip" data-job="${job.id}">${job.status === 'skipped' ? 'UNSKIP' : 'SKIP'}</button>
+            </div>
+          `;
+        }
+
+        return `
+          <tr class="job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="row">
+            ${s('idx') ? `<td class="px-4 py-3 text-fg-2 font-mono text-sm">${job.idx}</td>` : ''}
+            ${s('title') ? `<td class="px-4 py-3"><div class="font-medium text-fg-0 truncate max-w-xs">${job.title}</div><div class="flex items-center gap-1.5 mt-1">${boardTag(job.board)}${tagHtml(job.tags)}</div></td>` : ''}
+            ${s('company') ? `<td class="px-4 py-3 text-fg-2">${job.company}</td>` : ''}
+            ${s('board') ? `<td class="px-4 py-3 text-fg-2 font-mono text-sm">${job.board.toUpperCase()}</td>` : ''}
+            ${s('comp') ? `<td class="px-4 py-3 text-right font-mono text-fg-0 whitespace-nowrap">${job.comp}</td>` : ''}
+            ${s('progress') ? `<td class="px-4 py-3">${progressBar(job.progress)}<div class="flex gap-2 mt-1.5 text-[10px]">${progressLabels(job.progress)}</div></td>` : ''}
+            ${s('status') ? `<td class="px-4 py-3"><span class="status-badge ${sc.class}">${sc.label}</span></td>` : ''}
+            ${s('date') ? `<td class="px-4 py-3 text-fg-2 text-sm">${job.date}</td>` : ''}
+            ${s('actions') ? `<td class="px-4 py-3">${actions}</td>` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      cards.innerHTML = jobs.map(job => {
+        const sc = statusConfig[job.status];
+        const canTailor = job.status === 'saved' || job.status === 'skipped';
+        const canApply = job.status !== 'applied';
+        return `
+          <article class="p-4 job-row ${job.id === selectedJobId ? 'selected' : ''}" data-job-id="${job.id}" tabindex="0" role="button">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0"><div class="font-medium text-fg-0 truncate">${job.title}</div><div class="flex flex-wrap gap-1.5 mt-1 text-sm text-fg-2"><span>${job.company}</span>${boardTag(job.board)}${tagHtml(job.tags)}</div></div>
+              <span class="status-badge ${sc.class} shrink-0">${sc.label}</span>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-2 text-sm text-fg-2"><span class="font-mono text-fg-0">${job.comp}</span><span>ADDED ${job.date}</span></div>
+            ${progressBar(job.progress)}<div class="flex gap-2 mt-1.5 text-[10px]">${progressLabels(job.progress)}</div>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-secondary flex-1 min-w-[70px] py-2 text-[11px] ${!canTailor ? 'opacity-40 pointer-events-none' : ''}" data-action="tailor" data-job="${job.id}">TAILOR</button>
+              <button class="btn btn-primary flex-1 min-w-[70px] py-2 text-[11px] ${!canApply ? 'opacity-40 pointer-events-none' : ''}" data-action="apply" data-job="${job.id}">APPLY</button>
+              <button class="btn btn-ghost flex-1 min-w-[70px] py-2 text-[11px]" data-action="skip" data-job="${job.id}">${job.status === 'skipped' ? 'UNSKIP' : 'SKIP'}</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachListeners();
+    }
+
+    function attachListeners() {
+      document.querySelectorAll('.job-row').forEach(r => {
+        r.addEventListener('click', e => { if (!e.target.closest('button')) selectJob(r.dataset.jobId); });
+        r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectJob(r.dataset.jobId); } });
+      });
+      document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); handleAction(b.dataset.action, b.dataset.job); }));
+    }
+
+    function selectJob(id) {
+      selectedJobId = id;
+      document.querySelectorAll('.job-row').forEach(r => r.classList.toggle('selected', r.dataset.jobId === id));
+      toast(`SELECTED: ${jobs.find(j => j.id === id)?.title}`);
+    }
+
+    function handleAction(a, id) {
+      const job = jobs.find(j => j.id === id); if (!job) return;
+      if (a === 'tailor') { toast(`TAILOR PANEL: ${job.title} → ATS CHECK → Q&A → SUBMIT`); }
+      else if (a === 'apply') { if (confirm(`MARK "${job.title}" AS APPLIED?`)) { job.status = 'applied'; job.progress = 100; renderTable(); toast('✓ APPLIED'); } }
+      else if (a === 'skip') { job.status = job.status === 'skipped' ? 'saved' : 'skipped'; job.progress = job.status === 'skipped' ? 0 : job.progress; renderTable(); toast(job.status === 'skipped' ? 'SKIPPED' : 'UNSKIPPED'); }
+    }
+
+    function toast(msg, type='info') {
+      const c = document.getElementById('toastContainer');
+      const colors = { info: 'border-accent-cyan bg-bg-1', success: 'border-accent-emerald bg-bg-1', error: 'border-accent-rose bg-bg-1' };
+      const el = document.createElement('div');
+      el.className = `panel ${colors[type]} px-4 py-3 rounded-lg font-mono text-sm min-w-[240px] animate-fade`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.animation = 'fadeIn 0.2s ease-out reverse forwards'; setTimeout(() => el.remove(), 200); }, 3000);
+    }
+
+    // Client tabs
+    document.querySelectorAll('.client-tab').forEach(t => t.addEventListener('click', () => { activeClient = t.dataset.client; document.querySelectorAll('.client-tab').forEach(x => x.classList.toggle('active', x === t)); t.setAttribute('aria-selected', 'true'); toast(`FILTER: ${t.textContent}`); }));
+
+    // Sort
+    document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; toast(`SORT: ${e.target.options[e.target.selectedIndex].text}`); });
+
+    // Columns dropdown
+    const colsBtn = document.getElementById('colsBtn'), colsDD = document.getElementById('colsDropdown');
+    function renderCols() {
+      colsDD.innerHTML = columns.map(c => `<label class="flex items-center gap-3 px-3 py-2 hover:bg-bg-1 cursor-pointer ${c.locked ? 'opacity-50' : ''}"><input type="checkbox" class="checkbox-custom" ${c.visible ? 'checked' : ''} ${c.locked ? 'disabled' : ''} data-col="${c.key}"><span class="text-sm font-mono ${c.locked ? 'text-fg-3' : 'text-fg-0'}">${c.label}</span>${c.locked ? '<span class="ml-auto text-[10px] text-fg-3">LOCKED</span>' : ''}</label>`).join('');
+      colsDD.querySelectorAll('input').forEach(i => i.addEventListener('change', () => { const col = columns.find(x => x.key === i.dataset.col); if (col && !col.locked) { col.visible = i.checked; renderTable(); toast(`${col.label} ${i.checked ? 'VISIBLE' : 'HIDDEN'}`); } }));
+    }
+    colsBtn.addEventListener('click', e => { e.stopPropagation(); const r = colsBtn.getBoundingClientRect(); colsDD.style.top = r.bottom + 8 + 'px'; colsDD.style.right = window.innerWidth - r.right + 'px'; colsDD.classList.toggle('hidden'); if (!colsDD.classList.hidden) renderCols(); });
+    document.addEventListener('click', e => { if (!colsDD.contains(e.target) && e.target !== colsBtn) colsDD.classList.add('hidden'); });
+
+    // Refill modal
+    const refillM = document.getElementById('refillModal'), refillO = document.getElementById('refillOverlay'), refillB = document.getElementById('refillBtn'), closeR = document.getElementById('closeRefill'), cancelR = document.getElementById('cancelRefill'), confirmR = document.getElementById('confirmRefill'), clientC = document.getElementById('clientCheckboxes'), boardC = document.getElementById('boardCheckboxes');
+    function renderRefill() {
+      clientC.innerHTML = clients.filter(c => c.id !== 'all').map(c => `<label class="flex items-center gap-3 p-3 rounded-lg bg-bg-1 border border-border-0 hover:border-accent-cyan/50 cursor-pointer"><input type="checkbox" class="checkbox-custom" data-client="${c.id}" ${c.id === 'chen' || c.id === 'webb' ? 'checked' : ''}><div><p class="font-mono text-sm text-fg-0">${c.name}</p><p class="text-[10px] text-fg-3 font-mono">QUOTA: ${c.quota}/WK · APPLIED: ${c.applied}</p></div></label>`).join('');
+      boardC.innerHTML = boards.map(b => `<label class="px-3 py-2 rounded-lg bg-bg-1 border border-border-0 hover:border-accent-cyan/50 cursor-pointer text-sm font-mono"><input type="checkbox" class="checkbox-custom mr-2" data-board="${b.id}" ${b.checked ? 'checked' : ''}>${b.name}</label>`).join('');
+    }
+    function openRefill() { refillM.classList.remove('hidden'); document.body.style.overflow = 'hidden'; renderRefill(); closeR.focus(); }
+    function closeRefill() { refillM.classList.add('hidden'); document.body.style.overflow = ''; }
+    refillB.addEventListener('click', openRefill);
+    closeR.addEventListener('click', closeRefill);
+    cancelR.addEventListener('click', closeRefill);
+    refillO.addEventListener('click', closeRefill);
+    confirmR.addEventListener('click', () => {
+      const sc = Array.from(clientC.querySelectorAll('input:checked')).map(i => i.dataset.client);
+      const sb = Array.from(boardC.querySelectorAll('input:checked')).map(i => i.dataset.board);
+      if (!sc.length || !sb.length) return toast('SELECT CLIENTS & BOARDS', 'error');
+      confirmR.disabled = true; confirmR.querySelector('svg').classList.remove('hidden'); confirmR.querySelector('span').textContent = 'REFILLING...';
+      setTimeout(() => { closeRefill(); confirmR.disabled = false; confirmR.querySelector('svg').classList.add('hidden'); confirmR.querySelector('span').textContent = 'EXECUTE REFILL'; toast(`REFILL STARTED: ${sc.length} CLIENTS × ${sb.length} BOARDS`, 'success'); }, 1500);
+    });
+
+    // Mobile sidebar
+    const sidebar = document.getElementById('sidebar'), sidebarO = document.getElementById('sidebarOverlay'), menuB = document.getElementById('menuBtn');
+    function toggleSidebar(o) { if (o === undefined) o = !sidebar.classList.contains('open'); sidebar.classList.toggle('open', o); sidebarO.classList.toggle('open', o); menuB.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; }
+    menuB.addEventListener('click', () => toggleSidebar());
+    sidebarO.addEventListener('click', () => toggleSidebar(false));
+    document.querySelectorAll('[data-section]').forEach(l => l.addEventListener('click', e => { e.preventDefault(); document.querySelectorAll('[data-section]').forEach(x => x.classList.remove('active')); l.classList.add('active'); toggleSidebar(false); toast(`NAV: ${l.dataset.section.toUpperCase()}`); }));
+
+    // Keys
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { if (!refillM.classList.contains('hidden')) closeRefill(); else if (!colsDD.classList.contains('hidden')) colsDD.classList.add('hidden'); else if (sidebar.classList.contains('open')) toggleSidebar(false); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+    });
+
+    renderTable();
+    toast('SYSTEM READY · 12 JOBS LOADED · DEEPSEEK-V4-FLASH ACTIVE', 'success');
+  </script>
+</body>
+</html>

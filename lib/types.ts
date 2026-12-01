@@ -142,6 +142,8 @@ export interface ScrapeRun {
   status: ScrapeRunStatus;
   jobs_found: number;
   jobs_added: number;
+  skipped_duplicates: number;
+  truncated_by_batch_cap: number;
   error_message: string | null;
   started_at: string | null;
   completed_at: string | null;

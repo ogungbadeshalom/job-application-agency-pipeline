@@ -26,12 +26,14 @@ async function readPool(endpoint: string, limit: number): Promise<ScrapeResultJo
     const clean = (s: unknown) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     const title = clean(r.title);
     const company = clean(r.company);
-    if (!title || !company) continue;
+    const url = String(r.url || '').trim();
+    // URL-less rows are not submittable and not dedup-able (HiringCafe rule) — never push them (Dec 2026: 3 such rows leaked into queues).
+    if (!title || !company || !url) continue;
     if (/[<>]/.test(title + company + clean(r.location)) ||
       /&(amp|lt|gt|quot|#\d+);/i.test(title + company) ||
       /^\s*(headquarters|remote)/i.test(company) ||
       /\bwas\s+b\b/i.test(company)) continue;
-    out.push({ title, company, site: String(r.source || 'pool'), job_url: String(r.url || ''),
+    out.push({ title, company, site: String(r.source || 'pool'), job_url: url,
       location: clean(r.location), description: String(r.description || '').slice(0, 3000),
       date_posted: new Date(Number(r.first_seen || Date.now())).toISOString(),
       interval_amount: null, currency: 'USD' } as ScrapeResultJob);

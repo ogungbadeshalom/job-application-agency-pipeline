@@ -65,3 +65,9 @@ Thumbs.db
 # bid-rule refill scratch
 /tmp/bid_candidates.json
 /tmp/bid_refill.log
+
+# vendored ATS boards dataset (own remote: storesignalhq/ats-job-boards)
+/scripts/ats-job-boards/
+
+# runtime sweep/pool logs (never commit)
+/tmp/*.log

@@ -437,6 +437,51 @@ await check('CAPACITY: ≥1.5G free on /disk (auto-refill ENOSPC took down PG in
   return `${freeGB.toFixed(2)}G free`;
 });
 
+// ---- PG crash-recovery cycle (GATING when fresh). The box's recurring outage
+// class is ENOSPC -> checkpointer PANIC/SIGABRT -> automatic recovery (Dec 2026:
+// two crash cycles in 4h from a full disk; 6 tailor-save ENOSPC failures
+// in between). The PM survives these (same postmaster pid), so
+// pg_postmaster_start_time() cannot see them — only the PG log can. A cycle
+// <6h old = incident needing this report; older cycle (6-24h) = self-healed,
+// informational (the app does recover, but paid flows fail inside the window). ----
+await check('PG: no crash-recovery cycle in the last 6h (log-scan catches ENOSPC checkpointer aborts)', async () => {
+  const execSync = (await import('node:child_process')).execSync;
+  let logPath = '';
+  try { logPath = execSync('ls /var/log/postgresql/postgresql-*.log 2>/dev/null | head -1').toString().trim(); } catch {}
+  if (!logPath) return 'PG log not found — coverage gap, check logrotate path';
+  const log = execSync(
+    `grep -hE "database system was (not properly shut down|interrupted)|PANIC:|terminated by signal 6" '${logPath}' | tail -100`
+  ).toString();
+  const now = Date.now();
+  const events = log.split('\n')
+    .map((l) => {
+      const m = l.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}):/);
+      if (!m) return null;
+      const ts = Date.parse(m[1].replace(' ', 'T') + ':00Z');
+      if (Number.isNaN(ts) || now - ts > 24 * 3600 * 1000) return null;
+      return { min: m[1], ts, line: l.slice(0, 160) };
+    })
+    .filter(Boolean);
+  // Dedupe by minute: the same crash emits several matching lines (SOC-level
+  // noise). One crash = one (possibly empty) minute bucket.
+  const seen = new Set();
+  const cycles = [];
+  for (const e of events) {
+    if (seen.has(e.min)) continue;
+    seen.add(e.min);
+    cycles.push(e);
+  }
+  if (!cycles.length) return 'no PG crash-recovery in the last 24h';
+  const newest = cycles[cycles.length - 1]; // log order = time order
+  const hoursAgo = (now - newest.ts) / 3600 / 1000;
+  const brief = `${cycles.length} PG crash-recovery cycle(s) in the last 24h, newest ${hoursAgo.toFixed(1)}h ago: ${newest.line}`;
+  if (hoursAgo < 6) {
+    throw new Error(`${brief} — fresh PG crash cycle (likely ENOSPC from a full disk; past incidents: 09:58 PANIC + 11:37 checkpointer SIGABRT with tailor-save ENOSPC in between). Check disk headroom + the PG log; the app self-heals after recovery but paid flows fail during the window.`);
+  }
+  console.log(`  (info) ${brief} — self-healed before this run; verify disk headroom`);
+  return `${cycles.length} cycle(s), newest ${hoursAgo.toFixed(1)}h ago`;
+});
+
 // ---- deleted-open inode leak (informational, NOT gating). Incidence: unrotated
 // cloudflared tunnel logs get unlinked (e.g. pm2/quick-tunnel log handling) but the
 // process keeps writing to the dead inode — the space never returns (invisible to

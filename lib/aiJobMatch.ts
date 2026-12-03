@@ -145,6 +145,27 @@ export function isBidTitleFullyRemote(title: string | null | undefined): boolean
   return !/on[- ]?site|hybrid\b/i.test(title || '');
 }
 
+// US-remote LOCATION gate (Oct 12 documented policy, same as restore_skipped):
+// for a strictly-remote client a posting passes only when its stored location is
+// (a) empty/unverifiable (conservative keep — parity with the restore gate),
+// (b) an explicit remote/work-from-home/anywhere/virtual signal (any qualifier —
+// 'Remote - USA', 'US Only', 'Remote (West Coast)' are all still remote work),
+// or (c) exactly country-level US/global wording. A concrete city/metro/state
+// ('Palo Alto, CA', 'Texas, United States') or a foreign locale ('Hyderabad',
+// 'Berlin, Germany', 'Canada Only') is ON-SITE — it must NOT enter a remote-only
+// queue even when the title/description mentions remote. The pool-push +
+// ATS-sweep gates checked only the TITLE and leaked HQ-city rows into clients'
+// queues in Dec 2026; every ingest path must apply this before insert.
+export function isUsRemoteLocation(location: string | null | undefined): boolean {
+  const loc = String(location || '').trim();
+  if (!loc) return true;
+  if (/\bremote\b|fully remote|100% remote|work from home|\bwfh\b|anywhere\b|virtual/i.test(loc)) return true;
+  // Country-level US/global wording, optionally with RemoteOK-style region
+  // restriction markers ('US Only' = remote, US residents only).
+  if (/^(united states|u\.?s\.?a?\.?|global|worldwide|north america|americas)(\s+only)?$/i.test(loc)) return true;
+  return false;
+}
+
 // A job title must contain at least one of the client's role-family keywords,
 // otherwise it's probably a different function entirely.
 function domainKeywords(resumeText: string): string[] {

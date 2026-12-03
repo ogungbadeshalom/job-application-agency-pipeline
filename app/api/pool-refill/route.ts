@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { isUuid } from '@/lib/validate';
 import { dedupeAndMap } from '@/lib/scrape';
-import { applyBidRules, isBidTitleFullyRemote } from '@/lib/aiJobMatch';
+import { applyBidRules, isBidTitleFullyRemote, isUsRemoteLocation } from '@/lib/aiJobMatch';
 import type { ScrapeResultJob } from '@/lib/types';
 import { assertNotBusy } from '@/lib/autoRefill';
 
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
 
   // Rules: allowed roles -> fully-remote title -> (resume gate if present).
   let matched = applyBidRules(poolJobs, (profile.allowed_roles as string[] | null) ?? []);
-  matched = matched.filter((j) => isBidTitleFullyRemote(j.title || ''));
+  matched = matched.filter((j) => isBidTitleFullyRemote(j.title || '') && isUsRemoteLocation(j.location));
   if ((profile as any).base_resume_text) {
     // Optional AI resume gate is intentionally skipped here for speed — pool
     // rows are lighter than full scrape results and the role/remote rules

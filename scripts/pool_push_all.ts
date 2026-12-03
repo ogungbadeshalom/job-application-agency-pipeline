@@ -6,7 +6,7 @@
  */
 import { db } from '../db/repo';
 import { dedupeAndMap } from '../lib/scrape';
-import { applyBidRules, isBidTitleFullyRemote } from '../lib/aiJobMatch';
+import { applyBidRules, isBidTitleFullyRemote, isUsRemoteLocation } from '../lib/aiJobMatch';
 import type { ScrapeResultJob, Job } from '../lib/types';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -77,7 +77,7 @@ async function main() {
     const roles = (profile.allowed_roles as string[] | null) ?? [];
     if (!roles.length) continue;
     let matched = applyBidRules(poolJobs, roles);
-    matched = matched.filter((j) => isBidTitleFullyRemote(j.title || ''));
+    matched = matched.filter((j) => isBidTitleFullyRemote(j.title || '') && isUsRemoteLocation(j.location));
     if (!matched.length) { console.log(`${pid}: 0 pass gates`); continue; }
     const run = await db.createScrapeRun({
       triggered_by: null, profile_ids: [pid], sites: ['jobpond', 'jobriver'],

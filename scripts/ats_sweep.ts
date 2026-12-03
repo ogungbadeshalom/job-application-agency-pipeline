@@ -51,7 +51,7 @@ import { readFileSync, existsSync } from 'fs';
 import path from 'path';
 import { db } from '../db/repo';
 import { dedupeAndMap } from '../lib/scrape';
-import { applyBidRules, isBidTitleFullyRemote } from '../lib/aiJobMatch';
+import { applyBidRules, isBidTitleFullyRemote, isUsRemoteLocation } from '../lib/aiJobMatch';
 import type { ScrapeResultJob, Job } from '../lib/types';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -320,7 +320,9 @@ async function main() {
     if (!roles.length) continue;
 
     const matched = applyBidRules(allJobs, roles);
-    const remote = matched.filter((j) => isBidTitleFullyRemote(j.title || ''));
+    const remote = matched.filter(
+      (j) => isBidTitleFullyRemote(j.title || '') && isUsRemoteLocation(j.location)
+    );
     if (!remote.length) {
       console.log(`${pid}: 0 pass gates (roles=${roles.length}, matched=${matched.length})`);
       continue;

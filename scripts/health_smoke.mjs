@@ -497,34 +497,50 @@ try {
   console.log('  (info) deleted-open inode leak check skipped (lsof unavailable)');
 }
 
-// ---- refill supply (GATING): the app spawns bare `python3` to run run_jobspy.py.
-// If the PM2 process inherited a PATH whose first python3 lacks jobspy (e.g. a venv),
-// the auto-refill silently adds 0 jobs while all functional checks stay green. Guard it. ----
-await check('REFILL: spawn python3 can import jobspy (auto-refill supply not silently down)', async () => {
+// ---- refill supply (GATING): auto-refill scrapes via lib/scrape.ts runJobSpy(),
+// which resolves its interpreter as JOBSPY_PYTHON (PM2 env) -> /usr/bin/python3
+// when present -> bare `python3` through PATH. An earlier version of this check
+// probed ONLY bare `python3` through PATH; a PM2 process restarted from a
+// venv-wrapped shell (Hermes cron prepends its venv) then false-reds even
+// though the app hard-pins an absolute jobspy-capable python and refills fine.
+// Model the app's REAL resolution order; a non-gating info line still surfaces
+// PATH divergence as latent risk for any future PATH-resolved spawn. ----
+await check("REFILL: app's python chain (JOBSPY_PYTHON -> /usr/bin/python3 -> PATH) can import jobspy", async () => {
   const execSync = (await import('node:child_process')).execSync;
-  // Resolve the interpreter exactly the way the app does: through the running
-  // PM2 job's PATH. Reading THIS script's env is wrong — the shift runner may
-  // execute from a venv-wrapped shell (e.g. Hermes cron prepends its venv to
-  // PATH), producing a false red that does NOT reflect the app's interpreter.
-  let appPath = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+  // Read the running PM2 job's env — THAT is what the refill subprocess inherits
+  // (reading THIS script's env would reflect the shift runner's shell instead).
+  let appEnv = {};
   try {
     const pid = execSync('pm2 pid job-bidder', { encoding: 'utf8' }).trim();
     if (pid) {
-      const p = execSync(`tr '\\0' '\\n' < /proc/${pid}/environ | sed -n 's/^PATH=//p'`, { encoding: 'utf8' }).trim();
-      if (p) appPath = p;
+      const lines = execSync(`tr '\\0' '\\n' < /proc/${pid}/environ`, { encoding: 'utf8' }).trim().split('\n');
+      for (const l of lines) { const i = l.indexOf('='); if (i > 0) appEnv[l.slice(0, i)] = l.slice(i + 1); }
     }
   } catch {}
+  const appPath = appEnv.PATH || '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
   const run = (cmd) => execSync(cmd, { encoding: 'utf8', env: { ...process.env, PATH: appPath } }).trim();
-  const pyBin = process.platform === 'win32' ? 'python' : 'python3';
-  let out;
-  try {
-    out = run(`${pyBin} -c "import jobspy; print(jobspy.__file__)"`);
-  } catch (e) {
-    out = 'FAIL';
+  const barePy = process.platform === 'win32' ? 'python' : 'python3';
+  const candidates = [];
+  if (appEnv.JOBSPY_PYTHON) candidates.push({ tag: `JOBSPY_PYTHON (${appEnv.JOBSPY_PYTHON})`, bin: appEnv.JOBSPY_PYTHON });
+  if (process.platform !== 'win32') candidates.push({ tag: '/usr/bin/python3', bin: '/usr/bin/python3' });
+  candidates.push({ tag: `bare ${barePy} via app PATH`, bin: barePy });
+  let used = '';
+  for (const c of candidates) {
+    let out = 'FAIL';
+    try { out = run(`${c.bin} -c "import jobspy; print(jobspy.__file__)"`); } catch {}
+    if (!out.startsWith('FAIL')) { used = `${c.tag} -> jobspy at ${out.trim()}`; break; }
   }
-  const resolved = run(`${pyBin} -c "import sys; print(sys.executable)"`);
-  assert(!out.startsWith('FAIL'), `app-spawn '${pyBin}' (PATH=${appPath}) resolves to ${resolved} which cannot import jobspy — auto-refill adds 0 jobs. Wanted the system python (/usr/bin/python3). Restart PM2 with a clean PATH.`);
-  return `${resolved} -> ${out.split('/').pop()}`;
+  assert(used, `no interpreter in the app's resolution chain (JOBSPY_PYTHON=${appEnv.JOBSPY_PYTHON || 'unset'}, /usr/bin/python3 ${run('test -x /usr/bin/python3 && echo present || echo absent') === 'present' ? 'present' : 'absent'}, PATH=${appPath}) can import jobspy — auto-refill adds 0 jobs. Fix: export JOBSPY_PYTHON=/usr/bin/python3, install jobspy into the resolving python, or restart PM2 with a clean PATH.`);
+  // Informational: where a NEW PATH-resolved spawn would land (latent risk, non-gating).
+  try {
+    const viaPath = run(`${barePy} -c "import sys; print(sys.executable)"`);
+    if (viaPath && !used.startsWith('bare')) {
+      console.log(`  (info) app PATH's bare ${barePy} resolves to ${viaPath} — differs from the refill interpreter (${used.split(' -> ')[0]}). Harmless while lib/scrape.ts pins an absolute python; becomes a live risk if a new spawn PATH-resolves python.`);
+    }
+  } catch {
+    console.log(`  (info) app PATH has no runnable ${barePy} — latent risk if a new spawn PATH-resolves python (lib/scrape.ts currently pins an absolute interpreter).`);
+  }
+  return used;
 });
 
 // ---- summary ----

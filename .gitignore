@@ -71,3 +71,7 @@ Thumbs.db
 
 # runtime sweep/pool logs (never commit)
 /tmp/*.log
+
+# scratch one-off deliverables (untracked by design)
+/fetch-de-jobs.js
+/senior-data-engineer-jobs*.txt

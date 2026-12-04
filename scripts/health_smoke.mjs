@@ -424,7 +424,7 @@ await check('auth: wrong password is rejected', async () => {
 });
 
 // ---- capacity (GATING: auto-refill broke PG in a past incident when / filled up) ----
-await check('CAPACITY: ≥1.5G free on /disk (auto-refill ENOSPC took down PG in a past incident)', async () => {
+await check('CAPACITY: ≥1.5G free on / (auto-refill ENOSPC took down PG in a past incident)', async () => {
   const execSync = (await import('node:child_process')).execSync;
   const out = execSync("df -B1 / | awk 'NR==2{print $4}'").toString().trim();
   const freeGB = Number(out) / 1024 ** 3;

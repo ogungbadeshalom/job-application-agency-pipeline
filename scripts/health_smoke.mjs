@@ -491,6 +491,36 @@ await check('PG: no crash-recovery cycle in the last 6h (log-scan catches ENOSPC
   return `${cycles.length} cycle(s), newest ${hoursAgo.toFixed(1)}h ago`;
 });
 
+// ---- log-bloat gate (GATING). Unbounded syslog was the silent disk killer on
+// 2026-12-05: crash-looping zombie units (n8n + gbrain — missing ExecStart
+// binaries, restart counters 2300+) plus per-call Hermes systemd-run scope
+// lines grew /var/log/syslog past 125MB while rsyslog rotated weekly, eroding
+// the last GB of free space -> PG ENOSPC PANIC/SIGABRTs -> dirty reboot at
+// 13:32. Remedy applied: units disabled, rsyslog rotation size-capped at 100M.
+// This gate keeps the failure VISIBLE if logging regrows, instead of letting
+// it silently re-consume the capacity floor. ----
+await check('LOG: /var/log/syslog under 150M (unbounded log growth erodes the capacity floor)', async () => {
+  const execSync = (await import('node:child_process')).execSync;
+  const mb = Number(execSync("stat -c%s /var/log/syslog 2>/dev/null || echo 0").toString().trim()) / 1024 ** 2;
+  assert(mb < 150, `syslog is ${mb.toFixed(0)}MB — past the 150M cap; a daemon is spamming (check crash-looping units, Hermes scope volume); trim now: : > /var/log/syslog`);
+  if (mb > 60) console.log(`  (info) syslog ${mb.toFixed(0)}MB — bimodal usage; rotate soon or hunt the spamming daemon`);
+  return `${mb.toFixed(0)}MB`;
+});
+
+// ---- zombie crash-loop unit detector (informational, NOT gating). An enabled
+// systemd unit whose ExecStart binary went missing auto-restarts every ~2s and
+// emits ~5 syslog lines per restart (n8n/gbrain counters reached 2334/2338
+// before disable on Dec 5). A climbing counter means a zombie unit is back. ----
+await check('LOG: no crash-looping systemd unit (restart counter not climbing)', async () => {
+  const execSync = (await import('node:child_process')).execSync;
+  const restarts = execSync(
+    "systemctl list-units --state=activating --no-pager 2>/dev/null | grep -oE 'restart counter is at [0-9]+' | grep -oE '[0-9]+' || true"
+  ).toString().trim().split('\n').filter(Boolean).map(Number);
+  const worst = Math.max(0, ...restarts);
+  if (worst > 500) console.log(`  (info) a systemd unit is crash-looping (restart counter ${worst}) — run: systemctl list-units --state=activating`);
+  return worst ? `worst counter ${worst}` : 'none';
+});
+
 // ---- deleted-open inode leak (informational, NOT gating). Incidence: unrotated
 // cloudflared tunnel logs get unlinked (e.g. pm2/quick-tunnel log handling) but the
 // process keeps writing to the dead inode — the space never returns (invisible to

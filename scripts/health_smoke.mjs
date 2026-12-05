@@ -434,6 +434,15 @@ await check('CAPACITY: ≥1.5G free on / (auto-refill ENOSPC took down PG in a p
   // floor (past incidents arrived already under-floor — disk fills silently between
   // runs from HF models/torch venvs/backups/POV renders). Informational, NOT gating.
   if (freeGB < 2.0) console.log(`  (info) CAPACITY-BUFFER: only ${freeGB.toFixed(2)}G free — under the 2G cushion; reclaim headroom before the next auto-refill, or ENOSPC can drop PG.`);
+  // Structural-bloat pointers: big user-space blocks (not caches, not auto-cleaned)
+  // that keep / at 96% even after all regenerable harvest is gone. Informational —
+  // names candidates for a human decision, NEVER gating.
+  for (const p of ['/root/jobly-v2/electron', '/root/.wine', '/root/tweetytweets/chrome-profile']) {
+    try {
+      const sz = Number(execSync(`du -sB1 '${p}' 2>/dev/null | awk '{print $1}'`).toString().trim() || 0) / 1024 ** 3;
+      if (sz >= 0.3) console.log(`  (info) BIG-BLOCK ${p} = ${sz.toFixed(2)}G — user-decision candidate (not auto-cleaned)`);
+    } catch { /* path gone or unreadable — skip */ }
+  }
   return `${freeGB.toFixed(2)}G free`;
 });
 

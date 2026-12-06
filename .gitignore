@@ -75,3 +75,7 @@ Thumbs.db
 # scratch one-off deliverables (untracked by design)
 /fetch-de-jobs.js
 /senior-data-engineer-jobs*.txt
+
+# local experiment projects (keep on box, not app code)
+/hyperframes-demo/
+/remotion-demo/

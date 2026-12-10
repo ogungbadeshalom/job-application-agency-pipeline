@@ -582,6 +582,27 @@ await check("REFILL: app's python chain (JOBSPY_PYTHON -> /usr/bin/python3 -> PA
   return used;
 });
 
+// ---- river bundle integrity (GATING): the Job River pipeline ($0 freehire +
+// jobseek source) is imported by the server at runtime via a non-webpack literal
+// (lib/jobRiver.ts RIVER_PIPELINE). If webpack constant-folds that literal it
+// replaces the runtime import with an always-throwing stub ("Cannot find module
+// '<path>'", code MODULE_NOT_FOUND) and riverJobs() silently returns [] on EVERY
+// refill — the river adds 0 jobs with no visible error. Direct `node -e`
+// import() still works, so only a compiled-artifact check catches it. ----
+await check("RIVER: deployed bundle keeps a real import for the river pipeline (no throwing stub)", async () => {
+  const execSync = (await import('node:child_process')).execSync;
+  const chunks = execSync('grep -rl "applyos-job-river" /root/job-agency/.next/server/chunks/', { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+  assert(chunks.length > 0, 'no compiled chunk references the river pipeline — river import was dropped from the bundle entirely');
+  const STUB_SIG = 'Cannot find module \'"\'+e+\'"\'';
+  const stubbed = chunks.filter((c) => {
+    try { return execSync(`grep -c "Cannot find module '\\"+e+\\"'" ${JSON.stringify(c)}`, { encoding: 'utf8' }).trim() !== '0'; } catch { return false; }
+  });
+  assert(stubbed.length === 0, `river import is wired to webpack's always-throwing stub in: ${stubbed.join(', ')} — riverJobs() returns [] every run (river adds 0 jobs silently). Fix: make the import webpack-unanalyzable (e.g. split-path concat or /* webpackIgnore: true */) then rebuild + pm2 restart.`);
+  // Second leg: the file the bundle must resolve at runtime actually loads in Node.
+  const ok = execSync('node -e "import(\'/root/applyos-job-river/src/pipeline.mjs\').then(m=>process.exit(m.runRiver?0:1)).catch(()=>process.exit(2))"', { encoding: 'utf8' });
+  return ok.trim();
+});
+
 // ---- summary ----
 const failed = results.filter((r) => !r.ok);
 console.log(`\n=== RESULT: ${results.length - failed.length}/${results.length} passed ===`);

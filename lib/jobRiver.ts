@@ -57,7 +57,12 @@ export async function riverJobs(
 
   let runRiver: ((a: unknown) => Promise<{ top: RiverJob[] }>) | null = null;
   try {
-    const { runRiver: fn } = await import(RIVER_PIPELINE);
+    // webpackIgnore: webpack would otherwise constant-fold the string-literal
+    // RIVER_PIPELINE and replace the runtime import with an ALWAYS-THROWING stub
+    // ("Cannot find module '<path>'", MODULE_NOT_FOUND) — then riverJobs() returns
+    // [] on every refill and the river (freehire/jobseek) silently adds 0 jobs.
+    // This comment keeps the import as a genuine Node runtime import().
+    const { runRiver: fn } = await import(/* webpackIgnore: true */ RIVER_PIPELINE);
     runRiver = fn as typeof runRiver;
   } catch (e) {
     console.warn('[job-river] river module unavailable:', e instanceof Error ? e.message : e);

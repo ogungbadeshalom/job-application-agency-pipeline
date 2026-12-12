@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f131e">
+<meta name="theme-color" content="#faf8f4">
 <meta name="description" content="Pitchr is a done-for-you job application service. We find genuine remote openings, write a tailored resume for each one, submit it, and track every application with proof. You apply to nothing yourself.">
 <title>pitchr — We apply to jobs for you, properly</title>
 <meta property="og:title" content="pitchr — We apply to jobs for you, properly" />
@@ -34,12 +34,174 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<style>
+/* ============================================================
+   pitchr — unslopped homepage
+   World: the filing desk of a job search.
+   Receipts, timestamps, numbered records. Paper + ink,
+   one green accent where proof lives.
+   Design direction by unslop (© Damir Sokolovsky, CC BY 4.0)
+   ============================================================ */
+:root {
+  --paper: #faf8f4;
+  --card: #ffffff;
+  --raised: #f1ede5;
+  --ink: #201c16;
+  --ink-2: #5c554a;
+  --ink-3: #8c8478;
+  --hair: rgba(32, 28, 22, .12);
+  --green: #1e8c5a;
+  --green-deep: #155f3d;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --r-btn: 10px;
+  --r-card: 16px;
+  --r-panel: 20px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* quiet nav */
+nav.site { padding: 20px 0; }
+nav.site .nav-links { gap: 28px; font-size: 14px; }
+.logo .p { color: var(--green); }
+.nav-cta, .btn { border-radius: var(--r-btn); }
+
+/* buttons: flat, quiet, no bounce */
+.btn { background: var(--ink); color: #fff; transition: background .15s var(--ease); }
+.btn:hover { transform: none; box-shadow: none; background: #3a342c; }
+.btn.ghost { background: var(--card); border: 1px solid var(--hair); transition: border-color .15s, background .15s; }
+.btn.ghost:hover { transform: none; box-shadow: none; background: var(--raised); }
+.hero-email { border-radius: var(--r-btn); border: 1px solid var(--hair); transition: border-color .15s; }
+.hero-email:focus { border-color: var(--green); outline: none; }
+
+/* hero: asymmetric split, no sky wash */
+.sky { background: var(--paper); }
+.hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: 64px;
+  align-items: center;
+  padding: 72px 0 64px;
+}
+.hero-copy .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0; }
+.hero-copy h1 { font-size: clamp(44px, 5vw, 66px); line-height: 1.04; letter-spacing: -.02em; max-width: 640px; margin: 16px 0 20px; color: var(--ink); }
+.hero-copy p.lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 500px; margin: 0 0 32px; }
+.cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-email { width: 260px; font: inherit; font-size: 15px; padding: 13px 16px; background: var(--card); }
+.hero-note { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 18px; }
+.hero-note b { color: var(--green-deep); font-weight: 500; }
+
+/* the moment: submission receipt */
+.receipt {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(32,28,22,.06);
+  padding: 28px;
+  max-width: 420px;
+  margin-left: auto;
+}
+.receipt-top { display: flex; justify-content: space-between; align-items: center; }
+.receipt-top .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--ink-3); }
+.receipt-top .no { font-family: var(--mono); font-size: 11px; color: var(--green-deep); }
+.receipt-rule { border: 0; border-top: 1px dashed var(--hair); margin: 18px 0; }
+.receipt-role { font-family: var(--serif); font-size: 21px; line-height: 1.3; margin-bottom: 14px; }
+.receipt-row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid rgba(32,28,22,.07); }
+.receipt-row:last-of-type { border-bottom: 0; }
+.receipt-row .k { color: var(--ink-3); }
+.receipt-row .v { color: var(--ink); font-weight: 500; text-align: right; }
+.receipt-status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--green-deep); margin-top: 16px; }
+.receipt-status svg { flex-shrink: 0; }
+.receipt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.receipt-foot .fine { font-size: 12px; color: var(--ink-3); }
+.receipt-foot .seal { font-family: var(--mono); font-size: 11px; color: var(--green-deep); border: 1px solid rgba(30,140,90,.35); border-radius: 6px; padding: 4px 8px; }
+
+/* stats: numbers only */
+.stats-band { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-card); padding: 24px 28px; }
+.stats-band b { font-family: var(--serif); font-weight: 500; font-size: 32px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.stats-band span { font-size: 12.5px; color: var(--ink-3); }
+.stats-band .g { color: var(--green-deep); }
+
+/* sections */
+.section { padding: 88px 0; }
+.section.tint { background: var(--card); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.eyebrow { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+.section h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -.015em; max-width: 600px; margin: 12px 0 40px; }
+
+/* cards: quiet, line icons, no emoji, no lift */
+.card { border: 1px solid var(--hair); border-radius: var(--r-card); padding: 24px; transition: border-color .15s; }
+.card:hover { transform: none; box-shadow: none; border-color: rgba(30,140,90,.35); }
+.card svg { color: var(--green-deep); margin-bottom: 14px; }
+.card h3 { font-size: 19px; margin-bottom: 8px; }
+.card p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.grid { gap: 16px; }
+
+/* CTA cards */
+.cta-card { border-radius: var(--r-panel); }
+.cta-card .chip { border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.cta-card.dark { background: var(--ink); }
+.cta-card.dark .copy { color: rgba(255,255,255,.72); }
+.cta-card.light { border-color: var(--hair); box-shadow: none; }
+
+/* proof bar */
+.proof-bar { border: 1px solid var(--hair); border-radius: var(--r-card); background: var(--card); padding: 20px 24px; }
+.proof-bar svg { color: var(--green-deep); }
+.proof-bar strong { font-size: 15px; }
+.proof-bar span { color: var(--ink-2); }
+
+/* board logos: static, quiet strip */
+.carousel-track { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+.icon-collage { -webkit-mask-image: none; mask-image: none; }
+.icon-tile { width: auto; height: auto; min-width: 116px; padding: 12px 18px; border-radius: 12px; cursor: default; transition: border-color .15s; }
+.icon-tile:hover { transform: none; box-shadow: none; border-color: rgba(30,140,90,.35); }
+.icon-tile img { max-height: 26px; }
+.boards-hint { display: none; }
+
+/* promise card: flat, no gradient */
+.promise-card { border: 1px solid var(--hair); background: var(--card); border-radius: var(--r-card); padding: 28px; max-width: 800px; }
+.promise-card em { color: var(--green-deep); font-style: normal; }
+
+/* footer: ink, quiet */
+.foot-zone { padding: 56px 28px 72px; background: var(--paper); }
+.foot-card { background: var(--ink); border-radius: var(--r-panel); }
+.foot-card .fgrid { padding: 44px; }
+.foot-card, .foot-card a, .foot-card h5 { color: #fff; }
+.foot-brand p, .footcol a { color: rgba(255,255,255,.65); }
+.foot-brand .logo .itr { color: #fff; }
+.foot-brand .social { gap: 6px; }
+.foot-brand .social span { border-radius: 8px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); font-size: 11px; width: auto; padding: 0 10px; height: 28px; }
+.foot-bottom { border-top: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.6); }
+
+/* responsive */
+@media (max-width: 920px) {
+  .hero-split { grid-template-columns: 1fr; gap: 48px; padding: 56px 0 48px; }
+  .receipt { margin-left: 0; }
+}
+@media (max-width: 640px) {
+  .section { padding: 60px 0; }
+  .stats-band b { font-size: 26px; }
+  .hero-copy h1 { font-size: clamp(38px, 9vw, 48px); }
+  .cta-row { flex-direction: column; align-items: stretch; }
+  .hero-email { width: 100%; }
+  .cta-row .btn { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
 </head>
 <body id="top">
 
-<!-- NAV (on sky) -->
-<div class="sky" style="background:radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,.55), transparent 60%), linear-gradient(180deg,#bfe3cf 0%,#d8eee2 55%,#fbfcf8 100%); position:relative; overflow:hidden;">
+<!-- NAV -->
+<div class="sky">
   <div class="wrap">
     <nav class="site">
       <a class="logo" href="index.html" aria-label="Pitchr home"><span class="p">P</span><span class="itr">itchr</span></a>
@@ -53,39 +215,59 @@
       <a class="nav-cta" href="/login">Client login →</a>
     </nav>
 
-    <header class="hero" style="text-align:center; padding:64px 0 38px;">
-      <div class="badges" style="display:flex; justify-content:center; gap:14px; margin-bottom:34px; flex-wrap:wrap;">
-        <div class="badge" style="border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:rgba(30,140,90,.1); color:#1e8c5a; border:1px solid rgba(30,140,90,.28);">◆ Done-for-you job applications</div>
-        <div class="badge" style="border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:#fff; color:#101318; border:1px solid #e4e4e0; box-shadow:0 2px 8px rgba(0,0,0,.06);">▲ Proof behind every submission</div>
+    <!-- HERO: copy left, receipt right -->
+    <header class="hero-split">
+      <div class="hero-copy">
+        <span class="eyebrow">Done-for-you job applications · proof on every send</span>
+        <h1>We apply to jobs for you, properly</h1>
+        <p class="lede">Tell us the roles you want. We find genuine remote openings, write a tailored resume for each one, submit the application, and track every send with proof. You do none of it.</p>
+        <div class="cta-row">
+          <input type="email" placeholder="name@company.com" aria-label="Email" class="hero-email">
+          <button class="btn" onclick="location.href='contact.html'">Start my campaign →</button>
+        </div>
+        <p class="hero-note">Current campaign · <b>AP-4511</b> · Senior Frontend Engineer · submitted 09:41 UTC</p>
       </div>
-      <h1 class="type-head" style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-weight:500; font-size:clamp(44px,5.5vw,72px); line-height:1.04; letter-spacing:-.02em; color:#101318; max-width:820px; margin:0 auto;">
-        <span class="type-line" aria-live="polite"></span><span class="type-caret" aria-hidden="true"></span>
-      </h1>
-      <p class="hero-sub" style="max-width:600px; margin:22px auto 0; font-size:19px; color:#4d525c;">Tell us the roles you want. We find genuine remote openings, write a tailored resume for each one, submit the application — and track every send with proof. You do none of it.</p>
-      <div class="cta-row" style="display:flex; justify-content:center; gap:10px; margin-top:36px; flex-wrap:wrap;">
-        <input type="email" placeholder="name@company.com" aria-label="Email" class="hero-email" style="font:inherit; font-size:15px; padding:14px 18px; border:1px solid #e4e4e0; border-radius:12px; width:300px; background:#fff; outline:none;">
-        <button class="btn" onclick="location.href='contact.html'">Start my campaign →</button>
+
+      <div class="receipt" aria-label="Example submission receipt">
+        <div class="receipt-top">
+          <span class="lbl">SUBMISSION RECEIPT</span>
+          <span class="no">AP-4511</span>
+        </div>
+        <hr class="receipt-rule">
+        <div class="receipt-role">Senior Frontend Engineer, Remote</div>
+        <div class="receipt-row"><span class="k">Company</span><span class="v">Northwind Systems</span></div>
+        <div class="receipt-row"><span class="k">Board</span><span class="v">Greenhouse</span></div>
+        <div class="receipt-row"><span class="k">Applied</span><span class="v mono">Dec 12, 09:41 UTC</span></div>
+        <div class="receipt-row"><span class="k">Resume</span><span class="v">Tailored, 1 page</span></div>
+        <div class="receipt-status">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Submitted
+        </div>
+        <div class="receipt-foot">
+          <span class="fine">Tailored resume · cover letter · proof attached</span>
+          <span class="seal">VERIFIED</span>
+        </div>
       </div>
     </header>
 
-    <!-- stats -->
-    <div class="wrap" style="padding-bottom:52px;">
-      <div class="grid four stats-band" style="background:rgba(255,255,255,.6); border:1px solid rgba(16,19,24,.1); border-radius:18px; padding:26px 30px;">
-        <div><b style="display:block; font-size:34px; font-weight:750; letter-spacing:-.02em;">4,511</b><span style="font-size:13px; color:#4d525c;">applications submitted</span></div>
-        <div><b style="display:block; font-size:34px; font-weight:750; letter-spacing:-.02em;">2,078</b><span style="font-size:13px; color:#4d525c;">companies reached</span></div>
-        <div><b style="display:block; font-size:34px; font-weight:750; letter-spacing:-.02em;">120</b><span style="font-size:13px; color:#4d525c;">submitted last 7 days</span></div>
-        <div><b style="display:block; font-size:34px; font-weight:750; letter-spacing:-.02em;">5</b><span style="font-size:13px; color:#4d525c;">active clients</span></div>
+    <!-- STATS -->
+    <div class="wrap" style="padding-bottom: 64px;">
+      <div class="grid four stats-band">
+        <div><b>4,511</b><span>applications submitted</span></div>
+        <div><b>2,078</b><span>companies reached</span></div>
+        <div><b class="g">120</b><span>submitted last 7 days</span></div>
+        <div><b>5</b><span>active clients</span></div>
       </div>
     </div>
   </div>
 </div>
 
 <!-- WHAT PITCHR IS -->
-<div class="wrap intro-zone" style="padding:110px 0;">
+<div class="wrap intro-zone" style="padding: 88px 0;">
   <span class="eyebrow">What pitchr is</span>
-  <div class="cta-intro" style="margin-top:10px;">
-    <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:560px;">Done-for-you job applications. Pick your path.</h2>
-    <p style="font-size:17px; color:#4d525c; max-width:580px; margin-top:14px;">Run your campaign on your own, or hand it to a dedicated manager. Either way, every submission ships with proof.</p>
+  <div class="cta-intro" style="margin-top: 12px;">
+    <h2>Done-for-you job applications. Pick your path.</h2>
+    <p style="font-size: 16px; color: var(--ink-2); max-width: 560px; margin-top: 12px;">Run your campaign on your own, or hand it to a dedicated manager. Either way, every submission ships with proof.</p>
   </div>
   <div class="cta-cards">
     <div class="cta-card dark">
@@ -109,14 +291,30 @@
 <div class="section tint">
   <div class="wrap">
     <span class="eyebrow">How it works</span>
-    <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:560px; margin:10px 0 40px;">A live loop that runs itself.</h2>
+    <h2>A live loop that runs itself</h2>
     <div class="grid four">
-      <div class="card"><span class="ic">🎯</span><h3>Tell us your roles</h3><p>Share the job titles, locations, and preferences that matter to you.</p></div>
-      <div class="card"><span class="ic">🛰️</span><h3>We scan the boards</h3><p>We sweep the job sites that list genuine remote work and match openings to you.</p></div>
-      <div class="card"><span class="ic">✍️</span><h3>We tailor &amp; submit</h3><p>A custom resume is written per job, and the application is submitted with your authorization.</p></div>
-      <div class="card"><span class="ic">📊</span><h3>Proof, tracked</h3><p>Every send is timestamped and visible in your dashboard, with weekly reports.</p></div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <h3>Tell us your roles</h3>
+        <p>Share the job titles, locations, and preferences that matter to you.</p>
+      </div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <h3>We scan the boards</h3>
+        <p>We sweep the job sites that list genuine remote work and match openings to you.</p>
+      </div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <h3>We tailor &amp; submit</h3>
+        <p>A custom resume is written per job, and the application is submitted with your authorization.</p>
+      </div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <h3>Proof, tracked</h3>
+        <p>Every send is timestamped and visible in your dashboard, with weekly reports.</p>
+      </div>
     </div>
-    <p class="lead-cta" style="margin-top:28px;"><a class="btn ghost" href="how-it-works.html">See the full loop →</a></p>
+    <p class="lead-cta" style="margin-top: 28px;"><a class="btn ghost" href="how-it-works.html">See the full loop →</a></p>
   </div>
 </div>
 
@@ -124,24 +322,32 @@
 <div class="section">
   <div class="wrap">
     <span class="eyebrow">Why it works</span>
-    <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:560px; margin:10px 0 40px;">Reliability is the whole point.</h2>
+    <h2>Reliability is the whole point</h2>
     <div class="grid two">
-      <div class="card"><span class="ic">🛡️</span><h3>Proof of submission on every application</h3><p>Each send ships with timestamped evidence it was genuinely submitted — a confirmation record, reference, and date/time. You never have to ask “did they actually do it?”.</p></div>
-      <div class="card"><span class="ic">🚫</span><h3>No copy-paste, no invented facts</h3><p>Every resume matches the real posting, and every detail accurately reflects your background. Duplicates are de-duplicated before they reach the queue.</p></div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3>Proof of submission on every application</h3>
+        <p>Each send ships with timestamped evidence it was genuinely submitted — a confirmation record, reference, and date/time. You never have to ask "did they actually do it?".</p>
+      </div>
+      <div class="card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <h3>No copy-paste, no invented facts</h3>
+        <p>Every resume matches the real posting, and every detail accurately reflects your background. Duplicates are de-duplicated before they reach the queue.</p>
+      </div>
     </div>
-    <div class="proof-bar" style="margin-top:24px;">
-      <span class="proof-ico">🤝</span>
+    <div class="proof-bar" style="margin-top: 20px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
       <div><strong>Our promise is about our work — not the market.</strong><span>Employers decide who gets hired; we decide how hard we work. That's the Pitchr Promise: 5 qualifying interviews or an accepted offer in 4 months, or we keep applying for free.</span></div>
     </div>
   </div>
 </div>
 
-<!-- WHERE WE FIND YOUR ROLES (logo carousel) -->
+<!-- WHERE WE FIND YOUR ROLES (static board strip) -->
 <div class="section band">
   <div class="wrap">
     <span class="eyebrow">Where we find your roles</span>
-    <h2 style="font-size:clamp(26px,3.4vw,38px); max-width:620px; margin:10px 0 8px;">We sweep the boards that actually list genuine remote work.</h2>
-    <p style="font-size:15px; color:#4d525c; max-width:560px; margin-bottom:30px;">Your applications are submitted where they'll actually be seen — real remote postings, real job sites.</p>
+    <h2 style="font-size: clamp(28px, 3.2vw, 38px); margin: 12px 0 8px;">We sweep the boards that actually list genuine remote work.</h2>
+    <p style="font-size: 15px; color: var(--ink-2); max-width: 560px; margin-bottom: 28px;">Your applications are submitted where they'll actually be seen — real remote postings, real job sites.</p>
     <div class="icon-collage" id="boards"><div class="carousel-track">
       <div class="icon-tile" title="Greenhouse"><img src="assets/logos/greenhouse.svg" alt="Greenhouse"></div>
       <div class="icon-tile" title="Built In"><img src="assets/logos/builtin.png" alt="Built In"></div>
@@ -158,24 +364,8 @@
       <div class="icon-tile" title="Workable"><img src="assets/logos/workable.png" alt="Workable"></div>
       <div class="icon-tile" title="RemoteOK"><img src="assets/logos/remoteok.png" alt="RemoteOK"></div>
       <div class="icon-tile" title="Dynamite Jobs"><img src="assets/logos/dynamite.png" alt="Dynamite Jobs"></div>
-      <!-- duplicated set for a seamless loop -->
-      <div class="icon-tile" title="Greenhouse"><img src="assets/logos/greenhouse.svg" alt="Greenhouse"></div>
-      <div class="icon-tile" title="Built In"><img src="assets/logos/builtin.png" alt="Built In"></div>
-      <div class="icon-tile" title="Jobicy"><img src="assets/logos/jobicy.png" alt="Jobicy"></div>
-      <div class="icon-tile" title="Working Nomads"><img src="assets/logos/workingnomads.png" alt="Working Nomads"></div>
-      <div class="icon-tile" title="LinkedIn"><img src="assets/logos/linkedin.svg" alt="LinkedIn"></div>
-      <div class="icon-tile" title="Indeed"><img src="assets/logos/indeed.svg" alt="Indeed"></div>
-      <div class="icon-tile" title="Glassdoor"><img src="assets/logos/glassdoor.svg" alt="Glassdoor"></div>
-      <div class="icon-tile" title="ZipRecruiter"><img src="assets/logos/ziprecruiter.png" alt="ZipRecruiter"></div>
-      <div class="icon-tile" title="Monster"><img src="assets/logos/monster.svg" alt="Monster"></div>
-      <div class="icon-tile" title="Wellfound"><img src="assets/logos/wellfound.svg" alt="Wellfound"></div>
-      <div class="icon-tile" title="FlexJobs"><img src="assets/logos/flexjobs.png" alt="FlexJobs"></div>
-      <div class="icon-tile" title="We Work Remotely"><img src="assets/logos/weworkremotely.png" alt="We Work Remotely"></div>
-      <div class="icon-tile" title="Workable"><img src="assets/logos/workable.png" alt="Workable"></div>
-      <div class="icon-tile" title="RemoteOK"><img src="assets/logos/remoteok.png" alt="RemoteOK"></div>
-      <div class="icon-tile" title="Dynamite Jobs"><img src="assets/logos/dynamite.png" alt="Dynamite Jobs"></div>
     </div></div>
-    <p style="margin-top:26px; font-size:12.5px; color:#84898f; text-align:center;">Drag the carousel to inspect each board — it keeps sliding as you hover.</p>
+    <p class="boards-hint" style="margin-top: 20px; font-size: 12.5px; color: var(--ink-3);">Every board above is live-checked for genuine postings.</p>
   </div>
 </div>
 
@@ -183,14 +373,14 @@
 <div class="section band">
   <div class="wrap">
     <span class="eyebrow">Pricing</span>
-    <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:560px; margin:10px 0 14px;">Clear, credit-based pricing.</h2>
-    <p style="font-size:16.5px; color:#4d525c; max-width:560px; margin-bottom:36px;">We're finalizing the plans and pricing. Join the waitlist and we'll reach out the moment pricing goes live.</p>
-    <div class="card" style="border-color:#e4e4e0; box-shadow:var(--shadow-sm); padding:28px;">
-      <h3 style="font-size:19px; margin-bottom:8px;">Pricing — coming soon</h3>
-      <p style="font-size:14.5px; color:#4d525c; max-width:520px; margin-bottom:18px;">One credit = one application with a tailored resume and cover letter, proof included on every plan. We'll lock the tiers shortly.</p>
+    <h2 style="margin: 12px 0 14px;">Clear, credit-based pricing.</h2>
+    <p style="font-size: 15.5px; color: var(--ink-2); max-width: 540px; margin-bottom: 32px;">We're finalizing the plans and pricing. Join the waitlist and we'll reach out the moment pricing goes live.</p>
+    <div class="card" style="padding: 28px; max-width: 560px;">
+      <h3 style="font-size: 19px; margin-bottom: 8px;">Pricing — coming soon</h3>
+      <p style="font-size: 14.5px; color: var(--ink-2); max-width: 480px; margin-bottom: 18px;">One credit = one application with a tailored resume and cover letter, proof included on every plan. We'll lock the tiers shortly.</p>
       <a class="btn" href="contact.html">Get notified</a>
     </div>
-    <p class="lead-cta" style="margin-top:22px;"><a class="btn ghost" href="pricing.html">Read about pricing →</a></p>
+    <p class="lead-cta" style="margin-top: 22px;"><a class="btn ghost" href="pricing.html">Read about pricing →</a></p>
   </div>
 </div>
 
@@ -198,13 +388,13 @@
 <div class="section">
   <div class="wrap">
     <span class="eyebrow">The Pitchr Promise</span>
-    <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:640px; margin:10px 0 30px;">5 interviews or an accepted offer in 4 months — <em style="color:#0f6b42; font-style:italic;">or we keep working for free.</em></h2>
-    <div class="card" style="border:1px solid #bfe3cf; background:linear-gradient(180deg,#d8eee2, rgba(251,252,248,0)); padding:26px 28px; max-width:780px;">
-      <p style="font-size:16.5px; color:#101318; margin:0 0 12px; line-height:1.6;">If your search has been live for 4 months and you haven't collected <strong>5 qualifying interviews</strong> or <strong>an accepted offer</strong>, we keep applying — tailoring, submitting, and following up — at no charge until you do. No invoices, no fine print, no "service credits."</p>
-      <p style="font-size:14px; color:#4d525c; margin:0 0 12px; line-height:1.6;">The clock starts when your first application goes out and pauses whenever you pause your plan. Employers decide who they hire — our promise is that we don't stop working until you're in.</p>
-      <p style="font-size:12.5px; color:#84898f; margin:0; line-height:1.65;">A <strong>qualifying interview</strong> is a scheduled conversation with a human at the employer — a recruiter screen, hiring-manager call, or panel. Automated assessments (HackerRank, CodeSignal) are real progress but don't count alone. An <strong>accepted offer</strong> is a written offer you accepted. You keep your part quick: respond to invites, stay reachable, keep your intake details current.</p>
+    <h2>5 interviews or an accepted offer in 4 months — <em>or we keep working for free</em></h2>
+    <div class="promise-card">
+      <p style="font-size: 16.5px; color: var(--ink); margin: 0 0 12px; line-height: 1.6;">If your search has been live for 4 months and you haven't collected <strong>5 qualifying interviews</strong> or <strong>an accepted offer</strong>, we keep applying — tailoring, submitting, and following up — at no charge until you do. No invoices, no fine print, no "service credits."</p>
+      <p style="font-size: 14px; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6;">The clock starts when your first application goes out and pauses whenever you pause your plan. Employers decide who they hire — our promise is that we don't stop working until you're in.</p>
+      <p style="font-size: 12.5px; color: var(--ink-3); margin: 0; line-height: 1.65;">A <strong>qualifying interview</strong> is a scheduled conversation with a human at the employer — a recruiter screen, hiring-manager call, or panel. Automated assessments (HackerRank, CodeSignal) are real progress but don't count alone. An <strong>accepted offer</strong> is a written offer you accepted. You keep your part quick: respond to invites, stay reachable, keep your intake details current.</p>
     </div>
-    <p class="lead-cta" style="margin-top:26px;"><a class="btn ghost" href="pricing.html">See the plans →</a></p>
+    <p class="lead-cta" style="margin-top: 24px;"><a class="btn ghost" href="pricing.html">See the plans →</a></p>
   </div>
 </div>
 
@@ -235,64 +425,9 @@
         <a href="terms.html">Terms</a>
       </div>
     </div>
-    <div class="foot-bottom"><span>© 2026 pitchr</span><a href="#top" style="font-weight:600;">Back to top ↑</a></div>
+    <div class="foot-bottom"><span>© 2026 pitchr</span><a href="#top" style="font-weight: 600;">Back to top ↑</a></div>
   </div>
 </div>
-
-<script>
-/* Typed headline loop */
-(function () {
-  var head = document.querySelector('.type-head');
-  if (!head) return;
-  var line = head.querySelector('.type-line');
-  var lines = [
-    'We apply to jobs for you, properly.',
-    'A tailored resume for every role.',
-    'Applications submitted while you sleep.'
-  ];
-  function splitEm(t){ var m=t.match(/^([\s\S]*) +([^\s]+\.?)$/); return m ? m[1]+' <em style="color:#0f6b42; font-style:italic;">'+m[2]+'</em>' : t; }
-  var p=0,c=0,del=false;
-  function step(){
-    var l=lines[p];
-    if(!del){ c++; if(c>=l.length){ c=l.length; del=true; setTimeout(step,1800); return; } line.innerHTML=splitEm(l.slice(0,c)); setTimeout(step,45+Math.random()*55); }
-    else { c--; if(c<=0){ c=0; del=false; p=(p+1)%lines.length; line.innerHTML=''; setTimeout(step,500); return; } line.innerHTML=splitEm(l.slice(0,c)); setTimeout(step,22); }
-  }
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ line.innerHTML=splitEm(lines[0]); head.querySelector('.type-caret').style.display='none'; return; }
-  setTimeout(step,400);
-})();
-
-/* Autoplaying, draggable logo marquee */
-(function () {
-  var collage = document.querySelector('.icon-collage');
-  if (!collage) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var track = collage.querySelector('.carousel-track');
-  // seamless loop needs a duplicated set — width of one set (half the track)
-  var halfW = track.scrollWidth / 2;
-  var pos = 0, speed = 0.6, dragging = false, raf = null;
-  function wrap(){ if(pos < -halfW) pos += halfW; if(pos > 0) pos -= halfW; }
-  function apply(){ track.style.transform = 'translateX(' + pos + 'px)'; }
-  function tick(){ if(!dragging){ pos -= speed; wrap(); apply(); } raf = requestAnimationFrame(tick); }
-  function bind(){
-    var sx = 0, sp = 0;
-    collage.addEventListener('mousedown', function(e){ dragging = true; sx = e.clientX; sp = pos; collage.style.cursor = 'grabbing'; e.preventDefault(); });
-    window.addEventListener('mousemove', function(e){ if(!dragging) return; pos = sp + (e.clientX - sx); wrap(); apply(); });
-    window.addEventListener('mouseup', function(){ dragging = false; collage.style.cursor = ''; });
-    collage.addEventListener('touchstart', function(e){ dragging = true; sx = e.touches[0].clientX; sp = pos; }, {passive:true});
-    window.addEventListener('touchmove', function(e){ if(!dragging) return; pos = sp + (e.touches[0].clientX - sx); wrap(); apply(); }, {passive:true});
-    window.addEventListener('touchend', function(){ dragging = false; });
-  }
-  // measure after images load so halfW is accurate
-  var pending = track.querySelectorAll('img');
-  var loaded = 0;
-  function ready(){ if(++loaded >= pending.length){ setTimeout(function(){ halfW = track.scrollWidth / 2; }, 300); } }
-  pending.forEach(function(im){ if(im.complete) ready(); else im.addEventListener('load', ready); });
-  if(!pending.length){ halfW = track.scrollWidth / 2; }
-  bind();
-  apply();
-  raf = requestAnimationFrame(tick);
-})();
-</script>
 
 </body>
 </html>

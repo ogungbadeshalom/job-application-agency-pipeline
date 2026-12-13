@@ -80,11 +80,12 @@
     </header>
 
     <!-- big number band -->
-    <div class="grid five" style="padding:0 0 56px;">
+    <div class="grid five six" style="padding:0 0 56px;">
       <div class="card" style="text-align:center;"><div class="num g">16,000+</div><div class="lbl">applications, documented</div></div>
       <div class="card" style="text-align:center;"><div class="num">13,051</div><div class="lbl">rows in the public BidPro logs</div></div>
       <div class="card" style="text-align:center;"><div class="num">4,511</div><div class="lbl">applications on the Pitchr platform</div></div>
       <div class="card" style="text-align:center;"><div class="num">15</div><div class="lbl">client campaigns, fully logged</div></div>
+      <div class="card" style="text-align:center;"><div class="num g" id="iv-count">–</div><div class="lbl" id="iv-label">interviews landed…</div></div>
       <div class="card" style="text-align:center;"><div class="num g">20+</div><div class="lbl">offers delivered to clients</div></div>
     </div>
   </div>
@@ -111,6 +112,9 @@
   .prow .tc{font-size:13.5px; font-weight:600; color:var(--ink);}
   .prow .td{font-size:12px; color:var(--ink-3); white-space:nowrap;}
   .prow .tr{font-size:12px; font-weight:600; color:var(--green-deep); margin-left:auto; white-space:nowrap;}
+  /* 6-card stat band: auto-fit so the interviews card fits gracefully */
+  .grid.six { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+  .grid.six .card { min-width:0; }
   .pgrid-r{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:20px;}
   .pgrid-r .pc{background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px;}
   .pgrid-r .pc h3{margin:0 0 12px; font-size:18px;}
@@ -164,6 +168,26 @@
       }).join('');
     }
   }).catch(function(){ var c=document.getElementById('pp-funnel'); if(c) c.innerHTML='<div class="pfs" style="flex:1"><b>–</b><span>Live data unavailable</span></div>'; });
+
+  /* interviews landed — live from /api/stats (human interviews only) */
+  fetch('/api/stats').then(function(r){ return r.json(); }).then(function(d){
+    var iv = d.interviews;
+    var n = document.getElementById('iv-count');
+    var l = document.getElementById('iv-label');
+    if (!iv || !iv.human) return;
+    if (n) n.textContent = iv.human.toLocaleString();
+    if (l) {
+      if (iv.firstDate && iv.lastDate) {
+        var f = new Date(iv.firstDate+'T00:00:00Z'), la = new Date(iv.lastDate+'T00:00:00Z');
+        var months = Math.max(1, Math.round((la-f)/2629800000));
+        var fS = f.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+        var lS = la.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+        l.textContent = 'interviews with real teams · ' + months + (months===1?' month':' months') + ' (' + fS + ' → ' + lS + ')';
+      } else {
+        l.textContent = 'interviews with real teams';
+      }
+    }
+  });
 })();
 </script>
 

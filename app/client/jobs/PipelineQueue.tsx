@@ -380,11 +380,7 @@ export default function PipelineQueue({
         <div className="panel p-6 text-center">
           {items.length === 0 ? (
             <>
-              <div className="mb-2 text-navy-500">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                </svg>
-              </div>
+              <div className="text-3xl mb-2">🗂️</div>
               <p className="text-sm text-navy-400">
                 Nothing queued right now — the worker is sourcing new jobs for
                 you. New roles will appear here before they&apos;re applied to.
@@ -412,7 +408,7 @@ export default function PipelineQueue({
                     <span className="font-medium text-navy-100">{job.company}</span>
                     <StatusBadge status={job.status} />
                     {stage && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue/10 border border-brand-blue/30 rounded-md px-2 py-0.5">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue/10 border border-brand-blue/30 rounded-full px-2 py-0.5">
                         <Spinner size={11} />
                         {TAILOR_STAGES.find((s) => s.id === stage)?.label ??
                           stage}
@@ -420,7 +416,7 @@ export default function PipelineQueue({
                     )}
                     {job.ats_score != null && (
                       <span
-                        className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-md border ${
+                        className={`inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full border ${
                           job.ats_score >= 70
                             ? 'text-brand-green border-brand-green/40 bg-brand-green/10'
                             : job.ats_score >= 45
@@ -610,7 +606,7 @@ export default function PipelineQueue({
               <span className="text-xs text-navy-500 capitalize">{detail.board}</span>
               {detail.ats_score != null && (
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md border ${
+                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border ${
                     detail.ats_score >= 70
                       ? 'text-brand-green border-brand-green/40 bg-brand-green/10'
                       : detail.ats_score >= 45
@@ -651,7 +647,7 @@ export default function PipelineQueue({
                     return (
                       <span
                         key={s.id}
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 border font-medium ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 border font-medium ${
                           active
                             ? 'text-white bg-brand-blue border-brand-blue'
                             : passed
@@ -659,7 +655,7 @@ export default function PipelineQueue({
                               : 'text-navy-500 border-navy-700'
                         }`}
                       >
-                        {passed ? <StepCheck /> : active ? <StepDot /> : null}
+                        {passed ? '✓ ' : active ? '● ' : ''}
                         {s.label}
                       </span>
                     );
@@ -724,23 +720,5 @@ export default function PipelineQueue({
         ))}
       </div>
     </section>
-  );
-}
-
-/* Inline status glyphs for the tailoring stage list — check for passed
-   stages, dot for the active one (10px, stroke 1.5, currentColor). */
-function StepCheck() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-
-function StepDot() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" />
-    </svg>
   );
 }

@@ -23,17 +23,17 @@ function MiniBars({ values, accent = 'var(--accent)' }: { values: number[]; acce
         <span
           key={i}
           className="flex-1 rounded-[2px]"
-          style={{ height: `${Math.max(10, Math.min(100, v))}%`, background: accent }}
+          style={{ height: `${Math.max(10, Math.min(100, v))}%`, background: `linear-gradient(180deg, ${accent}, color-mix(in srgb, ${accent} 25%, transparent))` }}
         />
       ))}
     </div>
   );
 }
 
-function PctTrack({ value }: { value: number }) {
+function PctTrack({ value, from = 'var(--accent)', to = 'var(--accent-strong)' }: { value: number; from?: string; to?: string }) {
   return (
-    <div className="h-[5px] bg-white/[0.07] rounded-[3px] overflow-hidden mt-2">
-      <div className="h-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: 'var(--accent)' }} />
+    <div className="h-[5px] bg-white/[0.07] rounded-full overflow-hidden mt-2">
+      <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: `linear-gradient(90deg, ${from}, ${to})` }} />
     </div>
   );
 }
@@ -159,10 +159,10 @@ export default function DashboardClient({
       actions={undefined}
       subNav={<SectionNav />}
     >
-      {/* Section header */}
+      {/* Command Deck header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5" data-onboard="admin-header">
         <div>
-          <p className="text-[10px] font-mono text-navy-500 mb-1">Pitchr · {sections.find((s) => s.key === section)?.label}</p>
+          <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-navy-500 mb-1">Command Deck · {sections.find((s) => s.key === section)?.label}</p>
           <h1 className="text-xl font-semibold tracking-tight text-navy-100">
             {section === 'applications' ? 'Job Applications' : sections.find((s) => s.key === section)?.label}
           </h1>
@@ -179,11 +179,11 @@ export default function DashboardClient({
           {stats.map((s) => (
             <div
               key={s.key}
-              className="relative rounded-xl border border-white/[0.07] bg-navy-900 p-4"
+              className="relative rounded-xl overflow-hidden border border-white/[0.07] bg-[linear-gradient(180deg,rgba(17,24,38,0.9),rgba(11,15,23,0.6))] p-4"
             >
-              <span className="absolute top-0 left-0 right-0 h-[2px] opacity-40" style={{ background: 'var(--accent)' }} />
-              <p className="text-[10px] font-mono text-navy-500 mb-2 truncate">{s.label}</p>
-              <p className="text-2xl font-bold font-mono tracking-tight text-navy-100 leading-none">
+              <span className="absolute top-0 left-0 right-0 h-[2px] opacity-70" style={{ background: `linear-gradient(90deg, var(--accent), transparent 70%)` }} />
+              <p className="text-[10px] font-mono uppercase tracking-[0.1em] text-navy-500 mb-2 truncate">{s.label}</p>
+              <p className="text-2xl font-bold font-mono tracking-tight text-navy-50 leading-none">
                 {s.value}
                 {s.pct !== undefined && <small className="text-sm text-navy-500"> /100</small>}
               </p>

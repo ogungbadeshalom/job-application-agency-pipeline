@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: accentScript }} />
       </head>
-      <body className="app-bg bg-[var(--app-bg,#161513)] text-[var(--app-text,#efe9de)] antialiased">
+      <body className="app-bg bg-navy-950 text-navy-100 antialiased">
         {children}
       </body>
     </html>

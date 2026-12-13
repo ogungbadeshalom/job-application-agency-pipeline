@@ -103,12 +103,12 @@ export default function ReviewsTab() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-white font-semibold">{r.name}</span>
                     {r.verified && (
-                      <span className="rounded-md bg-[var(--accent)]/15 text-[var(--accent-strong,var(--accent))] px-2 py-0.5 text-[10px] font-semibold">
-                        Verified (has account)
+                      <span className="rounded-full bg-[var(--accent)]/15 text-[var(--accent-strong,var(--accent))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                        ✓ Verified (has account)
                       </span>
                     )}
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                         r.status === 'approved'
                           ? 'bg-[var(--accent)]/15 text-[var(--accent-strong,var(--accent))]'
                           : r.status === 'rejected'
@@ -119,30 +119,14 @@ export default function ReviewsTab() {
                       {r.status}
                     </span>
                     {r.featured && (
-                      <span className="rounded-md bg-white/10 text-white/70 px-2 py-0.5 text-[10px]">
-                        Featured
+                      <span className="rounded-full bg-white/10 text-white/70 px-2 py-0.5 text-[10px] uppercase tracking-wide">
+                        ★ Featured
                       </span>
                     )}
                   </div>
                   <div className="text-sm mt-1">
-                    <span className="inline-flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <svg
-                        key={n}
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill={n <= r.stars ? 'currentColor' : 'none'}
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                        className={n <= r.stars ? 'text-[var(--accent-strong,var(--accent))]' : 'text-white/20'}
-                        aria-hidden="true"
-                      >
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26" />
-                      </svg>
-                    ))}
-                  </span>
+                    <span className="text-[var(--accent-strong,var(--accent))] tracking-wide">{'★'.repeat(r.stars)}</span>
+                    <span className="text-white/20">{'★'.repeat(5 - r.stars)}</span>
                     {r.roleLabel && <span className="text-white/40"> · {r.roleLabel}</span>}
                     <span className="text-white/25"> · {new Date(r.createdAt).toLocaleDateString()}</span>
                   </div>

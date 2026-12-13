@@ -121,7 +121,7 @@ export default function JobDetailClient({
             {/* ATS fitness scan — resume-vs-JD score + tips (client-facing value) */}
             <div className="mt-3 rounded-md border border-navy-700 bg-navy-800/60 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-navy-400">
+                <span className="text-xs font-semibold uppercase tracking-wide text-navy-400">
                   ATS Fit
                 </span>
                 <button
@@ -170,7 +170,7 @@ export default function JobDetailClient({
                   {job.ats_feedback?.overallScore != null && (
                     <div className="mt-2 space-y-2">
                       {job.ats_feedback.booleanSearchResult && (
-                        <div className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                        <div className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
                           job.ats_feedback.booleanSearchResult === 'pass'
                             ? 'text-brand-green border-brand-green/40 bg-brand-green/10'
                             : job.ats_feedback.booleanSearchResult === 'borderline'
@@ -182,7 +182,7 @@ export default function JobDetailClient({
                       )}
                       {job.ats_feedback.missingSkills && job.ats_feedback.missingSkills.length > 0 && (
                         <div>
-                          <div className="text-[11px] font-semibold text-brand-red">Missing skills</div>
+                          <div className="text-[11px] font-semibold text-brand-red uppercase tracking-wide">Missing skills</div>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {job.ats_feedback.missingSkills.slice(0, 8).map((s, i) => (
                               <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 border border-red-400/30 text-brand-red">{s}</span>
@@ -192,7 +192,7 @@ export default function JobDetailClient({
                       )}
                       {job.ats_feedback.missingKeywords && job.ats_feedback.missingKeywords.length > 0 && (
                         <div>
-                          <div className="text-[11px] font-semibold text-amber-400">Missing keywords</div>
+                          <div className="text-[11px] font-semibold text-amber-400 uppercase tracking-wide">Missing keywords</div>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {job.ats_feedback.missingKeywords.slice(0, 8).map((k, i) => (
                               <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/10 border border-amber-400/30 text-amber-400">{k}</span>
@@ -202,7 +202,7 @@ export default function JobDetailClient({
                       )}
                       {job.ats_feedback.matchingSkills && job.ats_feedback.matchingSkills.length > 0 && (
                         <div className="text-[11px] text-navy-400">
-                          <span className="text-brand-green font-semibold">{job.ats_feedback.matchingSkills.length}</span> skills matched
+                          <span className="text-brand-green font-semibold">✓ {job.ats_feedback.matchingSkills.length}</span> skills matched
                         </div>
                       )}
                       {job.ats_feedback.yearsOfExperience != null && (

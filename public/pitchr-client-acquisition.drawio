@@ -1,0 +1,279 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T12:30:00.000Z" agent="Hermes" etag="pitchr-acq-v1" version="24.6.3" type="device">
+  <diagram name="Pitchr Client Acquisition" id="pitchr-acq">
+    <mxGraphModel dx="1126" dy="704" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1350" background="#f8fafc" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="t0" value="Pitchr Client Acquisition Engine - How Clients Find and Join Us" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=28;fontFamily=Helvetica;fontColor=#111827;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1720" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1" value="4 channels feed one pipeline: CONTENT - OUTREACH - PROOF - REFERRAL. Every channel ends in the same two outcomes: a booked call or a signed campaign." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=14;fontFamily=Helvetica;fontColor=#6b7280;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="1720" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ CHANNEL 1: CONTENT ============ -->
+        <mxCell id="c1" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#22c55e;strokeWidth=2;verticalAlign=top;spacingTop=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="400" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1h" value="1 - CONTENT  (Proof magnet)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=15;fontFamily=Helvetica;fontColor=#15803d;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="118" width="400" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1a" value="X / Twitter" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="152" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1b" value="Post every landing: company, role, screenshot of proof." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="188" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1c" value="YouTube Shorts - 'How I land interviews' clips" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="226" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1d" value="Repurpose receipts + interviews into 30-60s shorts. CTA: link in bio." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="262" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1e" value="LinkedIn - results posts + video resumes" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="300" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1f" value="Tag the companies. Recruiters + hiring managers repost - free reach." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="336" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1g" value="Receipts page (hosted, live)" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="374" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1h2" value="Public spreadsheets + interview counter. Proof you can check yourself." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="410" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1note" value="Content is the TRUST layer. Every post carries one link: pitchr.com.ng" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#22c55e;fontSize=12;fontFamily=Helvetica;fontColor=#15803d;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="470" width="360" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ CHANNEL 2: OUTREACH ============ -->
+        <mxCell id="c2" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=2;verticalAlign=top;spacingTop=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="110" width="400" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2h" value="2 - OUTREACH  (Active selling)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=15;fontFamily=Helvetica;fontColor=#1d4ed8;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="118" width="400" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2a" value="Cold email - results-first" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="152" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2b" value="Lead with a real number: '127 interviews landed. Here is the proof.'" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="188" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2c" value="Sources to mine" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="226" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2d" value="Who is looking for work? Who is tired of applying? Founders hiring takes too long." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="262" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2e" value="DM outreach - warm only" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="300" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2f" value="Engagers on your posts, people who replied, people who shared." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="336" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2g" value="Founder communities" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="374" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2h2" value="Indie hackers, AI tool builders, job-seeker groups (NG + diaspora)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="410" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2note" value="Outreach is the PUSH layer. Volume rule: 25 bespoke emails a day, replies matter more than sends." style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#3b82f6;fontSize=12;fontFamily=Helvetica;fontColor=#1d4ed8;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="470" width="360" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ CHANNEL 3: PROOF ============ -->
+        <mxCell id="c3" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;verticalAlign=top;spacingTop=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="110" width="400" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3h" value="3 - PROOF  (The trust stack)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=15;fontFamily=Helvetica;fontColor=#b45309;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="118" width="400" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3a" value="Receipts page - public spreadsheets" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="152" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3b" value="Every application logged with company, role, link, date, status." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="188" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3c" value="Interview counter - live" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="226" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3d" value="127 human interviews, 6 months. Same number everywhere - one source of truth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="262" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3e" value="Guarantee - written" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="300" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3f" value="5 interviews or an accepted offer in 4 months, or we work free. In writing." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="336" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3g" value="Client proof - testimonials + reviews" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="374" width="360" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3h2" value="Named clients, their rows, their outcomes - real people, not logos." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="410" width="350" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3note" value="Proof is the CONVERSION layer. A skeptic looks once, then signs up." style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#f59e0b;fontSize=12;fontFamily=Helvetica;fontColor=#b45309;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="470" width="360" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ CHANNEL 4: REFERRAL ============ -->
+        <mxCell id="c4" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fdf2f8;strokeColor=#ec4899;strokeWidth=2;verticalAlign=top;spacingTop=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="110" width="280" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4h" value="4 - REFERRAL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=15;fontFamily=Helvetica;fontColor=#be185d;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="118" width="280" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4a" value="Happy client -> one name" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ec4899;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="152" width="240" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4b" value="Ask every client: who else is job-hunting?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1508" y="210" width="230" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4c" value="Referral discount" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ec4899;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="258" width="240" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4d" value="One month off for you AND the friend. Cheaper than ads." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1508" y="304" width="230" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4e" value="Review swap" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ec4899;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="352" width="240" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4f" value="Verified review in exchange for a month extension. New proof feeds content." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#374151;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1508" y="398" width="230" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4note" value="Referral is the COMPOUNDING layer. Cheapest CAC you will ever have." style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#ec4899;fontSize=12;fontFamily=Helvetica;fontColor=#be185d;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="470" width="240" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ ARROWS INTO PIPELINE ============ -->
+        <mxCell id="a1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#22c55e;strokeWidth=3;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="c1" target="pipe">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3b82f6;strokeWidth=3;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="c2" target="pipe">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#f59e0b;strokeWidth=3;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="c3" target="pipe">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ec4899;strokeWidth=3;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="c4" target="pipe">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ PIPELINE ============ -->
+        <mxCell id="pipe" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#1f2937;strokeColor=#111827;strokeWidth=2;verticalAlign=top;spacingTop=14;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="720" width="1440" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="pipeh" value="THE PIPELINE - everyone funnels through the same 4 steps" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=16;fontFamily=Helvetica;fontColor=#f9fafb;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="726" width="1440" height="26" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p1" value="SEE PROOF" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#92400e;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="770" width="280" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1t" value="Scans receipts, sees 127 interviews, checks a spreadsheet." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#d1d5db;align=center;" vertex="1" parent="1">
+          <mxGeometry x="220" y="816" width="280" height="34" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p2" value="BOOK A CALL" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#1e3a8a;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="770" width="280" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2t" value="15 min. We show live numbers, answer objections, set expectations." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#d1d5db;align=center;" vertex="1" parent="1">
+          <mxGeometry x="540" y="816" width="280" height="34" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p3" value="SIGN CAMPAIGN" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#14532d;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="770" width="280" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3t" value="Campaign starts next day. Goal, target roles, weekly proof." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#d1d5db;align=center;" vertex="1" parent="1">
+          <mxGeometry x="860" y="816" width="280" height="34" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p4" value="RESULTS + REFERRAL" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#ec4899;fontSize=13;fontFamily=Helvetica;fontColor=#831843;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="770" width="280" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4t" value="Offer or interviews -> new proof -> content -> next client." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontColor=#d1d5db;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="816" width="280" height="34" as="geometry"/>
+        </mxCell>
+
+        <!-- pipeline arrows -->
+        <mxCell id="pa1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9ca3af;strokeWidth=2;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="p1" target="p2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pa2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9ca3af;strokeWidth=2;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="p2" target="p3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pa3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9ca3af;strokeWidth=2;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1" source="p3" target="p4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <!-- feedback loop: results feed content -->
+        <mxCell id="fb" value="results feed content" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#22c55e;strokeWidth=2;dashed=1;endArrow=block;endFill=1;endSize=10;fontSize=12;fontFamily=Helvetica;fontColor=#22c55e;" edge="1" parent="1" source="p4" target="c1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ============ METRICS ============ -->
+        <mxCell id="mh" value="WEEKLY METRICS TO TRACK  (if a number stalls, fix the channel feeding it)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=15;fontFamily=Helvetica;fontColor=#111827;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1000" width="1720" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m1" value="CONTENT" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#22c55e;fontSize=13;fontFamily=Helvetica;fontColor=#15803d;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1040" width="400" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1t" value="Posts published / week: 10+" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1076" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1t2" value="Engagements from prospects: 20+" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1100" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1t3" value="Site clicks from content: 100+/wk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1124" width="360" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m2" value="OUTREACH" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontSize=13;fontFamily=Helvetica;fontColor=#1d4ed8;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="1040" width="400" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2t" value="Emails sent / day: 25 bespoke" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1076" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2t2" value="Reply rate: 10%+ (2-3 replies daily)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1100" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2t3" value="Calls booked: 5+/wk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1124" width="360" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m3" value="CONVERSION" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#f59e0b;fontSize=13;fontFamily=Helvetica;fontColor=#b45309;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="1040" width="400" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3t" value="Call -> campaign: 50%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1076" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3t2" value="Visitor -> call book: 3-5%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1100" width="360" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3t3" value="Signups / month target: 5-8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1124" width="360" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m4" value="RETENTION + REFERRAL" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fdf2f8;strokeColor=#ec4899;fontSize=13;fontFamily=Helvetica;fontColor=#be185d;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="1040" width="260" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="m4t" value="Client retention: 70%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="1076" width="240" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m4t2" value="Referrals / month: 2+" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="1100" width="240" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m4t3" value="Reviews added: 1/mo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=13;fontFamily=Helvetica;fontColor=#111827;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="1124" width="240" height="22" as="geometry"/>
+        </mxCell>
+
+        <!-- footer note -->
+        <mxCell id="fn" value="RULE: content and proof are assets that compound. Outreach and referrals are levers you pull daily. The pipeline only works because every channel ends at the same receipts page." style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f3f4f6;strokeColor=#d1d5db;fontSize=13;fontFamily=Helvetica;fontColor=#374151;align=center;fontStyle=1;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="1180" width="880" height="44" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

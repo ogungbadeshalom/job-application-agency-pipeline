@@ -143,6 +143,15 @@ if (ADMIN_PASS) {
     const res = await req('/api/profiles');
     assert(res.status === 200, `status ${res.status}`);
   });
+  // Regression guard: 2026-12-13 the interviews GET selected phantom
+  // profiles.avatar_url -> 500 blank tab (fixed in fed4769, but the smoke
+  // test had no coverage, so the class could silently regress again).
+  await check('admin can list interviews (GET /api/interviews)', async () => {
+    const res = await req('/api/interviews');
+    assert(res.status === 200, `status ${res.status} — phantom-column 500 class`);
+    const j = await res.json().catch(() => null);
+    assert(j && Array.isArray(j.interviews), 'no interviews array in payload');
+  });
 } else {
   await check('admin account exists in DB (creds not provided to test)', async () => {
     const { execSync } = await import('child_process');

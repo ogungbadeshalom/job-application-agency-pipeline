@@ -78,5 +78,34 @@ export async function register() {
       await tick();
       setInterval(tick, 60_000);
     }, 10_000);
+
+    // Interviews mailbox poller — every 30 minutes, stage forwarded interview
+    // invites as pending rows for admin confirmation. Failure-safe: a bad
+    // mailbox/credentials must never crash the server.
+    const g2 = globalThis as unknown as { __interviewPoller?: boolean };
+    if (!g2.__interviewPoller) {
+      g2.__interviewPoller = true;
+      const ivLog = (...a: unknown[]) => console.log('[interviews]', ...a);
+      const ivFirst = async () => {
+        try {
+          const { pollInterviews } = await import('@/lib/imapInterviews');
+          const r = await pollInterviews(80);
+          ivLog(`polled: ${r.staged} staged, ${r.skipped} scanned`);
+        } catch (e) {
+          ivLog('poll failed (retry next cycle):', String((e as Error)?.message || e).slice(0, 160));
+        }
+      };
+      const ivTick = async () => {
+        try {
+          const { pollInterviews } = await import('@/lib/imapInterviews');
+          const r = await pollInterviews(80);
+          ivLog(`polled: ${r.staged} staged, ${r.skipped} scanned`);
+        } catch (e) {
+          ivLog('poll failed (retry next cycle):', String((e as Error)?.message || e).slice(0, 160));
+        }
+      };
+      setTimeout(ivFirst, 25_000);
+      setInterval(ivTick, 30 * 60_000);
+    }
   }
 }

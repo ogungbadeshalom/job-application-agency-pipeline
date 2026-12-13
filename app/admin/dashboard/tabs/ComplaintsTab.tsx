@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { Complaint } from '@/lib/types';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -10,8 +10,17 @@ const STATUS_STYLE: Record<string, string> = {
   wontfix: 'bg-navy-800 text-navy-400 border-navy-700',
 };
 const CATEGORY_LABELS: Record<string, string> = {
-  bug: '🐞 Bug', slow: '🐢 Slow', login: '🔑 Login', resume: '📄 Resume',
-  proof: '📸 Proof', 'job-quality': '🎯 Job quality', other: '… Other',
+  bug: 'Bug', slow: 'Slow', login: 'Login', resume: 'Resume',
+  proof: 'Proof', 'job-quality': 'Job quality', other: '… Other',
+};
+
+const CATEGORY_ICONS: Record<string, ReactNode> = {
+  bug: <BugIcon />,
+  slow: <ClockIcon />,
+  login: <KeyIcon />,
+  resume: <FileIcon />,
+  proof: <CameraIcon />,
+  'job-quality': <TargetIcon />,
 };
 
 export default function ComplaintsTab() {
@@ -64,10 +73,13 @@ export default function ComplaintsTab() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border ${STATUS_STYLE[c.status] ?? STATUS_STYLE.open}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-md border ${STATUS_STYLE[c.status] ?? STATUS_STYLE.open}`}>
                       {c.status}
                     </span>
-                    <span className="text-xs text-navy-400">{CATEGORY_LABELS[c.category] ?? c.category}</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-navy-400">
+                      {CATEGORY_ICONS[c.category]}
+                      {CATEGORY_LABELS[c.category] ?? c.category}
+                    </span>
                     {c.client_name && <span className="text-xs text-navy-500">· {c.client_name}</span>}
                   </div>
                   <div className="text-sm font-semibold text-navy-100 mt-1">{c.subject}</div>
@@ -98,7 +110,7 @@ export default function ComplaintsTab() {
                   }}
                   className="text-xs text-navy-400 hover:text-navy-200"
                 >
-                  {c.admin_note ? '✎ Edit note' : '+ Add note'}
+                  {c.admin_note ? 'Edit note' : '+ Add note'}
                 </button>
                 {c.admin_note && <span className="text-xs text-navy-500 italic">“{c.admin_note}”</span>}
               </div>
@@ -107,5 +119,80 @@ export default function ComplaintsTab() {
         </div>
       )}
     </section>
+  );
+}
+
+/* Inline line icons (16px, stroke 1.5) — same style as the landing pages. */
+function LineIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function BugIcon() {
+  return (
+    <LineIcon>
+      <path d="M8 2v4" /><path d="M16 2v4" /><path d="M12 2v4" />
+      <path d="M8 8a4 4 0 0 0 8 0" /><path d="M4 8h16" />
+      <path d="M20 12v2a8 8 0 0 1-16 0v-2" /><path d="M4 12H2" /><path d="M20 12h2" />
+      <path d="m12 10 4 4" /><path d="m12 14 4-4" />
+    </LineIcon>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <LineIcon>
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </LineIcon>
+  );
+}
+
+function KeyIcon() {
+  return (
+    <LineIcon>
+      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+    </LineIcon>
+  );
+}
+
+function FileIcon() {
+  return (
+    <LineIcon>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+    </LineIcon>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <LineIcon>
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </LineIcon>
+  );
+}
+
+function TargetIcon() {
+  return (
+    <LineIcon>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </LineIcon>
   );
 }

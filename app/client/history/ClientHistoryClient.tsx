@@ -244,7 +244,7 @@ export default function ClientHistoryClient({
               return (
                 <li key={d.id} className="py-2.5 flex items-start gap-3">
                   <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border shrink-0 mt-0.5 ${meta.cls}`}
+                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium border shrink-0 mt-0.5 ${meta.cls}`}
                   >
                     {meta.label}
                   </span>

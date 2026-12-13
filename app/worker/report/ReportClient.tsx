@@ -96,7 +96,12 @@ export default function ReportClient({
         {/* Report form */}
         {done ? (
           <div className="panel p-8 text-center">
-            <div className="text-4xl mb-3">✅</div>
+            <div className="mb-3 flex justify-center text-[var(--accent)]">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="8 12 11 15 16 9" />
+              </svg>
+            </div>
             <div className="text-lg font-semibold text-navy-100">Report submitted</div>
             <p className="text-sm text-navy-400 mt-1">
               Thanks — the team has been notified. Track its status in &ldquo;My reports&rdquo; on the right.
@@ -208,7 +213,7 @@ export default function ReportClient({
                 return (
                   <div key={c.id} className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${m.cls}`}>
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-md border ${m.cls}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                         {m.label}
                       </span>

@@ -19,7 +19,7 @@ export default function ResumesTab({ profiles, jobs }: { profiles: Profile[]; jo
       const res = await fetch(`/api/presets/${profile.id}/generate`, { method: 'POST' });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d?.error || 'Generate failed');
-      setGenMsg({ id: profile.id, text: `✓ General preset ready (${d.preset?.search_terms?.length ?? 0} roles)`, ok: true });
+      setGenMsg({ id: profile.id, text: `General preset ready (${d.preset?.search_terms?.length ?? 0} roles)`, ok: true });
     } catch (e) {
       const m = e instanceof Error ? e.message : 'Generate failed';
       setGenMsg({ id: profile.id, text: m, ok: false });
@@ -56,7 +56,7 @@ export default function ResumesTab({ profiles, jobs }: { profiles: Profile[]; jo
                     title="Generate a General refill preset (10 roles) from this resume"
                     className="px-2.5 py-1 text-xs rounded-md bg-brand-blue/15 text-brand-blue border border-brand-blue/30 hover:bg-brand-blue/25 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {genFor === p.id ? <Spinner size={12} /> : '⚡ General preset'}
+                    {genFor === p.id ? <Spinner size={12} /> : 'General preset'}
                   </button>
                   <button
                     onClick={() => setUploadFor(p)}

@@ -8,10 +8,10 @@ import { Spinner, Check } from '@/components/Icon';
 
 // Login — split-screen with a brand/pipeline panel. The form keeps the exact
 // Auth.js credentials flow (signIn redirect:false -> router.push('/')).
-// The right "pipeline" panel is an honest structural encoding of what Job
-// Bidder IS: fresh remote supply -> AI-tailored resume -> applied to the real
-// posting, tracked for the client. Built on the app's navy + accent system
-// (CSS variables), so it inherits the user's chosen accent color.
+// The right "pipeline" panel is an honest structural encoding of what Pitchr
+// IS: fresh remote supply -> AI-tailored resume -> applied to the real
+// posting, tracked for the client. Built on the app's warm-dark + accent
+// system (CSS variables), so it inherits the user's chosen accent color.
 
 const PIPELINE_STEPS = [
   {
@@ -150,7 +150,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || !email || !password}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg text-navy-950 bg-[var(--accent)] hover:brightness-110 transition disabled:opacity-50 shadow-lg shadow-[var(--accent-deep)]"
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg text-[#0e0d0a] bg-[var(--accent)] hover:brightness-110 transition disabled:opacity-50"
             >
               <Spinner size={16} className={loading ? '' : 'opacity-0'} />
               {loading ? 'Signing in…' : 'Sign in'}
@@ -165,26 +165,12 @@ export default function LoginPage() {
       </div>
 
       {/* ---- Brand / pipeline panel (desktop only) ---- */}
-      <div className="hidden lg:flex relative overflow-hidden border-l border-navy-700 bg-navy-900/40">
-        {/* ambient accent glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 -right-40 h-[28rem] w-[28rem] rounded-full opacity-[0.16] blur-3xl"
-          style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 65%)' }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-48 -left-24 h-96 w-96 rounded-full opacity-10 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #58a6ff 0%, transparent 65%)' }}
-        />
+      <div className="hidden lg:flex relative overflow-hidden border-l border-navy-700 bg-navy-900">
 
         <div className="relative z-10 flex flex-col justify-center px-12 xl:px-16 py-12 w-full max-w-xl mx-auto">
           <div className="mb-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-medium text-[var(--accent)]">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75 animate-ping" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--accent)]" />
-              </span>
+            <div className="inline-flex items-center gap-2 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-medium text-[var(--accent-strong,var(--accent))]">
+              <span className="inline-block rounded-full h-1.5 w-1.5 bg-[var(--accent)]" />
               Pipeline live
             </div>
           </div>
@@ -196,7 +182,7 @@ export default function LoginPage() {
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-navy-600 bg-navy-850 text-[10px] font-mono text-navy-300">
                     {s.n}
                   </div>
-                  <div className="w-px flex-1 bg-gradient-to-b from-navy-700 to-transparent" aria-hidden />
+                  <div className="w-px flex-1 bg-navy-700" aria-hidden />
                 </div>
                 <div className="pb-1">
                   <div className="text-sm font-semibold text-navy-100">{s.title}</div>

@@ -105,9 +105,9 @@ export default function ProfilesTab({
                     <div className="text-sm text-navy-400 truncate">{w.email}</div>
                   </div>
                   {w.disabled_at ? (
-                    <span className="shrink-0 inline-flex rounded-full px-2 py-0.5 text-xs bg-red-500/15 text-brand-red">Disabled</span>
+                    <span className="shrink-0 inline-flex rounded-md px-2 py-0.5 text-xs bg-red-500/15 text-brand-red">Disabled</span>
                   ) : (
-                    <span className="shrink-0 inline-flex rounded-full px-2 py-0.5 text-xs bg-emerald-500/15 text-brand-green">Active</span>
+                    <span className="shrink-0 inline-flex rounded-md px-2 py-0.5 text-xs bg-emerald-500/15 text-brand-green">Active</span>
                   )}
                 </div>
                 <div className="flex items-center justify-between">
@@ -150,9 +150,9 @@ export default function ProfilesTab({
                   <td className="px-3 py-2.5 text-navy-300">{client?.name ?? <span className="text-navy-500">unassigned</span>}</td>
                   <td className="px-3 py-2.5">
                     {w.disabled_at ? (
-                      <span className="inline-flex rounded-full px-2 py-0.5 text-xs bg-red-500/15 text-brand-red">Disabled</span>
+                      <span className="inline-flex rounded-md px-2 py-0.5 text-xs bg-red-500/15 text-brand-red">Disabled</span>
                     ) : (
-                      <span className="inline-flex rounded-full px-2 py-0.5 text-xs bg-emerald-500/15 text-brand-green">Active</span>
+                      <span className="inline-flex rounded-md px-2 py-0.5 text-xs bg-emerald-500/15 text-brand-green">Active</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right">

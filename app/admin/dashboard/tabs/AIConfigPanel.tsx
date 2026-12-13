@@ -121,7 +121,7 @@ export default function AIConfigPanel() {
         </div>
         {cfg && (
           <span
-            className={`text-xs px-2 py-0.5 rounded-full ${
+            className={`text-xs px-2 py-0.5 rounded-md ${
               cfg.api_key_set
                 ? 'bg-emerald-500/15 text-brand-green'
                 : 'bg-yellow-500/15 text-brand-yellow'
@@ -221,7 +221,7 @@ export default function AIConfigPanel() {
               {saving ? <Spinner /> : null}
               Save
             </button>
-            {savedAt && <span className="text-xs text-brand-green">✓ Saved</span>}
+            {savedAt && <span className="text-xs text-brand-green">Saved</span>}
             {cfg?.updated_at && (
               <span className="text-xs text-navy-500">
                 Last updated {new Date(cfg.updated_at).toLocaleString()}

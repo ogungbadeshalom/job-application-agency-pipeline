@@ -203,7 +203,7 @@ export default function ClientJobsClient({
         >
           Worker Pipeline
           {queuedJobs.length > 0 && (
-            <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-full bg-brand-blue/15 text-brand-blue">
+            <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-md bg-brand-blue/15 text-brand-blue">
               {queuedJobs.length}
             </span>
           )}
@@ -291,7 +291,7 @@ export default function ClientJobsClient({
               <span className="text-xs text-navy-500">Applied {fmtApplied(selected.submitted_at)}</span>
               {selected.ats_score != null && (
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border ${
+                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md border ${
                     selected.ats_score >= 70
                       ? 'text-brand-green border-brand-green/40 bg-brand-green/10'
                       : selected.ats_score >= 45
@@ -323,10 +323,7 @@ export default function ClientJobsClient({
             {selected.tailor_status && (
               <div className="rounded-md border border-brand-blue/40 bg-brand-blue/10 px-4 py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-brand-blue">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-blue opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-blue"></span>
-                  </span>
+                  <span className="inline-block h-2 w-2 rounded-full bg-brand-blue"></span>
                   Tailoring your resume in real time
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
@@ -337,7 +334,7 @@ export default function ClientJobsClient({
                     return (
                       <span
                         key={s.id}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 border font-medium ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 border font-medium ${
                           active
                             ? 'text-white bg-brand-blue border-brand-blue'
                             : passed
@@ -345,7 +342,7 @@ export default function ClientJobsClient({
                               : 'text-navy-500 border-navy-700'
                         }`}
                       >
-                        {passed ? '✓ ' : active ? '● ' : ''}
+                        {passed ? <StepCheck /> : active ? <StepDot /> : null}
                         {s.label}
                       </span>
                     );
@@ -408,5 +405,22 @@ export default function ClientJobsClient({
         />
       )}
     </DashboardLayout>
+  );
+}
+
+/* Inline status glyphs for the tailoring stage list (10px, stroke 1.5). */
+function StepCheck() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function StepDot() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+    </svg>
   );
 }

@@ -368,7 +368,7 @@ export default function QueueClient({
         ...s,
         busy: false,
         msg: added > 0
-          ? `✓ Added ${added} new job${added === 1 ? '' : 's'} from the pools.`
+          ? `Added ${added} new job${added === 1 ? '' : 's'} from the pools.`
           : (data?.message ?? 'No new jobs from the pools this round — the rules are already satisfied.'),
         error: null,
         done: true,
@@ -421,7 +421,7 @@ export default function QueueClient({
         setAddState((s) => ({ ...s, busy: false, error: data?.error || `Add failed (${res.status})`, msg: null }));
         return;
       }
-      setAddState((s) => ({ ...s, busy: false, msg: '✓ Added to your queue.', error: null }));
+      setAddState((s) => ({ ...s, busy: false, msg: 'Added to your queue.', error: null }));
       resetAdd();
       setAddOpen(false);
       router.refresh();
@@ -505,10 +505,7 @@ export default function QueueClient({
             <div data-onboard="refill" className="flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto">
               {autoRefill.active && (
                 <div className="inline-flex items-center gap-2 text-xs font-medium text-brand-green bg-brand-green/10 border border-brand-green/30 rounded-md px-2.5 py-1.5 w-full sm:w-auto">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-green" />
-                  </span>
+                  <span className="inline-block h-2 w-2 rounded-full bg-brand-green" />
                   Auto-refill in progress
                   <span className="text-navy-300 font-normal">
                     {autoRefill.currentName
@@ -557,9 +554,9 @@ export default function QueueClient({
                     </span>
                     <span>{refillState.progress.jobsFound} jobs found</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-navy-800 overflow-hidden">
+                  <div className="h-1.5 rounded-sm bg-navy-800 overflow-hidden">
                     <div
-                      className="h-full bg-brand-green transition-all duration-500"
+                      className="h-full bg-brand-green transition-[width] duration-300"
                       style={{ width: `${Math.min(100, ((refillState.progress.step + 1) / refillState.progress.totalSteps) * 100)}%` }}
                     />
                   </div>
@@ -593,16 +590,16 @@ export default function QueueClient({
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <span className="text-xs font-semibold uppercase tracking-wide">Roles you can apply for</span>
+              <span className="text-xs font-semibold">Roles you can apply for</span>
               {activeRoleGuide.headline && (
-                <span className="ml-1 normal-case tracking-normal text-[11px] text-navy-300 font-normal">
+                <span className="ml-1 text-[11px] text-navy-300 font-normal">
                   — {activeRoleGuide.headline}
                 </span>
               )}
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {activeRoleGuide.families.map((f) => (
-                <span key={f.id} className="rounded-full bg-brand-green/15 text-brand-green border border-brand-green/30 px-2 py-0.5 text-[11px] font-medium">
+                <span key={f.id} className="rounded-md bg-brand-green/15 text-brand-green border border-brand-green/30 px-2 py-0.5 text-[11px] font-medium">
                   {f.label}
                 </span>
               ))}
@@ -656,8 +653,13 @@ export default function QueueClient({
           })}
         </div>
         <div className="mt-2 flex items-center gap-2">
-          <span className="text-xs px-2 py-1 rounded-md bg-brand-green/15 text-brand-green">
-            💡 Tip
+          <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-md bg-brand-green/15 text-brand-green">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+            </svg>
+            Tip
           </span>
           <p className="text-sm text-navy-400">
             Switch between the <span className="text-navy-200 font-medium">Queue</span> and{' '}
@@ -695,9 +697,9 @@ export default function QueueClient({
           <div className="text-2xl font-semibold text-navy-300">{cardSkipped}</div>
         </div>
         <div className="col-span-3">
-          <div className="h-2 rounded-full bg-navy-800 overflow-hidden">
+          <div className="h-2 rounded-sm bg-navy-800 overflow-hidden">
             <div
-              className={`h-full transition-all ${
+              className={`h-full transition-[width] ${
                 cardApplied >= cardQuota ? 'bg-brand-green' : 'bg-brand-blue'
               }`}
               style={{ width: `${Math.min(100, (cardApplied / Math.max(1, cardQuota)) * 100)}%` }}
@@ -729,10 +731,10 @@ export default function QueueClient({
             of <span className="text-navy-200 font-medium">{naira(cardEarnings.cap)}</span> this week
           </div>
         </div>
-        {/* Fill meter with animated gradient + milestone ticks */}
-        <div className="relative h-4 rounded-full bg-navy-900 overflow-hidden mt-2">
+        {/* Fill meter + milestone ticks */}
+        <div className="relative h-4 rounded-sm bg-navy-900 overflow-hidden mt-2">
           <div
-            className="earns-fill h-full transition-all duration-700"
+            className="h-full bg-brand-green transition-[width] duration-500"
             style={{ width: `${cardEarnings.pct}%` }}
           />
         </div>
@@ -741,7 +743,7 @@ export default function QueueClient({
           <span>{naira(cardEarnings.cap)}</span>
         </div>
         {cardEarnings.maxed && (
-          <p className="text-xs text-brand-green mt-1">🎉 Week maxed — see you next Monday!</p>
+          <p className="text-xs text-brand-green mt-1">Week maxed — see you next Monday!</p>
         )}
       </div>
 

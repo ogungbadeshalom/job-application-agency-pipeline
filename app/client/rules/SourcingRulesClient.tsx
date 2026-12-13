@@ -54,16 +54,18 @@ function ChipInput({
         {value.map((v) => (
           <span
             key={v}
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs"
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-0.5 text-xs"
           >
             {v}
             <button
               type="button"
               aria-label={`Remove ${v}`}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground inline-flex"
               onClick={() => onChange(value.filter((x) => x !== v))}
             >
-              ✕
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </span>
         ))}
@@ -329,7 +331,7 @@ export default function SourcingRulesClient({
           onClick={save}
           className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
-          {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved ✓' : 'Save rules'}
+          {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : 'Save rules'}
         </button>
         {status === 'error' && (
           <p className="text-xs text-destructive">At least one role is required.</p>

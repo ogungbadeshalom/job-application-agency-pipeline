@@ -15,7 +15,7 @@ export async function GET() {
             i.interview_at, i.status, i.source, i.email_subject, i.notes,
             i.created_at, i.confirmed_at,
             i.email_from, i.email_body, i.email_links, i.location,
-            p.name as profile_name, p.avatar_url as profile_avatar
+            p.name as profile_name
       from interviews i
       left join profiles p on p.id = i.profile_id
      order by i.created_at desc

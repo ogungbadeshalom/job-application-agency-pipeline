@@ -62,63 +62,141 @@ export class ImapClient {
       }
       const target = seq.slice(-max);
       for (const seqno of target) {
-        const msg = await this.client.fetchOne(String(seqno), {
-          envelope: true,
-          bodyStructure: true,
-        });
-        if (!msg) continue;
-        const env = msg.envelope;
-        if (!env) continue;
-        const fromAddr = env.from?.[0] ?? env.sender?.[0];
-        const plain = findPlainPart(msg.bodyStructure as any);
-        let body = '';
-        if (plain && plain.part) {
-          try {
-            const d = await this.client.download(String(seqno), plain.part);
-            const chunks: Buffer[] = [];
-            if (d.content) {
-              for await (const c of d.content) chunks.push(c as Buffer);
-            }
-            body = Buffer.concat(chunks).toString('utf8');
-          } catch {
-            body = '';
-          }
-        }
-        // dedupe key: Gmail X-GM-MSGID (imapflow emailId) or a content hash
-        const emailId = (msg.emailId as string) || '';
-        const messageId =
-          emailId ||
-          (env.subject || '') + '|' + (fromAddr?.address || '') + '|' + body.length;
-        out.push({
-          from: fromAddr ? `${fromAddr.name || ''} <${fromAddr.address || ''}>` : '',
-          subject: env.subject || '',
-          body: body.slice(0, 8000),
-          messageId,
-          date: env.date ? new Date(env.date).toISOString() : '',
-        });
+        const msg = await this.fetchBySeq(seqno);
+        if (msg) out.push(msg);
       }
     } finally {
       lock.release();
     }
     return out.filter((x) => x.body || x.subject);
   }
+
+  // Whole-mailbox SEARCH by subject keyword; returns message sequence numbers.
+  async searchSubject(keyword: string): Promise<number[]> {
+    await this.client.mailboxOpen('INBOX');
+    const lock = await this.client.getMailboxLock('INBOX');
+    try {
+      const hits = (await this.client.search({ subject: keyword }, { uid: false })) as number[];
+      return hits;
+    } finally {
+      lock.release();
+    }
+  }
+
+  // Fetch one message by sequence number: envelope + text/plain body + message id.
+  async fetchBySeq(seq: number): Promise<ImapMessage | null> {
+    await this.client.mailboxOpen('INBOX');
+    const msg = await this.client.fetchOne(String(seq), {
+      envelope: true,
+      source: true,
+    });
+    if (!msg) return null;
+    const env = msg.envelope;
+    if (!env) return null;
+    const fromAddr = env.from?.[0] ?? env.sender?.[0];
+    // raw MIME -> best text body via a tiny local parser (no deps)
+    const rawSrc = msg.source ? (msg.source as Buffer).toString('utf8') : '';
+    const body = extractMimeText(rawSrc);
+    const emailId = (msg.emailId as string) || '';
+    const messageId =
+      emailId ||
+      (env.subject || '') + '|' + (fromAddr?.address || '') + '|' + body.length;
+    return {
+      from: fromAddr ? `${fromAddr.name || ''} <${fromAddr.address || ''}>` : '',
+      subject: env.subject || '',
+      body: body.slice(0, 8000),
+      messageId,
+      date: env.date ? new Date(env.date).toISOString() : '',
+    };
+  }
 }
 
-function findPlainPart(bs: any): { part?: string; size?: number } | null {
-  if (!bs || typeof bs !== 'object') return null;
-  if (Array.isArray(bs)) {
-    for (const p of bs) {
-      const r = findPlainPart(p);
-      if (r) return r;
+// Extract the best readable text body from a raw MIME source. Handles:
+// nested multipart (alternative/mixed/related), text/html fallback (tags
+// stripped), quoted-printable and base64 transfer encodings (utf-8 output).
+export function extractMimeText(raw: string): string {
+  if (!raw) return '';
+  const found = walkMime(raw);
+  if (found) return found;
+  // last resort: strip all tags from whatever we have
+  const plain = stripHtml(raw);
+  if (plain.trim().length > 40) return plain.slice(0, 8000);
+  return '';
+}
+
+// Recursively walk a MIME source (or sub-part) and return the best text:
+// prefers text/plain, falls back to text/html.
+function walkMime(raw: string): string | null {
+  const boundary = raw.match(/boundary="?([^";\s]+)"?/i);
+  // Only treat as multipart if the delimiter actually appears in this chunk —
+  // otherwise the "boundary" is just a header on a preamble and recursing
+  // into it loops forever.
+  if (boundary && raw.includes(`--${boundary[1]}`)) {
+    const chunks = raw.split(`--${boundary[1]}`);
+    let bestHtml: string | null = null;
+    for (const chunk of chunks) {
+      const ct = chunk.match(/Content-Type:\s*([^;\r\n]+)/i)?.[1]?.trim().toLowerCase() || '';
+      if (ct.startsWith('multipart/')) {
+        const inner = walkMime(chunk);
+        if (inner) return inner;
+      } else if (ct.startsWith('text/plain')) {
+        const t = decodePart(chunk);
+        if (t.trim().length > 20) return t;
+      } else if (ct.startsWith('text/html')) {
+        const t = stripHtml(decodePart(chunk));
+        if (t.trim().length > 20 && !bestHtml) bestHtml = t;
+      }
     }
+    if (bestHtml) return bestHtml;
     return null;
   }
-  if (bs.type === 'text' && bs.subtype === 'plain') return { part: bs.part, size: bs.size };
-  if (bs.childNodes) {
-    const r = findPlainPart(bs.childNodes);
-    if (r) return r;
+  // single-part message
+  const ct = raw.match(/Content-Type:\s*([^;\r\n]+)/i)?.[1]?.trim().toLowerCase() || '';
+  if (ct.startsWith('text/plain')) {
+    const t = decodePart(raw);
+    if (t.trim().length > 20) return t;
+  } else if (ct.startsWith('text/html')) {
+    const t = stripHtml(decodePart(raw));
+    if (t.trim().length > 20) return t;
   }
   return null;
+}
+
+function decodePart(chunk: string): string {
+  let body = chunk.replace(/\r\n/g, '\n');
+  const enc = body.match(/Content-Transfer-Encoding:\s*([a-z0-9-]+)/i)?.[1]?.toLowerCase() || '';
+  // cut headers
+  const hdrEnd = body.indexOf('\n\n');
+  if (hdrEnd >= 0) body = body.slice(hdrEnd + 2);
+  if (enc === 'base64') {
+    try {
+      return Buffer.from(body.replace(/\s/g, ''), 'base64').toString('utf8');
+    } catch {
+      return body;
+    }
+  }
+  if (enc === 'quoted-printable') {
+    return body
+      .replace(/=(\r?\n|$)/g, '') // soft line breaks
+      .replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  }
+  return body;
+}
+
+function stripHtml(s: string): string {
+  return s
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|li|h[1-6]|table)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 let cached: ImapClient | null = null;

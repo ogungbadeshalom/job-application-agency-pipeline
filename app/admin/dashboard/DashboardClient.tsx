@@ -11,8 +11,9 @@ import ResumesTab from './tabs/ResumesTab';
 import SettingsTab from './tabs/SettingsTab';
 import ComplaintsTab from './tabs/ComplaintsTab';
 import ReviewsTab from './tabs/ReviewsTab';
+import InterviewsTab from './tabs/InterviewsTab';
 
-type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews';
+type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews' | 'interviews';
 
 type Stat = { key: string; label: string; value: string; sub: string; delta?: string; up?: boolean; bars?: number[]; pct?: number };
 
@@ -118,6 +119,7 @@ export default function DashboardClient({
     { key: 'resumes', label: 'Resumes' },
     { key: 'complaints', label: 'Issues' },
     { key: 'reviews', label: 'Reviews' },
+    { key: 'interviews', label: 'Interviews' },
     { key: 'settings', label: 'Settings' },
   ];
 
@@ -226,6 +228,7 @@ export default function DashboardClient({
       {section === 'settings' && <SettingsTab users={users} scrapeRuns={scrapeRuns} profiles={profiles} />}
       {section === 'complaints' && <ComplaintsTab />}
       {section === 'reviews' && <ReviewsTab />}
+      {section === 'interviews' && <InterviewsTab />}
     </DashboardLayout>
   );
 }

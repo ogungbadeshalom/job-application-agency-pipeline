@@ -37,6 +37,8 @@ export default function InterviewsTab() {
   const [pollMsg, setPollMsg] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<'all' | 'interview' | 'ai_screen' | 'confirm' | 'junk'>('all');
   const [kindCounts, setKindCounts] = useState<Record<string, number>>({});
+  const [monthData, setMonthData] = useState<{ mon: string; human: number; ai: number }[]>([]);
+  const [spanText, setSpanText] = useState('');
   const [openId, setOpenId] = useState<number | null>(null);
   const [deepScanning, setDeepScanning] = useState(false);
 
@@ -57,6 +59,23 @@ export default function InterviewsTab() {
         kc[k] = (kc[k] || 0) + 1;
       }
       setKindCounts(kc);
+      // month breakdown for the span brag (independent of the main fetch)
+      fetch('/api/stats', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          const iv = d.interviews;
+          if (!iv) return;
+          setMonthData(iv.byMonth ?? []);
+          if (iv.firstDate && iv.lastDate && iv.human) {
+            const f = new Date(iv.firstDate + 'T00:00:00Z');
+            const l = new Date(iv.lastDate + 'T00:00:00Z');
+            const months = Math.max(1, Math.round((l.getTime() - f.getTime()) / 2629800000));
+            const fStr = f.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            const lStr = l.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            setSpanText(`${iv.human} human interviews · ${months === 1 ? '1 month' : months + ' months'} (${fStr} → ${lStr})`);
+          }
+        })
+        .catch(() => {});
     } finally {
       setLoading(false);
     }
@@ -181,6 +200,30 @@ export default function InterviewsTab() {
           </button>
         ))}
       </div>
+
+      {/* 6-month span brag + month strip */}
+      {spanText ? (
+        <div className="rounded-xl border border-white/10 p-4">
+          <div className="text-sm font-medium text-navy-50">{spanText}</div>
+          <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-3">
+            {monthData.map((m) => {
+              const max = Math.max(1, ...monthData.map((x) => x.human));
+              const label = new Date(m.mon + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'short' });
+              return (
+                <div key={m.mon} className="flex flex-col items-center gap-1.5">
+                  <div className="text-[11px] text-navy-300 tabular-nums">{m.human}</div>
+                  <div
+                    className="w-7 rounded-t bg-[var(--accent)]/80"
+                    style={{ height: `${Math.max(4, Math.round((m.human / max) * 56))}px` }}
+                    title={`${m.mon}: ${m.human} human`}
+                  />
+                  <div className="text-[11px] text-navy-400">{label}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       {/* actions */}
       <div className="flex flex-wrap items-center gap-3">

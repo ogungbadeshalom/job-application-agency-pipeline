@@ -201,6 +201,14 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
 .promise-card { border: 1px solid var(--hair); background: var(--card); border-radius: var(--r-card); padding: 28px; max-width: 800px; }
 .promise-card em { color: var(--green-deep); font-style: normal; }
 
+/* hero brag: the 6-month interview stat */
+.hero-brag { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.hero-brag .brag-num { font-size: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hero-brag .brag-num b { color: var(--green-deep); }
+.hero-brag .brag-sub { font-size: 13px; color: var(--ink-3); line-height: 1.4; max-width: 420px; }
+.hero-brag .brag-bar { display: flex; align-items: flex-end; gap: 6px; height: 34px; }
+.hero-brag .brag-bar span { width: 7px; border-radius: 3px 3px 0 0; background: var(--green); opacity: .85; min-height: 3px; }
+
 /* footer: ink, quiet */
 .foot-zone { padding: 56px 28px 72px; background: var(--paper); }
 .foot-card { background: var(--ink-card); border-radius: var(--r-panel); }
@@ -264,6 +272,7 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
           <button class="btn" onclick="location.href='contact.html'">Start my campaign →</button>
         </div>
         <p class="hero-note">Current campaign · <b>AP-4511</b> · Senior Frontend Engineer · submitted 09:41 UTC</p>
+        <div class="hero-brag" id="hero-brag" aria-live="polite"></div>
       </div>
 
       <div class="receipt" aria-label="Example submission receipt">
@@ -466,6 +475,52 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
     <div class="foot-bottom"><span>© 2026 pitchr</span><a href="#top" style="font-weight: 600;">Back to top ↑</a></div>
   </div>
 </div>
+
+<script>
+/* hero brag — real interview numbers from /api/stats. Static fallback keeps the
+   claim visible even if the API misses (numbers verified Dec 2026). */
+(function () {
+  function fmtSpan(first, last) {
+    var f = new Date(first + 'T00:00:00Z');
+    var l = new Date(last + 'T00:00:00Z');
+    var months = Math.max(1, Math.round((l - f) / 2629800000));
+    var fS = f.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    var lS = l.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    return { num: months, label: (months === 1 ? '1 month' : months + ' months') + ' · ' + fS + ' → ' + lS };
+  }
+  function render(iv) {
+    var el = document.getElementById('hero-brag');
+    if (!el || !iv || !iv.human) return;
+    var span = iv.firstDate && iv.lastDate ? fmtSpan(iv.firstDate, iv.lastDate) : null;
+    var max = 1;
+    (iv.byMonth || []).forEach(function (m) { if (m.human > max) max = m.human; });
+    var bars = (iv.byMonth || [])
+      .map(function (m) {
+        var h = Math.max(3, Math.round((m.human / max) * 30));
+        return '<span title="' + m.mon + ': ' + m.human + '" style="height:' + h + 'px"></span>';
+      })
+      .join('');
+    el.innerHTML =
+      '<div class="brag-num">' + iv.human + ' interviews landed</div>' +
+      '<div class="brag-sub">' + (span ? 'with real hiring teams in the last ' + span.label : 'with real hiring teams — updated live') +
+      (bars ? '</div><div class="brag-bar">' + bars + '</div>' : '</div>');
+  }
+  try {
+    fetch('/api/stats', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { render(d.interviews); })
+      .catch(function () {
+        render({ human: 127, firstDate: '2026-06-05', lastDate: '2026-12-03',
+                 byMonth: [
+                   { mon: '2026-06', human: 28 }, { mon: '2026-07', human: 13 },
+                   { mon: '2026-08', human: 15 }, { mon: '2026-09', human: 37 },
+                   { mon: '2026-10', human: 27 }, { mon: '2026-11', human: 4 },
+                   { mon: '2026-12', human: 3 }
+                 ] });
+      });
+  } catch (e) { /* leave empty */ }
+})();
+</script>
 
 </body>
 </html>

@@ -10,74 +10,119 @@
 <title>Receipts — pitchr | Every application, logged and public</title>
 <link rel="canonical" href="https://pitchr.com.ng/receipts" />
 <link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script>/* pitchr theme toggle — light/dark, persisted, respects system preference.
+   Loaded on every landing page after site.css. Sets data-theme on <html>. */
+(function () {
+  var KEY = 'pitchr-theme';
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    var sun = btn && btn.querySelector('.ico-sun');
+    var moon = btn && btn.querySelector('.ico-moon');
+    if (sun) sun.style.display = t === 'dark' ? 'none' : '';
+    if (moon) moon.style.display = t === 'dark' ? '' : 'none';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var initial = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  apply(initial);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (!t) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+  // keep it in sync if the system preference changes while no choice was made
+  if (!saved && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (ev) {
+      if (!localStorage.getItem(KEY)) apply(ev.matches ? 'dark' : 'light');
+    });
+  }
+})();</script>
 </head>
 <body id="top">
 
 <!-- NAV -->
-<div class="sky" style="background:radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,.55), transparent 60%), linear-gradient(180deg,#bfe3cf 0%,#d8eee2 55%,#fbfcf8 100%); position:relative; overflow:hidden;">
+<div class="sky">
   <div class="wrap">
     <nav class="site">
       <a class="logo" href="index.html" aria-label="Pitchr home"><span class="p">P</span><span class="itr">itchr</span></a>
       <div class="nav-links">
         <a href="how-it-works.html">How it works</a>
         <a href="pricing.html">Pricing</a>
-        <a href="receipts.html" style="font-weight:700; color:#0f6b42;">Receipts</a>
+        <a href="receipts.html" style="font-weight:600; color:#155f3d;">Receipts</a>
         <a href="about.html">About</a>
         <a href="faq.html">FAQ</a>
       </div>
       <a class="nav-cta" href="/login">Client login →</a>
+          <button id="theme-toggle" type="button" aria-label="Switch theme" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;flex-shrink:0;">
+        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
     </nav>
 
     <header class="hero" style="text-align:center; padding:64px 0 40px;">
-      <div class="badges" style="display:flex; justify-content:center; gap:14px; margin-bottom:30px; flex-wrap:wrap;">
-        <div class="badge" style="border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:rgba(30,140,90,.1); color:#1e8c5a; border:1px solid rgba(30,140,90,.28);">◆ Proof, not promises</div>
-        <div class="badge" style="border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:#fff; color:#101318; border:1px solid #e4e4e0; box-shadow:0 2px 8px rgba(0,0,0,.06);">▲ Public spreadsheets — count them yourself</div>
+      <div style="display:flex; justify-content:center; gap:10px; margin-bottom:30px; flex-wrap:wrap;">
+        <span class="badge-mono">Proof, not promises</span>
+        <span class="badge-mono">Public spreadsheets — count them yourself</span>
       </div>
-      <h1 style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-weight:500; font-size:clamp(42px,5.2vw,68px); line-height:1.05; letter-spacing:-.02em; color:#101318; max-width:860px; margin:0 auto;">The receipts are <em style="color:#0f6b42; font-style:italic;">right here.</em></h1>
-      <p style="font-size:17px; color:#4d525c; max-width:640px; margin:22px auto 0;">Every application we have ever sent — from the manual BidPro days to today's automated Pitchr pipeline — is logged in public spreadsheets. <strong>16,000+ documented applications.</strong> Nothing hidden, nothing inflated.</p>
+      <h1 style="font-family:var(--serif); font-weight:500; font-size:clamp(42px,5.2vw,68px); line-height:1.05; letter-spacing:-.02em; color:var(--ink); max-width:860px; margin:0 auto;">The receipts are <em style="color:var(--green-deep); font-style:normal;">right here.</em></h1>
+      <p style="font-size:17px; color:var(--ink-2); max-width:640px; margin:22px auto 0;">Every application we have ever sent — from the manual BidPro days to today's automated Pitchr pipeline — is logged in public spreadsheets. <strong>16,000+ documented applications.</strong> Nothing hidden, nothing inflated.</p>
     </header>
 
     <!-- big number band -->
     <div class="grid five" style="padding:0 0 56px;">
-      <div class="card" style="text-align:center;"><div style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:34px; font-weight:600; color:#0f6b42;">16,000+</div><div style="font-size:13px; color:#4d525c; font-weight:600;">applications, documented</div></div>
-      <div class="card" style="text-align:center;"><div style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:34px; font-weight:600; color:#101318;">13,051</div><div style="font-size:13px; color:#4d525c; font-weight:600;">rows in the public BidPro logs</div></div>
-      <div class="card" style="text-align:center;"><div style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:34px; font-weight:600; color:#101318;">4,511</div><div style="font-size:13px; color:#4d525c; font-weight:600;">applications on the Pitchr platform</div></div>
-      <div class="card" style="text-align:center;"><div style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:34px; font-weight:600; color:#101318;">15</div><div style="font-size:13px; color:#4d525c; font-weight:600;">client campaigns, fully logged</div></div>
-      <div class="card" style="text-align:center;"><div style="font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:34px; font-weight:600; color:#0f6b42;">20+</div><div style="font-size:13px; color:#4d525c; font-weight:600;">offers delivered to clients</div></div>
+      <div class="card" style="text-align:center;"><div class="num g">16,000+</div><div class="lbl">applications, documented</div></div>
+      <div class="card" style="text-align:center;"><div class="num">13,051</div><div class="lbl">rows in the public BidPro logs</div></div>
+      <div class="card" style="text-align:center;"><div class="num">4,511</div><div class="lbl">applications on the Pitchr platform</div></div>
+      <div class="card" style="text-align:center;"><div class="num">15</div><div class="lbl">client campaigns, fully logged</div></div>
+      <div class="card" style="text-align:center;"><div class="num g">20+</div><div class="lbl">offers delivered to clients</div></div>
     </div>
   </div>
 </div>
 
 <!-- LIVE PLATFORM PANEL (funnel + client cards + ticker, no demo) -->
 <style>
+  .badge-mono { font-family:var(--mono); font-size:12px; color:var(--ink-3); border:1px solid var(--hair); border-radius:6px; background:var(--card); padding:4px 10px; }
+  .num { font-family:var(--serif); font-size:34px; font-weight:500; letter-spacing:-.01em; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .num.g { color:var(--green-deep); }
+  .num-sm { font-family:var(--serif); font-size:24px; font-weight:500; letter-spacing:-.01em; font-variant-numeric:tabular-nums; color:var(--ink); margin:8px 0; }
+  .lbl { font-size:12.5px; color:var(--ink-3); margin-top:4px; }
+  .cid { font-family:var(--mono); font-size:11px; color:var(--ink-3); }
   .pfunnel{display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;}
-  .pfunnel .pfs{flex:1; min-width:200px; background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:20px 24px; text-align:center; box-shadow:var(--shadow-sm);}
-  .pfunnel .pfs b{display:block; font-family:'Fraunces','Source Serif 4',Georgia,serif; font-size:32px; font-weight:700; color:#0f6b42;}
-  .pfunnel .pfs span{display:block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#4d525c; margin-top:2px;}
-  .pticker{background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); margin-top:20px; overflow:hidden; box-shadow:var(--shadow-sm);}
-  .pticker .phead{display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #eef0ec; font-weight:700; font-size:14px;}
-  .plive{font:700 10px/1 Helvetica,Arial,sans-serif; color:#d64545; border:1px solid #f0c4c4; background:#fdecec; padding:4px 9px; border-radius:999px; letter-spacing:.04em; display:inline-flex; align-items:center; gap:6px;}
-  .plive::before{content:''; width:7px; height:7px; border-radius:50%; background:#d64545;}
-  .prow{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 20px; border-bottom:1px solid #eef0ec; font-family:Helvetica,Arial,sans-serif;}
+  .pfunnel .pfs{flex:1; min-width:200px; background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px 24px; text-align:center;}
+  .pfunnel .pfs b{display:block; font-family:var(--serif); font-size:30px; font-weight:500; letter-spacing:-.01em; color:var(--green-deep); font-variant-numeric:tabular-nums;}
+  .pfunnel .pfs span{display:block; font-family:var(--mono); font-size:11px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--ink-3); margin-top:4px;}
+  .pticker{background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); margin-top:20px; overflow:hidden;}
+  .pticker .phead{display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid var(--hair); font-weight:600; font-size:14px;}
+  .plive{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--ink-3); border:1px solid var(--hair); background:transparent; padding:3px 9px; border-radius:6px; letter-spacing:0; display:inline-flex; align-items:center; gap:6px;}
+  .plive::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--green);}
+  .prow{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 20px; border-bottom:1px solid var(--hair); font-family:var(--sans);}
   .prow:last-child{border-bottom:none;}
-  .prow .tc{font-size:13.5px; font-weight:600; color:#35393f;}
-  .prow .td{font-size:12px; color:#84898f; white-space:nowrap;}
-  .prow .tr{font-size:12px; font-weight:700; color:#0f6b42; margin-left:auto; white-space:nowrap;}
+  .prow .tc{font-size:13.5px; font-weight:600; color:var(--ink);}
+  .prow .td{font-size:12px; color:var(--ink-3); white-space:nowrap;}
+  .prow .tr{font-size:12px; font-weight:600; color:var(--green-deep); margin-left:auto; white-space:nowrap;}
   .pgrid-r{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:20px;}
-  .pgrid-r .pc{background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow-sm);}
+  .pgrid-r .pc{background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px;}
   .pgrid-r .pc h3{margin:0 0 12px; font-size:18px;}
-  .pgrid-r .pc .row{display:flex; justify-content:space-between; font:13px Helvetica,Arial,sans-serif; color:#4d525c; padding:7px 0; border-bottom:1px solid #eef0ec;}
+  .pgrid-r .pc .row{display:flex; justify-content:space-between; font:13px var(--sans); color:var(--ink-2); padding:7px 0; border-bottom:1px solid var(--hair);}
   .pgrid-r .pc .row:last-child{border-bottom:none;}
-  .pgrid-r .pc .row b{font-weight:700; color:#101318;}
-  .pgrid-r .pc .row b.g{color:#0f6b42;}
+  .pgrid-r .pc .row b{font-weight:600; color:var(--ink);}
+  .pgrid-r .pc .row b.g{color:var(--green-deep);}
   @media(max-width:760px){ .pgrid-r{grid-template-columns:1fr;} }
 </style>
 <section class="section">
   <div class="wrap">
     <span class="eyebrow">The platform, live</span>
     <h2 style="font-size:clamp(28px,3.4vw,42px); max-width:620px; margin:10px 0 6px;">Where every application sits.</h2>
-    <p style="font-size:15px; color:#4d525c; max-width:640px; margin-bottom:6px;">Real totals from the Pitchr platform: saved jobs, tailored resumes, and everything genuinely submitted with proof. Refreshes live.</p>
+    <p style="font-size:15px; color:var(--ink-2); max-width:640px; margin-bottom:6px;">Real totals from the Pitchr platform: saved jobs, tailored resumes, and everything genuinely submitted with proof. Refreshes live.</p>
 
     <!-- A: funnel -->
     <div class="pfunnel" id="pp-funnel"><div class="pfs"><b>–</b><span>Loading</span></div><div class="pfs"><b>–</b><span>Loading</span></div><div class="pfs"><b>–</b><span>Loading</span></div></div>
@@ -125,23 +170,23 @@
   <div class="wrap">
     <span class="eyebrow">The logs</span>
     <h2 style="font-size:clamp(30px,3.8vw,46px); max-width:620px; margin:10px 0 12px;">Every client campaign, line by line.</h2>
-    <p style="font-size:15.5px; color:#4d525c; max-width:600px; margin-bottom:34px;">Each sheet is one client's real application log — company, role, link, date, and status per row. Names shortened for privacy; the data is untouched.</p>
+    <p style="font-size:15.5px; color:var(--ink-2); max-width:600px; margin-bottom:34px;">Each sheet is one client's real application log — company, role, link, date, and status per row. Names shortened for privacy; the data is untouched.</p>
     <div class="grid three">
-      <div class="card"><h3>Kevin W.</h3><p style="font-size:13px; color:#84898f;">CLIENT_01 · multi-board campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">1,240 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/124Ekp00P7WukhPfvK_64GdevQuSI_oG17n3QvAD2hN8/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Brandon J.</h3><p style="font-size:13px; color:#84898f;">CLIENT_13 · high-volume campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">5,232 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1xTS_15Kbfe1bsRrZ9vefdPjBMeL_1LRb5TFrSVSbRIU/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Chris S.</h3><p style="font-size:13px; color:#84898f;">CLIENT_14 · multi-board campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">1,558 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/19idPXOvllDbUCNvojthwNVG8Mob9Q85jOHfBE1rN090/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Henry Z.</h3><p style="font-size:13px; color:#84898f;">CLIENT_04/09 · SWE + remote-first</p><div style="font-size:24px; font-weight:700; margin:8px 0;">1,170 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1LqMCj4L5TCMxCnIPlTav0TzK54xU5PwSsV90Ymr2wew/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>William H.</h3><p style="font-size:13px; color:#84898f;">CLIENT_10 · high-volume campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">967 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1ni0Wc9lZQQEhFrPmjGTNol3xOZt0aVkQOER4EVwKg5U/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>John H.</h3><p style="font-size:13px; color:#84898f;">CLIENT_02 · LinkedIn, ZipRecruiter, dev boards</p><div style="font-size:24px; font-weight:700; margin:8px 0;">635 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1B8GLBndbEtbfE5umG4flzv6h9RmpVtm64L-ndRVZBuI/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Sheldon T.</h3><p style="font-size:13px; color:#84898f;">CLIENT_12 · multi-board campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">639 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1kssiRpVdnzbo_XmZiMp9RMAZxIH2v3k0n5fljwlpITw/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Lucky D.</h3><p style="font-size:13px; color:#84898f;">CLIENT_03 · multi-platform campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">621 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1zbVpT4kp-R5riHZrxBZoQLEx857hvi7mxIMM2FXrj-U/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Matthew B.</h3><p style="font-size:13px; color:#84898f;">CLIENT_11 · multi-board campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">512 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1-lwY1W3Bvw6xp8TX_L2HXpYwleaiBlp3wpfxQShgQfs/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Max L.</h3><p style="font-size:13px; color:#84898f;">CLIENT_06 · senior US-remote roles</p><div style="font-size:24px; font-weight:700; margin:8px 0;">429 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1m0jQr_DF102S5GDYT4aQqMda3d3qPbpLIS42Fifco1M/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Alex H.</h3><p style="font-size:13px; color:#84898f;">CLIENT_05 · senior US-remote roles</p><div style="font-size:24px; font-weight:700; margin:8px 0;">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/13Ti58_AkFq3Zc-msbkPURNqPNVDOvWnEZzM57lLRvJQ/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Jonathan C.</h3><p style="font-size:13px; color:#84898f;">CLIENT_15 · recent campaign</p><div style="font-size:24px; font-weight:700; margin:8px 0;">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/16e8FuXSqF3I6DdA7F-JSvzEW0O28P7zqjkSLICgLmsc/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
-      <div class="card"><h3>Christopher M.</h3><p style="font-size:13px; color:#84898f;">CLIENT_08 · senior US-remote roles</p><div style="font-size:24px; font-weight:700; margin:8px 0;">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/11_Fxa8cmG-85CEsdurLCYJs8a3tFrOoTtXS6zdpchpI/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Kevin W.</h3><p class="cid">CLIENT_01 · multi-board campaign</p><div class="num-sm">1,240 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/124Ekp00P7WukhPfvK_64GdevQuSI_oG17n3QvAD2hN8/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Brandon J.</h3><p class="cid">CLIENT_13 · high-volume campaign</p><div class="num-sm">5,232 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1xTS_15Kbfe1bsRrZ9vefdPjBMeL_1LRb5TFrSVSbRIU/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Chris S.</h3><p class="cid">CLIENT_14 · multi-board campaign</p><div class="num-sm">1,558 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/19idPXOvllDbUCNvojthwNVG8Mob9Q85jOHfBE1rN090/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Henry Z.</h3><p class="cid">CLIENT_04/09 · SWE + remote-first</p><div class="num-sm">1,170 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1LqMCj4L5TCMxCnIPlTav0TzK54xU5PwSsV90Ymr2wew/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>William H.</h3><p class="cid">CLIENT_10 · high-volume campaign</p><div class="num-sm">967 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1ni0Wc9lZQQEhFrPmjGTNol3xOZt0aVkQOER4EVwKg5U/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>John H.</h3><p class="cid">CLIENT_02 · LinkedIn, ZipRecruiter, dev boards</p><div class="num-sm">635 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1B8GLBndbEtbfE5umG4flzv6h9RmpVtm64L-ndRVZBuI/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Sheldon T.</h3><p class="cid">CLIENT_12 · multi-board campaign</p><div class="num-sm">639 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1kssiRpVdnzbo_XmZiMp9RMAZxIH2v3k0n5fljwlpITw/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Lucky D.</h3><p class="cid">CLIENT_03 · multi-platform campaign</p><div class="num-sm">621 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1zbVpT4kp-R5riHZrxBZoQLEx857hvi7mxIMM2FXrj-U/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Matthew B.</h3><p class="cid">CLIENT_11 · multi-board campaign</p><div class="num-sm">512 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1-lwY1W3Bvw6xp8TX_L2HXpYwleaiBlp3wpfxQShgQfs/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Max L.</h3><p class="cid">CLIENT_06 · senior US-remote roles</p><div class="num-sm">429 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1m0jQr_DF102S5GDYT4aQqMda3d3qPbpLIS42Fifco1M/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Alex H.</h3><p class="cid">CLIENT_05 · senior US-remote roles</p><div class="num-sm">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/13Ti58_AkFq3Zc-msbkPURNqPNVDOvWnEZzM57lLRvJQ/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Jonathan C.</h3><p class="cid">CLIENT_15 · recent campaign</p><div class="num-sm">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/16e8FuXSqF3I6DdA7F-JSvzEW0O28P7zqjkSLICgLmsc/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
+      <div class="card"><h3>Christopher M.</h3><p class="cid">CLIENT_08 · senior US-remote roles</p><div class="num-sm">16 rows</div><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/11_Fxa8cmG-85CEsdurLCYJs8a3tFrOoTtXS6zdpchpI/edit?gid=0#gid=0" target="_blank" rel="noopener">Open spreadsheet →</a></div>
     </div>
-    <p style="margin-top:22px; font-size:12.5px; color:#84898f;">Row counts last counted Oct 19, 2026. A few early client logs were moved to archive and are available on request.</p>
+    <p style="margin-top:22px; font-size:12.5px; color:var(--ink-3);">Row counts last counted Oct 19, 2026. A few early client logs were moved to archive and are available on request.</p>
   </div>
 </div>
 
@@ -152,40 +197,40 @@
     <h2 style="font-size:clamp(28px,3.4vw,42px); max-width:660px; margin:10px 0 26px;">Andrew P.'s search, exactly as it happened.</h2>
 
     <div style="max-width:760px; display:flex; flex-direction:column; gap:14px; margin-bottom:30px;">
-      <div style="background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:20px 24px;">
+      <div style="background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px 24px;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
           <strong style="font-size:16px;">Applications submitted</strong>
-          <span style="font-size:13px; color:#84898f;">Aug 1 → Oct 19 · pitchr.com.ng pipeline</span>
+          <span style="font-size:13px; color:var(--ink-3);">Aug 1 → Oct 19 · pitchr.com.ng pipeline</span>
         </div>
-        <div style="height:14px; background:#e9f2ec; border-radius:999px; overflow:hidden;"><div style="width:100%; height:100%; background:linear-gradient(90deg,#1e8c5a,#0f6b42);"></div></div>
-        <div style="font-size:26px; font-weight:700; color:#0f6b42; margin-top:8px;">~2,000</div>
+        <div style="height:14px; background:var(--raised); border-radius:6px; overflow:hidden;"><div style="width:100%; height:100%; background:var(--green);"></div></div>
+        <div style="font-family:var(--serif); font-size:26px; font-weight:500; color:var(--green-deep); margin-top:8px; font-variant-numeric:tabular-nums;">~2,000</div>
       </div>
-      <div style="background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:20px 24px;">
+      <div style="background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px 24px;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
           <strong style="font-size:16px;">Interview invitations</strong>
-          <span style="font-size:13px; color:#84898f;">first one on day 6 · 13 different companies</span>
+          <span style="font-size:13px; color:var(--ink-3);">first one on day 6 · 13 different companies</span>
         </div>
-        <div style="height:14px; background:#e9f2ec; border-radius:999px; overflow:hidden;"><div style="width:0.8%; min-width:16px; height:100%; background:#0f6b42;"></div></div>
-        <div style="font-size:26px; font-weight:700; color:#0f6b42; margin-top:8px;">16 interviews — Seamless ×2, Fearless ×2, Empower ×2, Spokeo, Centene, Crocs, Commit, HFD, Nordic, Sevita, micro1, CampusWorks + more</div>
+        <div style="height:14px; background:var(--raised); border-radius:6px; overflow:hidden;"><div style="width:0.8%; min-width:16px; height:100%; background:var(--green-deep);"></div></div>
+        <div style="font-family:var(--serif); font-size:26px; font-weight:500; color:var(--green-deep); margin-top:8px; font-variant-numeric:tabular-nums;">16 interviews — Seamless ×2, Fearless ×2, Empower ×2, Spokeo, Centene, Crocs, Commit, HFD, Nordic, Sevita, micro1, CampusWorks + more</div>
       </div>
-      <div style="background:#fff; border:1px solid #bfe3cf; border-radius:var(--radius-lg); padding:20px 24px;">
+      <div style="background:var(--card); border:1px solid var(--hair); border-radius:var(--r-card); padding:20px 24px;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
           <strong style="font-size:16px;">Offer letter</strong>
-          <span style="font-size:13px; color:#84898f;">Empower · Oct 13 — month 2.5 of the search</span>
+          <span style="font-size:13px; color:var(--ink-3);">Empower · Oct 13 — month 2.5 of the search</span>
         </div>
-        <div style="height:14px; background:#e9f2ec; border-radius:999px; overflow:hidden;"><div style="width:0.05%; min-width:10px; height:100%; background:#0f6b42;"></div></div>
-        <div style="font-size:26px; font-weight:700; color:#0f6b42; margin-top:8px;">1 written offer — "Congratulations on your new role with Empower"</div>
+        <div style="height:14px; background:var(--raised); border-radius:6px; overflow:hidden;"><div style="width:0.05%; min-width:10px; height:100%; background:var(--green-deep);"></div></div>
+        <div style="font-family:var(--serif); font-size:26px; font-weight:500; color:var(--green-deep); margin-top:8px; font-variant-numeric:tabular-nums;">1 written offer — "Congratulations on your new role with Empower"</div>
         <a href="/assets/proof/empower-offer.jpg" target="_blank" rel="noopener" style="display:block; margin-top:14px;">
-          <img src="/assets/proof/empower-offer.jpg" alt="The actual Empower offer email, received Oct 13 via Workday" style="width:100%; border-radius:12px; border:1px solid var(--line); box-shadow:0 8px 22px -12px rgba(0,0,0,.35);">
-          <span style="display:block; font-size:12px; color:#84898f; margin-top:6px;">The actual offer email — received Oct 13 via Workday. Click to enlarge.</span>
+          <img src="/assets/proof/empower-offer.jpg" alt="The actual Empower offer email, received Oct 13 via Workday" style="width:100%; border-radius:12px; border:1px solid var(--hair);">
+          <span style="display:block; font-size:12px; color:var(--ink-3); margin-top:6px;">The actual offer email — received Oct 13 via Workday. Click to enlarge.</span>
         </a>
       </div>
     </div>
 
-    <p style="font-size:15.5px; color:#4d525c; max-width:660px; margin-bottom:26px;">The market's honest math: about 0.8% of applications became interviews. That's not a failure — it's exactly why the search is a volume game, and why doing it yourself takes months of full-time work. Andrew's part was simple: show up to the interviews. Everything else was handled.</p>
+    <p style="font-size:15.5px; color:var(--ink-2); max-width:660px; margin-bottom:26px;">The market's honest math: about 0.8% of applications became interviews. That's not a failure — it's exactly why the search is a volume game, and why doing it yourself takes months of full-time work. Andrew's part was simple: show up to the interviews. Everything else was handled.</p>
 
     <div class="proof-bar" style="margin-top:8px;">
-      <span class="proof-ico">🤝</span>
+      <span class="proof-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span>
       <div><strong>The Pitchr Promise.</strong><span>5 qualifying interviews or an accepted offer within 4 months — or we keep working for free. Andrew cleared it in 2.5. The receipts above are why we can put that in writing.</span></div>
     </div>
     <p class="lead-cta" style="margin-top:30px;"><a class="btn" href="pricing.html">See the plans →</a></p>

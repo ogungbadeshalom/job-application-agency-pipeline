@@ -5,56 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shalom — Frontend Projects | Ogungbade Shalom</title>
 <meta name="description" content="Selected frontend projects by Ogungbade Shalom — React, Next.js, TypeScript. Live demos included.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0b1220; --panel:#111a2e; --panel2:#0e1730; --border:#1f2c47;
-    --text:#e6edf7; --muted:#93a4bd; --accent:#2dd4a7; --accent2:#4c9ffe;
-    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --paper:#faf8f4; --card:#ffffff; --raised:#f1ede5;
+    --ink:#201c16; --ink-2:#5c554a; --ink-3:#8c8478;
+    --hair:rgba(32,28,22,.12);
+    --green:#1e8c5a; --green-deep:#155f3d;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --serif:"Fraunces",Georgia,serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;line-height:1.6}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
   /* ---------- header ---------- */
-  header{padding:64px 0 40px;border-bottom:1px solid var(--border);background:
-    radial-gradient(800px 300px at 80% -10%, rgba(45,212,167,.12), transparent 60%),
-    radial-gradient(600px 260px at 15% -10%, rgba(76,159,254,.10), transparent 60%)}
-  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
-  h1{font-size:clamp(28px,4.5vw,42px);line-height:1.15;letter-spacing:-.02em;font-weight:800}
-  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{margin-top:14px;color:var(--muted);max-width:720px;font-size:16px}
+  header{padding:64px 0 40px;border-bottom:1px solid var(--hair)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink-3);margin-bottom:14px}
+  h1{font-family:var(--serif);font-size:clamp(30px,4.5vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:500}
+  h1 .grad{color:var(--ink);background:none;-webkit-background-clip:unset;background-clip:unset}
+  .sub{margin-top:14px;color:var(--ink-2);max-width:720px;font-size:16px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-  .chip{font-family:var(--mono);font-size:12px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:var(--panel2)}
-  .chip b{color:var(--text);font-weight:600}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--hair);border-radius:8px;color:var(--ink-2);background:var(--card)}
+  .chip b{color:var(--ink);font-weight:500}
 
   /* ---------- sections ---------- */
   .section{padding:44px 0 8px}
-  .section h2{font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-  .section p.lead{color:var(--muted);font-size:14px;margin-bottom:22px;max-width:760px}
+  .section h2{font-family:var(--mono);font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink-3);margin-bottom:6px}
+  .section p.lead{color:var(--ink-2);font-size:14px;margin-bottom:22px;max-width:760px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
   @media(min-width:900px){.grid-3{grid-template-columns:repeat(3,1fr)}}
 
   /* ---------- cards ---------- */
-  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s ease, transform .15s ease}
-  .card:hover{border-color:#31446b;transform:translateY(-2px)}
-  .card h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
-  .card .tagline{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s ease}
+  .card:hover{border-color:rgba(30,140,90,.35)}
+  .card h3{font-family:var(--serif);font-size:18px;font-weight:500;letter-spacing:-.01em}
+  .card .tagline{color:var(--ink-2);font-size:14px}
   .stack{display:flex;flex-wrap:wrap;gap:6px}
-  .stack span{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;background:var(--panel2);border:1px solid var(--border);color:#b7c6dd}
+  .stack span{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;background:var(--raised);border:1px solid var(--hair);color:var(--ink-2)}
   .links{display:flex;gap:14px;margin-top:auto;padding-top:6px}
-  .links a{font-size:13.5px;font-weight:600;text-decoration:none;color:var(--accent2)}
-  .links a:hover{text-decoration:underline}
-  .links a.demo{color:var(--accent)}
-  .links a.dead{color:var(--muted)}
-  .note{font-size:12px;color:var(--muted);font-style:italic}
-  .badge{display:inline-block;font-size:10.5px;font-family:var(--mono);letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:rgba(45,212,167,.12);border:1px solid rgba(45,212,167,.35);color:var(--accent)}
-  .badge.blue{background:rgba(76,159,254,.12);border-color:rgba(76,159,254,.35);color:var(--accent2)}
+  .links a{font-size:13.5px;font-weight:600;text-decoration:none;color:var(--green-deep)}
+  .links a:hover{text-decoration:underline;color:var(--green)}
+  .links a.demo{color:var(--green-deep)}
+  .links a.dead{color:var(--ink-3)}
+  .note{font-size:12px;color:var(--ink-3);font-style:italic}
+  .badge{display:inline-block;font-size:10.5px;font-family:var(--mono);letter-spacing:0;text-transform:none;padding:3px 8px;border-radius:6px;background:var(--raised);border:1px solid var(--hair);color:var(--ink-2)}
+  .badge.blue{background:var(--raised);border-color:var(--hair);color:var(--green-deep)}
 
   /* ---------- footer ---------- */
-  footer{margin-top:56px;border-top:1px solid var(--border);padding:28px 0 48px;color:var(--muted);font-size:13.5px}
+  footer{margin-top:56px;border-top:1px solid var(--hair);padding:28px 0 48px;color:var(--ink-3);font-size:13.5px}
   footer .cols{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:center}
-  footer a{color:var(--accent2);text-decoration:none}
+  footer a{color:var(--green-deep);text-decoration:none}
   footer a:hover{text-decoration:underline}
 </style>
 </head>

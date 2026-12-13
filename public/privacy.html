@@ -16,11 +16,46 @@
 <meta property="twitter:title" content="Privacy — pitchr" />
 <meta name="twitter:image" content="https://pitchr.com.ng/assets/og-default.jpg" />
 <link rel="canonical" href="https://pitchr.com.ng/privacy-policy" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script>/* pitchr theme toggle — light/dark, persisted, respects system preference.
+   Loaded on every landing page after site.css. Sets data-theme on <html>. */
+(function () {
+  var KEY = 'pitchr-theme';
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    var sun = btn && btn.querySelector('.ico-sun');
+    var moon = btn && btn.querySelector('.ico-moon');
+    if (sun) sun.style.display = t === 'dark' ? 'none' : '';
+    if (moon) moon.style.display = t === 'dark' ? '' : 'none';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var initial = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  apply(initial);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (!t) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+  // keep it in sync if the system preference changes while no choice was made
+  if (!saved && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (ev) {
+      if (!localStorage.getItem(KEY)) apply(ev.matches ? 'dark' : 'light');
+    });
+  }
+})();</script>
 <style>
   .legal { max-width:760px; }
   .legal h2 { font-size:23px; margin:32px 0 10px; }
-  .legal p, .legal li { font-size:14.5px; color:#4d525c; line-height:1.65; }
+  .legal p, .legal li { font-size:14.5px; color:var(--ink-2); line-height:1.65; }
   .legal ul { padding-left:20px; }
   .legal li { margin:6px 0; }
 </style>
@@ -28,7 +63,7 @@
 <body id="top">
 
 <!-- NAV -->
-<header style="background:linear-gradient(180deg,#bfe3cf 0%,#d8eee2 60%,#fbfcf8 100%);">
+<header>
   <div class="wrap">
     <nav class="site">
       <a class="logo" href="index.html" aria-label="Pitchr home"><span class="p">P</span><span class="itr">itchr</span></a>
@@ -39,6 +74,10 @@
         <a href="faq.html">FAQ</a>
       </div>
       <a class="nav-cta" href="/login">Client login →</a>
+          <button id="theme-toggle" type="button" aria-label="Switch theme" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;flex-shrink:0;">
+        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
     </nav>
   </div>
   <div class="wrap pagehead" style="padding-top:30px; padding-bottom:56px; background:none;">
@@ -79,7 +118,7 @@
     <p>We do not sell your personal data. We only share limited details with the workers and systems needed to complete and track your applications, and only as required to provide the service.</p>
 
     <h2>Your rights</h2>
-    <p>You can request a copy of your data, ask us to correct it, or ask us to delete it. Contact <a href="contact.html" style="color:#0f6b42;">hello@pitchr.com</a>.</p>
+    <p>You can request a copy of your data, ask us to correct it, or ask us to delete it. Contact <a href="contact.html" style="color:var(--green-deep);">hello@pitchr.com</a>.</p>
   </div>
 </section>
 

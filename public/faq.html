@@ -16,21 +16,56 @@
 <meta property="twitter:title" content="FAQ — pitchr" />
 <meta name="twitter:image" content="https://pitchr.com.ng/assets/og-default.jpg" />
 <link rel="canonical" href="https://pitchr.com.ng/faq" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script>/* pitchr theme toggle — light/dark, persisted, respects system preference.
+   Loaded on every landing page after site.css. Sets data-theme on <html>. */
+(function () {
+  var KEY = 'pitchr-theme';
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    var sun = btn && btn.querySelector('.ico-sun');
+    var moon = btn && btn.querySelector('.ico-moon');
+    if (sun) sun.style.display = t === 'dark' ? 'none' : '';
+    if (moon) moon.style.display = t === 'dark' ? '' : 'none';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var initial = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  apply(initial);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (!t) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+  // keep it in sync if the system preference changes while no choice was made
+  if (!saved && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (ev) {
+      if (!localStorage.getItem(KEY)) apply(ev.matches ? 'dark' : 'light');
+    });
+  }
+})();</script>
 <style>
-  .qa { border-bottom:1px solid var(--line); padding:22px 0; }
+  .qa { border-bottom:1px solid var(--hair); padding:22px 0; }
   .qa:last-child { border-bottom:0; }
-  .qa summary { cursor:pointer; font-size:16.5px; font-weight:650; list-style:none; display:flex; align-items:center; gap:12px; }
+  .qa summary { cursor:pointer; font-family:var(--serif); font-size:17.5px; font-weight:500; letter-spacing:-.01em; list-style:none; display:flex; align-items:center; gap:12px; }
   .qa summary::-webkit-details-marker { display:none; }
-  .qa summary::before { content:"＋"; color:var(--green); font-weight:800; font-size:16px; }
+  .qa summary::before { content:"＋"; color:var(--green); font-weight:500; font-size:16px; }
   .qa[open] summary::before { content:"−"; }
-  .qa p { font-size:14.5px; color:var(--grey); max-width:680px; margin-top:12px; }
+  .qa p { font-size:14.5px; color:var(--ink-2); max-width:680px; margin-top:12px; line-height:1.65; }
 </style>
 </head>
 <body id="top">
 
 <!-- NAV -->
-<header style="background:linear-gradient(180deg,#bfe3cf 0%,#d8eee2 60%,#fbfcf8 100%);">
+<header>
   <div class="wrap">
     <nav class="site">
       <a class="logo" href="index.html" aria-label="Pitchr home"><span class="p">P</span><span class="itr">itchr</span></a>
@@ -41,12 +76,16 @@
         <a href="faq.html">FAQ</a>
       </div>
       <a class="nav-cta" href="/login">Client login →</a>
+          <button id="theme-toggle" type="button" aria-label="Switch theme" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;flex-shrink:0;">
+        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
     </nav>
   </div>
   <div class="wrap pagehead" style="padding-top:30px; padding-bottom:56px; background:none;">
     <div class="crumb"><a href="index.html">Home</a> · FAQ</div>
     <h1>Questions, answered.</h1>
-    <p class="lede">Everything clients ask before starting. Can't find what you're looking for? <a href="contact.html" style="color:#0f6b42; font-weight:600;">Reach out →</a></p>
+    <p class="lede">Everything clients ask before starting. Can't find what you're looking for? <a href="contact.html" style="color:var(--green-deep); font-weight:600;">Reach out →</a></p>
   </div>
 </header>
 

@@ -38,6 +38,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script>/* pitchr theme toggle — light/dark, persisted, respects system preference.
+   Loaded on every landing page after site.css. Sets data-theme on <html>. */
+(function () {
+  var KEY = 'pitchr-theme';
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    var sun = btn && btn.querySelector('.ico-sun');
+    var moon = btn && btn.querySelector('.ico-moon');
+    if (sun) sun.style.display = t === 'dark' ? 'none' : '';
+    if (moon) moon.style.display = t === 'dark' ? '' : 'none';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var initial = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  apply(initial);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (!t) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+  // keep it in sync if the system preference changes while no choice was made
+  if (!saved && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (ev) {
+      if (!localStorage.getItem(KEY)) apply(ev.matches ? 'dark' : 'light');
+    });
+  }
+})();</script>
 <style>
 /* ============================================================
    pitchr — unslopped homepage
@@ -75,8 +107,8 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
 .nav-cta, .btn { border-radius: var(--r-btn); }
 
 /* buttons: flat, quiet, no bounce */
-.btn { background: var(--ink); color: #fff; transition: background .15s var(--ease); }
-.btn:hover { transform: none; box-shadow: none; background: #3a342c; }
+.btn { background: var(--btn-bg); color: var(--btn-text); transition: background .15s var(--ease); }
+.btn:hover { transform: none; box-shadow: none; background: var(--btn-hover); color: var(--btn-text); }
 .btn.ghost { background: var(--card); border: 1px solid var(--hair); transition: border-color .15s, background .15s; }
 .btn.ghost:hover { transform: none; box-shadow: none; background: var(--raised); }
 .hero-email { border-radius: var(--r-btn); border: 1px solid var(--hair); transition: border-color .15s; }
@@ -114,7 +146,7 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
 .receipt-top .no { font-family: var(--mono); font-size: 11px; color: var(--green-deep); }
 .receipt-rule { border: 0; border-top: 1px dashed var(--hair); margin: 18px 0; }
 .receipt-role { font-family: var(--serif); font-size: 21px; line-height: 1.3; margin-bottom: 14px; }
-.receipt-row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid rgba(32,28,22,.07); }
+.receipt-row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid var(--hair); }
 .receipt-row:last-of-type { border-bottom: 0; }
 .receipt-row .k { color: var(--ink-3); }
 .receipt-row .v { color: var(--ink); font-weight: 500; text-align: right; }
@@ -147,7 +179,7 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
 /* CTA cards */
 .cta-card { border-radius: var(--r-panel); }
 .cta-card .chip { border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0; }
-.cta-card.dark { background: var(--ink); }
+.cta-card.dark { background: var(--ink-card); }
 .cta-card.dark .copy { color: rgba(255,255,255,.72); }
 .cta-card.light { border-color: var(--hair); box-shadow: none; }
 
@@ -171,9 +203,9 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
 
 /* footer: ink, quiet */
 .foot-zone { padding: 56px 28px 72px; background: var(--paper); }
-.foot-card { background: var(--ink); border-radius: var(--r-panel); }
+.foot-card { background: var(--ink-card); border-radius: var(--r-panel); }
 .foot-card .fgrid { padding: 44px; }
-.foot-card, .foot-card a, .foot-card h5 { color: #fff; }
+.foot-card, .foot-card a, .foot-card h5 { color: rgba(239,233,222,.92); }
 .foot-brand p, .footcol a { color: rgba(255,255,255,.65); }
 .foot-brand .logo .itr { color: #fff; }
 .foot-brand .social { gap: 6px; }
@@ -213,6 +245,10 @@ nav.site .nav-links { gap: 28px; font-size: 14px; }
         <a href="faq.html">FAQ</a>
       </div>
       <a class="nav-cta" href="/login">Client login →</a>
+          <button id="theme-toggle" type="button" aria-label="Switch theme" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;flex-shrink:0;">
+        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
     </nav>
 
     <!-- HERO: copy left, receipt right -->

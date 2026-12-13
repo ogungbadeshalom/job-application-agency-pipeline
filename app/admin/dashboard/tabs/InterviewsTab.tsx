@@ -25,16 +25,18 @@ type Interview = {
   email_body: string | null;
   email_links: string[] | null;
   location: string | null;
+  kind?: 'interview' | 'ai_screen' | 'confirm' | 'junk' | null;
 };
 
 export default function InterviewsTab() {
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [confirmedCount, setConfirmedCount] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [polling, setPolling] = useState(false);
   const [filter, setFilter] = useState<'landed' | 'confirmed' | 'dismissed' | 'all'>('landed');
   const [pollMsg, setPollMsg] = useState<string | null>(null);
+  const [kindFilter, setKindFilter] = useState<'all' | 'interview' | 'ai_screen' | 'confirm' | 'junk'>('all');
+  const [kindCounts, setKindCounts] = useState<Record<string, number>>({});
   const [openId, setOpenId] = useState<number | null>(null);
   const [deepScanning, setDeepScanning] = useState(false);
 
@@ -49,7 +51,12 @@ export default function InterviewsTab() {
       const d = await r.json();
       setInterviews(d.interviews ?? []);
       setConfirmedCount(d.confirmedCount ?? 0);
-      setTotalCount(d.totalCount ?? d.confirmedCount ?? 0);
+      const kc: Record<string, number> = {};
+      for (const x of d.interviews ?? []) {
+        const k = x.kind || 'interview';
+        kc[k] = (kc[k] || 0) + 1;
+      }
+      setKindCounts(kc);
     } finally {
       setLoading(false);
     }
@@ -121,7 +128,9 @@ export default function InterviewsTab() {
     load();
   }
 
-  const rows = interviews.filter((i) => filter === 'all' || i.status === filter);
+  const rows = interviews.filter(
+    (i) => (filter === 'all' || i.status === filter) && (kindFilter === 'all' || (i.kind ?? 'interview') === kindFilter)
+  );
 
   const fmt = (s: string | null) =>
     s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
@@ -133,19 +142,44 @@ export default function InterviewsTab() {
         <div>
           <h2 className="text-xl font-semibold text-navy-50">Interviews landed</h2>
           <p className="text-sm text-navy-300 mt-1">
-            Interviews detected from the forwarded mailbox — every row counts toward your landed total
+            Human interviews, AI screens, and confirmations — auto-sorted from the mailbox
           </p>
         </div>
         <div className="flex items-center gap-5">
           <div className="text-right">
-            <div className="text-3xl font-bold text-[var(--accent)] tabular-nums">{totalCount}</div>
-            <div className="text-xs text-navy-300">interviews landed</div>
+            <div className="text-3xl font-bold text-[var(--accent)] tabular-nums">{kindCounts.interview ?? 0}</div>
+            <div className="text-xs text-navy-300">human interviews</div>
           </div>
           <div className="text-right">
-            <div className="text-3xl font-bold text-amber-400 tabular-nums">{confirmedCount}</div>
+            <div className="text-3xl font-bold text-amber-400 tabular-nums">{kindCounts.ai_screen ?? 0}</div>
+            <div className="text-xs text-navy-300">AI screens</div>
+          </div>
+          <div className="text-right">
+            <div className="text-3xl font-bold text-navy-100 tabular-nums">{confirmedCount}</div>
             <div className="text-xs text-navy-300">verified</div>
           </div>
         </div>
+      </div>
+
+      {/* kind filter chips */}
+      <div className="flex flex-wrap gap-1.5 text-sm">
+        {([
+          ['all', 'All'],
+          ['interview', `Human interviews (${kindCounts.interview ?? 0})`],
+          ['ai_screen', `AI screens (${kindCounts.ai_screen ?? 0})`],
+          ['confirm', `Confirmations (${kindCounts.confirm ?? 0})`],
+          ['junk', `Junk (${kindCounts.junk ?? 0})`],
+        ] as const).map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setKindFilter(k)}
+            className={`px-3 py-1.5 rounded-lg ${
+              kindFilter === k ? 'bg-white/10 text-white' : 'text-navy-300 hover:text-navy-100'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* actions */}
@@ -262,6 +296,15 @@ export default function InterviewsTab() {
                       ) : (
                         <span className="text-xs px-2 py-1 rounded-md bg-amber-500/15 text-amber-300">landed</span>
                       )}
+                      {i.kind === 'interview' ? (
+                        <span className="text-xs px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-200 ml-1">human</span>
+                      ) : i.kind === 'ai_screen' ? (
+                        <span className="text-xs px-2 py-1 rounded-md bg-sky-500/10 text-sky-300 ml-1">AI screen</span>
+                      ) : i.kind === 'confirm' ? (
+                        <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-navy-400 ml-1">confirmation</span>
+                      ) : i.kind === 'junk' ? (
+                        <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-navy-500 ml-1">junk</span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       {i.status === 'landed' ? (

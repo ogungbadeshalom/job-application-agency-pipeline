@@ -14,7 +14,7 @@ export async function GET() {
     `select i.id, i.profile_id, i.client_name, i.company, i.role,
             i.interview_at, i.status, i.source, i.email_subject, i.notes,
             i.created_at, i.confirmed_at,
-            i.email_from, i.email_body, i.email_links, i.location,
+            i.email_from, i.email_body, i.email_links, i.location, i.kind,
             p.name as profile_name
       from interviews i
       left join profiles p on p.id = i.profile_id

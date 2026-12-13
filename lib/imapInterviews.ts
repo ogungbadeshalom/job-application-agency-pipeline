@@ -174,12 +174,13 @@ async function upsertStaged(
   messageId: string
 ): Promise<void> {
   const d = extractDetails(h);
+  const kind = classifyKind(h.from || '', h.subject || '', h.body || '');
   await query(
     `insert into interviews
        (client_name, company, role, interview_at, status, source,
         email_id, email_subject, email_from, email_body, email_links, location,
-        interview_at_parsed)
-     values ($1, $2, $3, $4, 'landed', 'imap', $5, $6, $7, $8, $9, $10, $11)
+        interview_at_parsed, kind)
+     values ($1, $2, $3, $4, 'landed', 'imap', $5, $6, $7, $8, $9, $10, $11, $12)
      on conflict (email_id) do update set
        email_subject = excluded.email_subject,
        email_from    = coalesce(interviews.email_from, excluded.email_from),
@@ -187,7 +188,8 @@ async function upsertStaged(
        email_links   = coalesce(interviews.email_links, excluded.email_links),
        location      = coalesce(nullif(interviews.location, ''), excluded.location),
        interview_at  = coalesce(interviews.interview_at, excluded.interview_at),
-       interview_at_parsed = interviews.interview_at_parsed or excluded.interview_at_parsed`,
+       interview_at_parsed = interviews.interview_at_parsed or excluded.interview_at_parsed,
+       kind          = coalesce(interviews.kind, excluded.kind)`,
     [
       null,
       d.company,
@@ -200,8 +202,39 @@ async function upsertStaged(
       d.links,
       d.location,
       !!d.interviewDate,
+      kind,
     ]
   );
+}
+
+// Classify a staged email into a type bucket:
+//   interview = real human interview invite/confirmation
+//   ai_screen = automated AI/video/typed screening platform
+//   confirm   = application/status confirmation, next-steps, reminders
+//   junk      = job alerts, newsletters, content farms, spam blasts
+const AI_SCREEN_DOMAINS = /(micro1|hireflix|anyoneai|sparkhire|fearless|gomokka|modernhire|tential|huzzle|milstafai|hiredscore|criteriacorp|sme\.careers|applyatscale|superinterviews|smartrecruiters)/i;
+const JUNK_DOMAINS = /(jobright|experteer|dice|seamlessleads|outrider|pinpoint|ziprecruiter|indeed|linkedin|monster|harnham|wellfound)/i;
+const ATS_CONFIRM_DOMAINS = /(myworkday|lever\.co|greenhouse|ashbyhq|bamboohr|icims|workable|rippling|dayforce|applytojob)/i;
+const REAL_SIGNALS =
+  /(interview (with|invitation|invites|scheduled|confirmed|update|request|coordination)|schedule your interview|phone interview|recruiter (call|interview|zoom)|zoom interview|hiring manager|1st round|first round|2nd round|technical interview|behavioral interview|interview confirmation|conversation with|time for your interview|next step in the interview|interview w\/|interview screening|interview for|invite you to interview|let's schedule|time to take the next step|we'd like to (meet|talk|speak|chat)|excited to (meet|speak|talk)|opportunity interview|immediate interview|f2f interview|interview availability)/i;
+const AI_SCREEN_SIGNALS =
+  /(complete your (ai[- ])?(interview|assessment)|ai-powered interview|recorded interview|one-way interview|asynchronous|interview platform|hireflix|micro1|sparkhire|fearless|tential|huzzle|milstafai|online interview|assessment link|typing test|hackerrank|coding challenge|screening interview|superinterviews)/i;
+const CONFIRM_SIGNALS =
+  /(application (received|status|update|confirmation)|next steps|wotc|tax credit|complete your profile|action required|before we move forward|candidate dashboard|we received your|thank you for (applying|your|applying to)|your application for|application is (in|being)|in consideration|questions (about|regarding)|survey|i9|onboarding|benefits|background check|equal opportunity)/i;
+const JUNK_SIGNALS =
+  /(job alert|jobs you might like|just posted|new (jobs|roles) (this week|matching)|newsletter|weekly digest|career (tips|advice)|interview (tips|questions|preparation|acceleration|prep)|prepare for any interview|how to (ace|pass|prepare)|masterclass|webinar|promote|sponsor|upgrade|top (jobs|roles)|10 (tips|ways|common)|salary (guide|report)|resume (tips|help)|common c# interview questions)/i;
+
+export function classifyKind(from: string, subject: string, body: string): 'interview' | 'ai_screen' | 'confirm' | 'junk' {
+  const hay = `${subject}\n${body.slice(0, 2500)}`;
+  if (JUNK_DOMAINS.test(from) && !REAL_SIGNALS.test(subject)) return 'junk';
+  if (JUNK_SIGNALS.test(hay)) return 'junk';
+  if (REAL_SIGNALS.test(hay)) {
+    if (AI_SCREEN_DOMAINS.test(from)) return 'ai_screen';
+    return 'interview';
+  }
+  if (AI_SCREEN_DOMAINS.test(from) || AI_SCREEN_SIGNALS.test(hay)) return 'ai_screen';
+  if (ATS_CONFIRM_DOMAINS.test(from) || CONFIRM_SIGNALS.test(hay)) return 'confirm';
+  return 'interview';
 }
 
 export async function pollInterviews(

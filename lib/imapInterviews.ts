@@ -179,7 +179,7 @@ async function upsertStaged(
        (client_name, company, role, interview_at, status, source,
         email_id, email_subject, email_from, email_body, email_links, location,
         interview_at_parsed)
-     values ($1, $2, $3, $4, 'pending', 'imap', $5, $6, $7, $8, $9, $10, $11)
+     values ($1, $2, $3, $4, 'landed', 'imap', $5, $6, $7, $8, $9, $10, $11)
      on conflict (email_id) do update set
        email_subject = excluded.email_subject,
        email_from    = coalesce(interviews.email_from, excluded.email_from),

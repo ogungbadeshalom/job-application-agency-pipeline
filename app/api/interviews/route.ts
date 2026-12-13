@@ -24,9 +24,14 @@ export async function GET() {
   const confirmed = await query(
     `select count(*)::int as c from interviews where status = 'confirmed'`
   );
+  const landed = await query(
+    `select count(*)::int as c from interviews where status = 'landed'`
+  );
   return NextResponse.json({
     interviews: r.rows,
     confirmedCount: confirmed.rows[0]?.c ?? 0,
+    landedCount: landed.rows[0]?.c ?? 0,
+    totalCount: (confirmed.rows[0]?.c ?? 0) + (landed.rows[0]?.c ?? 0),
   });
 }
 

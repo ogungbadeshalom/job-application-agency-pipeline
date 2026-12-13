@@ -15,7 +15,7 @@ type Interview = {
   company: string;
   role: string;
   interview_at: string | null;
-  status: 'pending' | 'confirmed' | 'dismissed';
+  status: 'landed' | 'confirmed' | 'dismissed';
   source: 'imap' | 'manual';
   email_subject: string | null;
   notes: string | null;
@@ -30,9 +30,10 @@ type Interview = {
 export default function InterviewsTab() {
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [confirmedCount, setConfirmedCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [polling, setPolling] = useState(false);
-  const [filter, setFilter] = useState<'pending' | 'confirmed' | 'dismissed' | 'all'>('pending');
+  const [filter, setFilter] = useState<'landed' | 'confirmed' | 'dismissed' | 'all'>('landed');
   const [pollMsg, setPollMsg] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [deepScanning, setDeepScanning] = useState(false);
@@ -48,6 +49,7 @@ export default function InterviewsTab() {
       const d = await r.json();
       setInterviews(d.interviews ?? []);
       setConfirmedCount(d.confirmedCount ?? 0);
+      setTotalCount(d.totalCount ?? d.confirmedCount ?? 0);
     } finally {
       setLoading(false);
     }
@@ -120,7 +122,6 @@ export default function InterviewsTab() {
   }
 
   const rows = interviews.filter((i) => filter === 'all' || i.status === filter);
-  const pending = interviews.filter((i) => i.status === 'pending').length;
 
   const fmt = (s: string | null) =>
     s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
@@ -132,17 +133,17 @@ export default function InterviewsTab() {
         <div>
           <h2 className="text-xl font-semibold text-navy-50">Interviews landed</h2>
           <p className="text-sm text-navy-300 mt-1">
-            Invitations auto-staged from the forwarded-mailbox inbox — confirm the real ones
+            Interviews detected from the forwarded mailbox — every row counts toward your landed total
           </p>
         </div>
         <div className="flex items-center gap-5">
           <div className="text-right">
-            <div className="text-3xl font-bold text-[var(--accent)] tabular-nums">{confirmedCount}</div>
-            <div className="text-xs text-navy-300">confirmed</div>
+            <div className="text-3xl font-bold text-[var(--accent)] tabular-nums">{totalCount}</div>
+            <div className="text-xs text-navy-300">interviews landed</div>
           </div>
           <div className="text-right">
-            <div className="text-3xl font-bold text-amber-400 tabular-nums">{pending}</div>
-            <div className="text-xs text-navy-300">pending review</div>
+            <div className="text-3xl font-bold text-amber-400 tabular-nums">{confirmedCount}</div>
+            <div className="text-xs text-navy-300">verified</div>
           </div>
         </div>
       </div>
@@ -171,7 +172,7 @@ export default function InterviewsTab() {
         </button>
         {pollMsg ? <span className="text-xs text-navy-300">{pollMsg}</span> : null}
         <div className="ml-auto flex gap-1 text-sm">
-          {(['pending', 'confirmed', 'dismissed', 'all'] as const).map((f) => (
+          {(['landed', 'confirmed', 'dismissed', 'all'] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -238,7 +239,7 @@ export default function InterviewsTab() {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-navy-400">
-                  {loading ? 'Loading…' : 'No interviews here yet — poll the mailbox or add one manually.'}
+                  {loading ? 'Loading…' : 'No interviews yet — poll the mailbox or add one manually.'}
                 </td>
               </tr>
             ) : (
@@ -259,11 +260,11 @@ export default function InterviewsTab() {
                       ) : i.status === 'dismissed' ? (
                         <span className="text-xs px-2 py-1 rounded-md bg-white/5 text-navy-400">dismissed</span>
                       ) : (
-                        <span className="text-xs px-2 py-1 rounded-md bg-amber-500/15 text-amber-300">pending</span>
+                        <span className="text-xs px-2 py-1 rounded-md bg-amber-500/15 text-amber-300">landed</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      {i.status === 'pending' ? (
+                      {i.status === 'landed' ? (
                         <div className="flex gap-2 justify-end">
                           <button
                             onClick={(e) => {

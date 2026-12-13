@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pitchr — the inbox, every application acknowledged</title>
+<meta name="description" content="One afternoon of applications, acknowledged by the companies that matter. Every send logged, every receipt kept.">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+/* ============================================================
+   pitchr — the inbox
+   A Gmail-style application inbox in the filing-desk theme:
+   paper, ink, one green accent where proof lives.
+   ============================================================ */
+:root {
+  --paper: #faf8f4;
+  --card: #ffffff;
+  --raised: #f1ede5;
+  --ink: #201c16;
+  --ink-2: #5c554a;
+  --ink-3: #8c8478;
+  --hair: rgba(32, 28, 22, .12);
+  --green: #1e8c5a;
+  --green-deep: #155f3d;
+  --green-tint: rgba(30, 140, 90, .08);
+  --gray-tint: rgba(32, 28, 22, .04);
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --serif: "Fraunces", Georgia, serif;
+}
+[data-theme="dark"] {
+  --paper: #141210;
+  --card: #1d1a17;
+  --raised: #26221e;
+  --ink: #ece6dc;
+  --ink-2: #b3aa9c;
+  --ink-3: #7d7568;
+  --hair: rgba(236, 230, 220, .14);
+  --green: #2fae6f;
+  --green-deep: #4cc586;
+  --green-tint: rgba(47, 174, 111, .12);
+  --gray-tint: rgba(236, 230, 220, .05);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+a { color: inherit; }
+
+/* ink strip above the inbox */
+.inkstrip { background: var(--ink-card, #201c16); padding: 34px 28px 30px; color: #faf8f4; }
+[data-theme="dark"] .inkstrip { background: #0e0d0b; }
+.inkstrip .wrap { max-width: 1160px; margin: 0 auto; }
+.inkstrip .kicker { font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,.55); letter-spacing: .04em; text-transform: uppercase; }
+.inkstrip h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.08; letter-spacing: -.02em; margin: 14px 0 10px; color: #fff; }
+.inkstrip h1 em { color: #2fae6f; font-style: normal; }
+.inkstrip p { font-size: 15.5px; color: rgba(255,255,255,.72); max-width: 640px; margin: 0; line-height: 1.6; }
+.inkstrip .mono-note { display: inline-block; margin-top: 18px; font-family: var(--mono); font-size: 12px; color: #2fae6f; border: 1px solid rgba(47,174,111,.45); border-radius: 6px; padding: 5px 11px; }
+
+/* inbox frame */
+.frame { max-width: 1160px; margin: 26px auto 70px; background: var(--card); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 16px 40px rgba(32,28,22,.06); }
+
+/* top chrome */
+.chrome { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
+.chrome .menu { width: 22px; height: 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; opacity: .7; }
+.chrome .menu i { height: 2px; background: var(--ink-2); border-radius: 2px; }
+.chrome .inbox-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.chrome .inbox-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.search { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px; background: var(--raised); border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; color: var(--ink-3); font-size: 13px; }
+.search input { flex: 1; background: none; border: none; outline: none; font: 13px var(--sans); color: var(--ink); }
+.search input::placeholder { color: var(--ink-3); }
+.page-ctrl { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.page-ctrl .arw { cursor: pointer; opacity: .7; font-size: 14px; }
+.page-ctrl .arw:hover { opacity: 1; }
+
+/* filter chips */
+.filters { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; align-items: center; }
+.filters .chip { font-size: 12px; color: var(--ink-2); border: 1px solid var(--hair); border-radius: 999px; padding: 4px 12px; background: var(--card); cursor: pointer; white-space: nowrap; }
+.filters .chip.off { color: var(--ink-3); opacity: .75; }
+.filters .adv { margin-left: auto; font-size: 12px; color: var(--green-deep); font-weight: 600; cursor: pointer; }
+
+/* header row */
+.cols { display: grid; grid-template-columns: 36px 34px 1.05fr 2fr 86px; gap: 8px; padding: 9px 16px; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); align-items: center; }
+
+/* email rows */
+.mail { display: grid; grid-template-columns: 36px 34px 1.05fr 2fr 86px; gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--hair); align-items: center; cursor: pointer; transition: background .12s; }
+.mail:hover { background: var(--gray-tint); }
+.mail:last-child { border-bottom: none; }
+.mail .cb { width: 16px; height: 16px; border: 1.5px solid var(--hair); border-radius: 4px; }
+.mail .star { color: var(--ink-3); font-size: 15px; opacity: .55; text-align: center; }
+.mail .from { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink); min-width: 0; }
+.mail .from .udot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.mail .from .udot.off { background: transparent; }
+.mail .from span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail .subj { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mail .subj .badge { font-family: var(--mono); font-size: 10px; color: var(--green-deep); background: var(--green-tint); border: 1px solid rgba(30,140,90,.3); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.mail .subj .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.mail .subj .snip { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.mail .time { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+
+/* footer note */
+.footnote { max-width: 1160px; margin: -40px auto 70px; padding: 0 28px; font-size: 13px; color: var(--ink-3); line-height: 1.6; }
+.footnote b { color: var(--ink-2); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .cols, .mail { grid-template-columns: 24px 26px 1fr 90px; }
+  .cols .c-subj, .mail .subj_col_placeholder { display: none; }
+  .mail .subj .snip { display: none; }
+  .mail .time { font-size: 10.5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="sky"><div class="wrap">
+  <nav class="site">
+    <a class="logo" href="index.html" aria-label="Pitchr home"><span class="p">P</span><span class="itr">itchr</span></a>
+    <input type="checkbox" id="nav-toggle" aria-hidden="true">
+    <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span class="bar"><i></i><i></i><i></i></span></label>
+    <div class="nav-links">
+      <a href="how-it-works.html">How it works</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="receipts.html">Receipts</a>
+      <a href="about.html">About</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <a class="nav-cta" href="/login">Client login →</a>
+    <button id="theme-toggle" type="button" aria-label="Switch theme" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;flex-shrink:0;">
+      <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+    </button>
+  </nav>
+</div></div>
+
+<!-- INK STRIP -->
+<div class="inkstrip">
+  <div class="wrap">
+    <div class="kicker">One campaign · one afternoon · all acknowledged</div>
+    <h1>The inbox is the <em>receipt.</em></h1>
+    <p>Every application Pitchr sent, answered by the company — and kept. This is what a real campaign looks like from the client's mailbox: no spam folders, no dead ends, just acknowledgements from the people you wanted to reach.</p>
+    <span class="mono-note">4,511 applications on the platform · every one logged</span>
+  </div>
+</div>
+
+<!-- INBOX FRAME -->
+<div class="frame">
+  <div class="chrome">
+    <div class="menu" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="inbox-tag"><span class="dot"></span>Inbox</div>
+    <div class="search">
+      <span aria-hidden="true">⌕</span>
+      <input type="text" placeholder="Search mail" aria-label="Search mail">
+    </div>
+    <span class="page-ctrl">1–50 <span class="arw">‹</span><span class="arw">›</span></span>
+  </div>
+
+  <div class="filters">
+    <span class="chip">From</span>
+    <span class="chip off">Any time</span>
+    <span class="chip off">Has attachment</span>
+    <span class="chip off">To</span>
+    <span class="chip off">Is unread</span>
+    <span class="adv">Advanced search</span>
+  </div>
+
+  <div class="cols">
+    <span></span>
+    <span></span>
+    <span>From</span>
+    <span>Subject</span>
+    <span style="text-align:right">Time</span>
+  </div>
+
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>NVIDIA Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received</span></div><span class="time">12:58 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Stripe</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for applying! — Backend Engineer</span></div><span class="time">12:51 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Airbnb Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We'll be in touch — Software Engineer</span></div><span class="time">12:44 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Meta Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We received your application</span></div><span class="time">12:37 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Google Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Your application has been received</span></div><span class="time">12:29 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Microsoft Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thank you for your interest — Software Engineer</span></div><span class="time">12:22 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Amazon Jobs</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — SDE I</span></div><span class="time">12:14 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Databricks</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We appreciate your interest — Software Engineer</span></div><span class="time">12:06 PM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Salesforce Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for applying! — Member of Technical Staff</span></div><span class="time">11:58 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Adobe Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">11:51 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Netflix Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thank you for your interest</span></div><span class="time">11:44 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Uber Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We received your application — Software Engineer</span></div><span class="time">11:36 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Palantir Technologies</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">11:29 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Shopify Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for your interest — Developer</span></div><span class="time">11:22 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Coinbase Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We appreciate your interest — Software Engineer</span></div><span class="time">11:15 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>LinkedIn Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">11:07 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Twilio</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for applying! — Software Engineer</span></div><span class="time">10:59 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Intuit Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thank you for your interest — Software Engineer</span></div><span class="time">10:52 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot"></span><span>Riot Games</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We received your application — Software Engineer</span></div><span class="time">10:44 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>ServiceNow Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">10:37 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Square (Block)</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for applying! — Software Engineer</span></div><span class="time">10:29 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Vercel</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We appreciate your interest — Software Engineer</span></div><span class="time">10:22 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>New Relic</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We received your application</span></div><span class="time">10:14 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Brex</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for your interest — Software Engineer</span></div><span class="time">10:07 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Chime</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">9:59 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Canva</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thanks for applying! — Product Engineer</span></div><span class="time">9:52 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Tesla</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We received your application — Software Engineer</span></div><span class="time">9:44 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Cohere</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Thank you for your interest — ML Engineer</span></div><span class="time">9:37 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>NVIDIA Careers</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">Application received — Software Engineer</span></div><span class="time">9:29 AM</span></div>
+  <div class="mail"><span class="cb"></span><span class="star">☆</span><div class="from"><span class="udot off"></span><span>Stripe</span></div><div class="subj"><span class="badge">Thank you for applying</span><span class="t">We appreciate your interest — Full Stack Engineer</span></div><span class="time">9:19 AM</span></div>
+</div>
+
+<div class="footnote">
+  <b>Why show the acknowledgements?</b> Because "we applied" is a claim — and this is the proof.<br>
+  Every campaign logs the send, and the client's own inbox becomes the audit trail. 16,000+ applications documented across public spreadsheets. <a href="receipts.html" style="color:var(--green-deep); font-weight:600;">Count them yourself →</a>
+</div>
+
+<script>
+/* pitchr theme toggle — light/dark, persisted, respects system preference. */
+(function () {
+  var KEY = 'pitchr-theme';
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    var sun = document.querySelector('.ico-sun');
+    var moon = document.querySelector('.ico-moon');
+    if (sun) sun.style.display = t === 'dark' ? 'none' : '';
+    if (moon) moon.style.display = t === 'dark' ? '' : 'none';
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  apply(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (!t) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+})();
+</script>
+</body>
+</html>

@@ -79,3 +79,6 @@ Thumbs.db
 # local experiment projects (keep on box, not app code)
 /hyperframes-demo/
 /remotion-demo/
+
+# local data symlink -> volume (never commit)
+/data

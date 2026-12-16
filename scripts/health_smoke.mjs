@@ -494,7 +494,28 @@ await check('PG: no crash-recovery cycle in the last 6h (log-scan catches ENOSPC
   const hoursAgo = (now - newest.ts) / 3600 / 1000;
   const brief = `${cycles.length} PG crash-recovery cycle(s) in the last 24h, newest ${hoursAgo.toFixed(1)}h ago: ${newest.line}`;
   if (hoursAgo < 6) {
-    throw new Error(`${brief} — fresh PG crash cycle (likely ENOSPC from a full disk; past incidents: 09:58 PANIC + 11:37 checkpointer SIGABRT with tailor-save ENOSPC in between). Check disk headroom + the PG log; the app self-heals after recovery but paid flows fail during the window.`);
+    // Distinguish the box's TWO crash classes before flagging:
+    //  (1) ENOSPC -> checkpointer PANIC/SIGABRT (postmaster survives, only the
+    //      PG log sees it) — the recurring paid-flow killer this check gates on.
+    //  (2) host-level VM reboot / hard kill — PG's log simply STOPS
+    //      mid-checkpoint (no PANIC), and "database system was interrupted" is
+    //      logged at the NEW boot's start, seconds earlier. Self-heals via PG
+    //      recovery + PM2 resurrect; not the disk-fill class.
+    // A 2026-12-16 scan proved the misattribution cost: a reboot cycle was
+    // reported as "fresh PG crash (likely ENOSPC)" and the investigation
+    // timebox was burned disproving it. Only panic/ENOSPC evidence turns a
+    // fresh cycle into a gating incident.
+    const panicEvidence = /PANIC:|No space left on device|could not write|terminated by signal 6/.test(
+      execSync(`grep -hE "PANIC:|No space left on device|could not write|terminated by signal 6" '${logPath}' | tail -20`).toString()
+    );
+    // host boot epoch from /proc/uptime — avoids locale-dependent `who -b` parsing
+    const bootEpoch = now - Number(execSync("awk '{print int($1)}' /proc/uptime").toString().trim()) * 1000;
+    const rebootCoincident = Math.abs(newest.ts - bootEpoch) < 3 * 60 * 1000;
+    if (!panicEvidence && rebootCoincident) {
+      console.log(`  (info) ${brief} — cycle coincides with a HOST REBOOT (boot ${new Date(bootEpoch).toISOString().slice(0, 16)}Z); no PANIC/ENOSPC in the PG log -> hard kill / VM-level event, not the disk-fill class. PG self-recovered; apps resurrected via PM2. Monitor for recurrence.`);
+      return `${cycles.length} cycle(s) (host-reboot class), newest ${hoursAgo.toFixed(1)}h ago`;
+    }
+    throw new Error(`${brief} — fresh PG crash cycle${panicEvidence ? ' WITH PANIC/ENOSPC evidence in the PG log' : ' (no PANIC/ENOSPC lines matched, no coincident host reboot — unknown cause)'}. Past incidents: 09:58 PANIC + 11:37 checkpointer SIGABRT with tailor-save ENOSPC in between. Check disk headroom + the PG log; the app self-heals after recovery but paid flows fail during the window.`);
   }
   console.log(`  (info) ${brief} — self-healed before this run; verify disk headroom`);
   return `${cycles.length} cycle(s), newest ${hoursAgo.toFixed(1)}h ago`;

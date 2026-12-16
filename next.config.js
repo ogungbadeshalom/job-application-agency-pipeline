@@ -34,6 +34,12 @@ const nextConfig = {
         { source: '/privacy-policy', destination: '/privacy.html' },
         { source: '/terms', destination: '/terms.html' },
         { source: '/receipts', destination: '/receipts.html' },
+        // Blog (public/blog/*.html) at clean URLs.
+        { source: '/blog', destination: '/blog/index.html' },
+        { source: '/blog/', destination: '/blog/index.html' },
+        { source: '/blog/why-am-i-not-getting-job-interviews', destination: '/blog/why-am-i-not-getting-job-interviews.html' },
+        { source: '/blog/best-remote-job-boards-2027', destination: '/blog/best-remote-job-boards-2027.html' },
+        { source: '/blog/how-to-get-a-remote-job-with-no-experience', destination: '/blog/how-to-get-a-remote-job-with-no-experience.html' },
       ],
     };
   },
@@ -54,6 +60,10 @@ const nextConfig = {
       { source: '/privacy.html', destination: '/privacy-policy', permanent: true },
       { source: '/terms.html', destination: '/terms', permanent: true },
       { source: '/receipts.html', destination: '/receipts', permanent: true },
+      { source: '/blog/index.html', destination: '/blog', permanent: true },
+      { source: '/blog/why-am-i-not-getting-job-interviews.html', destination: '/blog/why-am-i-not-getting-job-interviews', permanent: true },
+      { source: '/blog/best-remote-job-boards-2027.html', destination: '/blog/best-remote-job-boards-2027', permanent: true },
+      { source: '/blog/how-to-get-a-remote-job-with-no-experience.html', destination: '/blog/how-to-get-a-remote-job-with-no-experience', permanent: true },
     ];
   },
 

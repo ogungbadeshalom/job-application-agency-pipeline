@@ -110,8 +110,9 @@
         <div class="field"><label>Email *</label><input type="email" id="cf-email" required></div>
         <div class="field"><label>Target roles (comma separated) *</label><input type="text" id="cf-roles" placeholder="e.g. senior data engineer, finance manager" required></div>
         <div class="field"><label>Location &amp; remote preference</label><input type="text" id="cf-location" placeholder="Remote (US / Canada / international)"></div>
-        <div class="field"><label>Application volume you're considering</label>
-          <select id="cf-volume">
+        <div class="field"><label>Application volume you're considering *</label>
+          <select id="cf-volume" required>
+          <option value="" selected disabled hidden>Select your volume…</option>
           <option>Starter — 100 tailored applications ($49)</option>
           <option>Standard — 300 tailored applications ($119)</option>
           <option>Serious — 750 tailored applications ($219)</option>

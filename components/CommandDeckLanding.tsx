@@ -83,6 +83,7 @@ export default function CommandDeckLanding() {
             <a href="#features">Capabilities</a>
             <a href="#pricing">Pricing</a>
             <a href="#reviews">Reviews</a>
+            <a href="/book" className="text-[var(--accent-strong)]">Book a call</a>
           </div>
           <Link href="/login" className="jb-cta">Sign in</Link>
         </div>

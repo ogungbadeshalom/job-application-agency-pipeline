@@ -12,9 +12,10 @@ import SettingsTab from './tabs/SettingsTab';
 import ComplaintsTab from './tabs/ComplaintsTab';
 import ReviewsTab from './tabs/ReviewsTab';
 import InterviewsTab from './tabs/InterviewsTab';
+import BookingsTab from './tabs/BookingsTab';
 import RemoveTab from './tabs/RemoveTab';
 
-type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews' | 'interviews' | 'remove';
+type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews' | 'interviews' | 'bookings' | 'remove';
 
 type Stat = { key: string; label: string; value: string; sub: string; delta?: string; up?: boolean; bars?: number[]; pct?: number };
 
@@ -121,6 +122,7 @@ export default function DashboardClient({
     { key: 'complaints', label: 'Issues' },
     { key: 'reviews', label: 'Reviews' },
     { key: 'interviews', label: 'Interviews' },
+    { key: 'bookings', label: 'Bookings' },
     { key: 'remove', label: 'Remove' },
     { key: 'settings', label: 'Settings' },
   ];
@@ -231,6 +233,7 @@ export default function DashboardClient({
       {section === 'complaints' && <ComplaintsTab />}
       {section === 'reviews' && <ReviewsTab />}
       {section === 'interviews' && <InterviewsTab />}
+      {section === 'bookings' && <BookingsTab />}
       {section === 'remove' && <RemoveTab />}
     </DashboardLayout>
   );

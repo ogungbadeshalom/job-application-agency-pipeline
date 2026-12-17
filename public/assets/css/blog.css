@@ -41,3 +41,8 @@
 .post-card p { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; margin-bottom: 16px; flex: 1; }
 .post-card .read { font-size: 13px; font-weight: 600; color: var(--ink); }
 .post-card .read:hover { color: var(--green-deep); }
+
+/* dark-theme readability overrides: link underlines and hover borders
+   follow the brightened green instead of the light-mode deep green */
+html[data-theme="dark"] .article a { text-decoration-color: rgba(86, 211, 100, .5); }
+html[data-theme="dark"] .post-card:hover { border-color: rgba(86, 211, 100, .35); }

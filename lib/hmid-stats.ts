@@ -17,12 +17,13 @@ export type HmidStats = {
   boardYield: { ats_type: string; orgs: number; reqs: number }[];
   queue: Record<string, number>;
   growth: { day: string; contacts: number }[];
+  series: { day: string; companies: number; reqs: number; people: number; contacts: number }[];
   growthDays: number;
 };
 
 export async function getHmidStats(days = 7): Promise<HmidStats> {
   const safeDays = [7, 14, 30].includes(days) ? days : 7;
-  const [totals, byType, byStatus, coverage, boardYield, queue, growth] = await Promise.all([
+  const [totals, byType, byStatus, coverage, boardYield, queue, series] = await Promise.all([
     one<{ companies: string; requisitions: string; people: string; contacts: string; emails: string }>(
       `SELECT
          (SELECT count(*) FROM ${S}.companies) AS companies,
@@ -44,11 +45,14 @@ export async function getHmidStats(days = 7): Promise<HmidStats> {
         GROUP BY 1 ORDER BY orgs DESC`),
     all<{ state: string; n: string }>(
       `SELECT state, count(*) AS n FROM ${S}.org_queue GROUP BY 1 ORDER BY 2 DESC`),
-    all<{ day: string; n: string }>(
-      `SELECT to_char(d::date, 'MM-DD') AS day, count(ct.id) AS n
-         FROM generate_series(now() - ($1 || ' days')::interval, now(), '1 day') d
-         LEFT JOIN ${S}.contacts ct ON ct.created_at::date = d::date
-        GROUP BY d::date ORDER BY d::date`, [String(safeDays)]),
+    all<{ day: string; companies: string; reqs: string; people: string; contacts: string }>(
+      `SELECT to_char(d::date, 'MM-DD') AS day,
+         (SELECT count(*) FROM ${S}.companies WHERE created_at::date = d::date) AS companies,
+         (SELECT count(*) FROM ${S}.requisitions WHERE first_seen::date = d::date) AS reqs,
+         (SELECT count(*) FROM ${S}.people WHERE created_at::date = d::date) AS people,
+         (SELECT count(*) FROM ${S}.contacts WHERE created_at::date = d::date) AS contacts
+       FROM generate_series(now() - ($1 || ' days')::interval, now(), '1 day') d
+       ORDER BY d::date`, [String(safeDays)]),
   ]);
 
   if (!totals || !coverage) throw new Error('hmid stats: aggregate query returned no row');
@@ -57,6 +61,7 @@ export async function getHmidStats(days = 7): Promise<HmidStats> {
   const withContact = Number(coverage.with_contact);
   const kv = (rows: { [k: string]: unknown }[], key: string, val: string) =>
     rows.reduce<Record<string, number>>((acc, r) => { acc[String(r[key])] = Number(r[val]); return acc; }, {});
+  const n = (v: string) => Number(v);
 
   return {
     totals: {
@@ -68,14 +73,11 @@ export async function getHmidStats(days = 7): Promise<HmidStats> {
     },
     contactsByType: kv(byType, 'role_type', 'n'),
     emailsByStatus: kv(byStatus, 'email_status', 'n'),
-    coverage: {
-      crawledCompanies: crawled,
-      withContact,
-      pct: crawled ? Math.round((withContact / crawled) * 100) : 0,
-    },
+    coverage: { crawledCompanies: crawled, withContact, pct: crawled ? Math.round((withContact / crawled) * 100) : 0 },
     boardYield: boardYield.map(r => ({ ats_type: r.ats_type, orgs: Number(r.orgs), reqs: Number(r.reqs) })),
     queue: kv(queue, 'state', 'n'),
-    growth: growth.map(r => ({ day: r.day, contacts: Number(r.n) })),
+    series: series.map(r => ({ day: r.day, companies: n(r.companies), reqs: n(r.reqs), people: n(r.people), contacts: n(r.contacts) })),
+    growth: series.map(r => ({ day: r.day, contacts: n(r.contacts) })),
     growthDays: safeDays,
   };
 }

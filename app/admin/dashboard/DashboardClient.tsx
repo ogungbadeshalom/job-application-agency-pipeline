@@ -15,7 +15,7 @@ import InterviewsTab from './tabs/InterviewsTab';
 import BookingsTab from './tabs/BookingsTab';
 import RemoveTab from './tabs/RemoveTab';
 
-type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews' | 'interviews' | 'bookings' | 'remove';
+type Section = 'applications' | 'profiles' | 'resumes' | 'settings' | 'complaints' | 'reviews' | 'interviews' | 'bookings';
 
 type Stat = { key: string; label: string; value: string; sub: string; delta?: string; up?: boolean; bars?: number[]; pct?: number };
 
@@ -123,7 +123,6 @@ export default function DashboardClient({
     { key: 'reviews', label: 'Reviews' },
     { key: 'interviews', label: 'Interviews' },
     { key: 'bookings', label: 'Bookings' },
-    { key: 'remove', label: 'Remove' },
     { key: 'settings', label: 'Settings' },
   ];
 
@@ -227,14 +226,18 @@ export default function DashboardClient({
           <JobTable jobs={jobs} profiles={profiles} mode="admin" />
         </div>
       )}
-      {section === 'profiles' && <ProfilesTab profiles={profiles} users={users} jobs={jobs} />}
+      {section === 'profiles' && (
+        <>
+          <ProfilesTab profiles={profiles} users={users} jobs={jobs} />
+          <RemoveTab />
+        </>
+      )}
       {section === 'resumes' && <ResumesTab profiles={profiles} jobs={jobs} />}
       {section === 'settings' && <SettingsTab users={users} scrapeRuns={scrapeRuns} profiles={profiles} />}
       {section === 'complaints' && <ComplaintsTab />}
       {section === 'reviews' && <ReviewsTab />}
       {section === 'interviews' && <InterviewsTab />}
       {section === 'bookings' && <BookingsTab />}
-      {section === 'remove' && <RemoveTab />}
     </DashboardLayout>
   );
 }

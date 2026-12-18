@@ -26,7 +26,7 @@ function Kpi({ label, value, sub, hero = false }: { label: string; value: string
       <div style={{
         fontSize: hero ? 56 : 30, fontWeight: hero ? 700 : 600, lineHeight: 1.05,
         fontVariantNumeric: 'tabular-nums', color: T.text, letterSpacing: hero ? -1 : -0.5,
-      }}>{value}</div>
+      }} className={hero ? 'hmid-hero-num' : undefined}>{value}</div>
       {sub && <div style={{ fontSize: 12.5, color: T.muted }}>{sub}</div>}
     </div>
   );
@@ -75,7 +75,13 @@ export default async function HmidDashboardPage() {
   const healthy = pending > 0 && totals.contacts > 0;
 
   return (
-    <div style={{ background: T.bg, minHeight: '100vh', padding: '28px 36px 48px', fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif", color: T.text }}>
+    <div className="hmid-wrap" style={{ background: T.bg, minHeight: '100vh', padding: '28px 36px 48px', fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif", color: T.text }}>
+      <style>{`
+        @media (max-width: 720px) {
+          .hmid-wrap { padding: 16px 14px 40px !important; }
+          .hmid-hero-num { font-size: 40px !important; }
+        }
+      `}</style>
       {/* status strip */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${T.line}`, paddingBottom: 14, gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -85,7 +91,7 @@ export default async function HmidDashboardPage() {
           </span>
         </div>
         <div style={{ fontSize: 12, color: T.faint }}>
-          {pending.toLocaleString()} orgs queued · next crawl 02:00 UTC · <a href="/api/hm/stats" style={{ color: T.blue, textDecoration: 'none' }}>JSON</a>
+          {pending.toLocaleString()} orgs queued · next crawl 02:00 UTC · <a href="/api/hm/stats" style={{ color: T.blue, textDecoration: 'none' }}>JSON</a> · <a href="/admin/hmid" style={{ color: T.blue, textDecoration: 'none' }}>Refresh</a>
         </div>
       </div>
 

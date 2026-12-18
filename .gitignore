@@ -82,3 +82,6 @@ Thumbs.db
 
 # local data symlink -> volume (never commit)
 /data
+.next/
+.next.staged/
+.next.bak*/

@@ -452,6 +452,19 @@ await check('CAPACITY: ≥1.5G free on / (auto-refill ENOSPC took down PG in a p
       if (sz >= 0.3) console.log(`  (info) BIG-BLOCK ${p} = ${sz.toFixed(2)}G — user-decision candidate (not auto-cleaned)`);
     } catch { /* path gone or unreadable — skip */ }
   }
+  // Churn probe (failure class hit Dec 27 2026: 583MB — 45% of the 1.28G state.db —
+  // was dead SQLite freelist from messages/FTS/gateway-admission rewrites — silent
+  // growth invisible to du-level triage). Read-only PRAGMAs via mode=ro URI only —
+  // NEVER write to Hermes's session store from here. Sanctioned reclaim is
+  // `hermes sessions optimize` during a gateway stop window; it refuses a live
+  // store by design and --force risks retired-WAL refusals — do not automate it.
+  try {
+    const st = execSync("sqlite3 'file:/root/.hermes/state.db?mode=ro' 'PRAGMA page_count; PRAGMA freelist_count;' 2>/dev/null").toString().trim().split(/\r?\n/).map(Number);
+    if (st.length === 2 && st.every(Number.isFinite) && st[0] > 0) {
+      const churnGB = st[1] * 4096 / 1024 ** 3;
+      if (churnGB >= 0.25) console.log(`  (info) CHURN: /root/.hermes/state.db holds ${churnGB.toFixed(2)}G of dead freelist pages — reclaim with 'hermes sessions optimize' during a gateway stop window (refuses while live; never --force).`);
+    }
+  } catch { /* sqlite3 missing or store unreadable — skip */ }
   return `${freeGB.toFixed(2)}G free`;
 });
 

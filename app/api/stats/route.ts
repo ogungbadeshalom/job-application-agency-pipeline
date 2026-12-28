@@ -46,7 +46,10 @@ export async function GET() {
         (select count(*) from reviews where status = 'approved')::int as review_count
     `);
     const recent = await query(
-      `select title, company, to_char(submitted_at, 'HH24:MI') as at
+      `select title, company,
+        case when submitted_at >= date_trunc('day', now())
+          then to_char(submitted_at, 'HH24:MI')
+          else to_char(submitted_at, 'DD Mon') end as at
       from jobs
       where status = 'applied' and submitted_at is not null
         and company !~* 'job|^boards$|^jobs$|career|external|untitled|candidate|portal'

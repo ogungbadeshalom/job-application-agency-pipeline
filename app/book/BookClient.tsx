@@ -195,21 +195,24 @@ export default function BookClient() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full name"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-navy-600 focus:border-[var(--accent)] focus:outline-none"
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[var(--accent)] focus:outline-none"
+                  style={{ colorScheme: 'dark', WebkitTextFillColor: '#ffffff' }}
                 />
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   type="email"
                   placeholder="Email address"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-navy-600 focus:border-[var(--accent)] focus:outline-none"
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[var(--accent)] focus:outline-none"
+                  style={{ colorScheme: 'dark', WebkitTextFillColor: '#ffffff' }}
                 />
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="What should we focus on? (optional)"
                   rows={3}
-                  className="rounded-lg border border-white/10 bg-white px-3 py-2.5 text-sm text-[#0d1526] placeholder:text-slate-500 focus:border-[var(--accent)] focus:outline-none"
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[var(--accent)] focus:outline-none"
+                  style={{ colorScheme: 'dark', WebkitTextFillColor: '#ffffff' }}
                 />
               </div>
             </section>
